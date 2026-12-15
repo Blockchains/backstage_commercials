@@ -254,7 +254,7 @@ def head(title, desc, canonical, og_type, jsonld, published=False, og=None, og_a
                     f'    <meta property="article:author" content="Billboard Slots" />\n') if published else ""
     og_img = og or OG_IMAGE
     og_type_img = "image/jpeg" if og else "image/png"
-    alt = og_alt or "Billboard Slots: place products into film scenes, naturally"
+    alt = og_alt or "Billboard Slots: brand products placed in creator videos"
     pre = (f'    <link rel="preload" as="image" href="{preload[1]}" imagesrcset="{preload[0]} 800w, {preload[1]} 1600w" '
            f'imagesizes="(max-width: 1160px) 100vw, 1120px" fetchpriority="high" />\n') if preload else ""
     return f"""<!doctype html>
@@ -331,7 +331,7 @@ def footer():
           <a href="{BASE}blog/">Blog</a>
           <a href="{BASE}#try">Try it</a>
         </div>
-        <div>AI product placement for film and TV</div>
+        <div>AI brand placement for creators and influencers</div>
       </div>
     </footer>
   </body>
