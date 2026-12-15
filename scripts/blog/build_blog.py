@@ -42,7 +42,7 @@ def plain_words(md):
 
 def sources(md):
     seen = []
-    for label, url in re.findall(r"\[([^\]]+)\]\((https?://[^)]+)\)", md):
+    for label, url in re.findall(r"\[([^\]]+)\]\(<?(https?://(?:[^()\s>]|\([^()\s]*\))+)>?\)", md):
         if url not in [u for _, u in seen]:
             seen.append((label, url))
     return seen
@@ -175,11 +175,33 @@ def main():
     parts.append('    <main class="wrap">\n      <div class="blog-head">\n        <div class="eyebrow">Blog</div>\n'
                  '        <h1>Product placement in creator content</h1>\n'
                  '        <p>Why placing products inside creator videos is becoming a core part of advertising, and how to do it well.</p>\n      </div>\n')
+    groups = []
+    for p in posts:
+        g = p.get("group") or "Articles"
+        if g not in groups:
+            groups.append(g)
+    slug_id = lambda g: re.sub(r"[^a-z0-9]+", "-", g.lower()).strip("-")
+    parts.append('      <nav class="topic-nav" aria-label="Blog topics">\n')
+    for g in groups:
+        n = sum(1 for p in posts if (p.get("group") or "Articles") == g)
+        parts.append(f'        <a href="#{slug_id(g)}">{html.escape(g)} <span>{n}</span></a>\n')
+    parts.append("      </nav>\n")
+    parts.append('      <section class="topic" aria-labelledby="featured-h">\n')
+    parts.append('        <h2 id="featured-h" class="topic-title">Featured</h2>\n')
     parts.append('      <div class="post-grid">\n')
     parts.append(card(posts[0], featured=True) + "\n")
-    for p in posts[1:]:
-        parts.append(card(p) + "\n")
-    parts.append("      </div>\n    </main>\n")
+    parts.append("      </div>\n      </section>\n")
+    for g in groups:
+        members = [p for p in posts[1:] if (p.get("group") or "Articles") == g]
+        if not members:
+            continue
+        parts.append(f'      <section class="topic" aria-labelledby="{slug_id(g)}">\n')
+        parts.append(f'        <h2 id="{slug_id(g)}" class="topic-title">{html.escape(g)}</h2>\n')
+        parts.append('      <div class="post-grid">\n')
+        for p in members:
+            parts.append(card(p) + "\n")
+        parts.append("      </div>\n      </section>\n")
+    parts.append("    </main>\n")
     parts.append(footer())
     (OUT).mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text("".join(parts), encoding="utf-8")
