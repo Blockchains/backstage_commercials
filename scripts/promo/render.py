@@ -31,15 +31,16 @@ def sparkle(d, cx, cy, r, col):
         pts.append((cx + rr*math.cos(ang), cy + rr*math.sin(ang)))
     d.polygon(pts, fill=col)
 
-SPARKS = [(120, 140, 34, (184, 221, 58, 255)), (1780, 160, 26, (240, 43, 158, 255)), (1840, 880, 40, (142, 47, 227, 230)),
+SPARKS_ALL = [(120, 140, 34, (184, 221, 58, 255)), (1780, 160, 26, (240, 43, 158, 255)), (1840, 880, 40, (142, 47, 227, 230)),
           (90, 930, 28, (255, 166, 43, 255)), (520, 1000, 18, (240, 43, 158, 220)), (1420, 70, 16, (184, 221, 58, 255)),
           (1640, 520, 14, (255, 166, 43, 230)), (330, 560, 14, (142, 47, 227, 200)), (1150, 1010, 22, (184, 221, 58, 240))]
+SPARKS = [SPARKS_ALL[0], SPARKS_ALL[2], SPARKS_ALL[3]]
 
 def background():
     global BG
     if BG is None:
-        img = Image.new('RGB', (W, H), (255, 248, 253))
-        for (cx, cy, r, col, al) in [(300, 200, 720, (182, 120, 245), 80), (1650, 900, 760, (247, 120, 200), 70), (1500, 100, 520, (201, 242, 58), 70), (400, 950, 500, (255, 190, 90), 40)]:
+        img = Image.new('RGB', (W, H), (253, 250, 253))
+        for (cx, cy, r, col, al) in [(300, 200, 720, (182, 120, 245), 50), (1650, 900, 760, (247, 120, 200), 42), (1500, 100, 520, (201, 242, 58), 36), (400, 950, 500, (255, 190, 90), 22)]:
             m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
             d.ellipse((cx-r, cy-r, cx+r, cy+r), fill=al); m = m.filter(ImageFilter.GaussianBlur(220))
             img = Image.composite(Image.new('RGB', (W, H), col), img, m)
@@ -94,7 +95,7 @@ def rounded_shadow(base, img, xy, radius=28, shadow=40, alpha=70):
     base.paste(Image.new('RGB', base.size, (30, 27, 75)), (0, 0), sh)
     base.paste(img, xy, m)
 
-def caption(img, t, t0, step, text, dur):
+def caption(img, t, t0, step, text, dur, pos='bottom', side='left'):
     """kinetic lower-third caption; t relative to scene start"""
     k_in = eout((t - t0) / .45); k_out = ease((t - (t0 + dur - .35)) / .35)
     if k_in <= 0 or k_out >= 1: return
@@ -105,7 +106,7 @@ def caption(img, t, t0, step, text, dur):
     pw, ph = int(tw + 150), 128
     pill = Image.new('RGBA', (pw, ph), (255, 255, 255, 0))
     pd = ImageDraw.Draw(pill)
-    pd.rounded_rectangle((0, 0, pw-1, ph-1), radius=44, fill=(255, 255, 255, 244), outline=(240, 200, 238, 255), width=4)
+    pd.rounded_rectangle((0, 0, pw-1, ph-1), radius=24, fill=(255, 255, 255, 246), outline=(232, 220, 238, 255), width=2)
     # number badge
     badge = grad((76, 76)).convert('RGBA'); bm = Image.new('L', (76, 76), 0); ImageDraw.Draw(bm).ellipse((0, 0, 75, 75), fill=255)
     pill.paste(badge, (26, 26), bm)
@@ -113,7 +114,7 @@ def caption(img, t, t0, step, text, dur):
     lab = step.split(' ', 1)[1] if step[0].isdigit() else step
     pd.text((124, 42), lab.upper(), font=f1, fill=(142, 47, 227), anchor='lm')
     pd.text((124, 88), text, font=f2, fill=(38, 20, 61), anchor='lm')
-    x = 90 + int((1 - k_in) * -60); y = H - ph - 70 + int(k_out * 30)
+    x = (90 + int((1 - k_in) * -60)) if side == 'left' else (W - pw - 90 - int((1 - k_in) * -60)); y = (H - ph - 70 + int(k_out * 30)) if pos == 'bottom' else (56 - int(k_out * 30))
     sh = Image.new('L', img.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x, y+14, x+pw, y+ph+14), radius=44, fill=int(70*a))
     sh = sh.filter(ImageFilter.GaussianBlur(24)); img.paste(Image.new('RGB', img.size, (120, 30, 110)), (0, 0), sh)
     if a < 1:
@@ -171,7 +172,7 @@ def sc_upload(t, dur):
     return fr
 
 def sc_proc(t, dur):
-    src_t = lerp(22.8, 51.6, t / dur)
+    src_t = lerp(23.1, 46.9, t / dur)
     k = ease(t / dur)
     z = lerp(1.35, 1.7, k)
     fr = view(ui(src_t), 1920, 1000, z)
@@ -182,11 +183,11 @@ def sc_proc(t, dur):
     return fr
 
 def sc_result(t, dur):
-    src_t = 44.2 + t
+    src_t = 47.3 + t
     k = ease(t / dur)
-    z = lerp(1.15, 1.55, ease(t / (dur * .8)))
-    fr = view(ui(src_t), 1920, lerp(1000, 1080, k), z)
-    caption(fr, t, .3, '4 Render and shop', 'A pop-up links viewers to the product', dur)
+    z = lerp(1.0, 1.1, ease(t / (dur * .8)))
+    fr = view(ui(src_t), 1920, lerp(1110, 1130, k), z)
+    caption(fr, t, .3, '4 Render and shop', 'A pop-up links viewers to the product', dur, side='right')
     return fr
 
 def sc_ba(t, dur):

@@ -435,10 +435,6 @@ function Landing({ onSampleDemo }) {
   return (
     <div className="landing-page">
       <section className="hero">
-        <span className="sparkle sp1" aria-hidden="true" />
-        <span className="sparkle sp2" aria-hidden="true" />
-        <span className="sparkle sp3" aria-hidden="true" />
-        <span className="sparkle sp4" aria-hidden="true" />
         <div className="hero-inner">
           <div>
             <div className="hero-kicker"><span className="dot" /> AI product placement for film and TV</div>
@@ -449,6 +445,11 @@ function Landing({ onSampleDemo }) {
               <a className="btn btn-grad" href="#try">Try it now <ArrowRight size={18} /></a>
               <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>View sample result</button>
             </div>
+            <ul className="hero-facts">
+              <li><strong>100% in-browser</strong><span>Your video never leaves your device</span></li>
+              <li><strong>No key needed</strong><span>Built-in placement works without one</span></li>
+              <li><strong>MP4 or WebM</strong><span>Download the rendered video</span></li>
+            </ul>
           </div>
           <div className="device">
             <div className="device-bar"><span /><span /><span /><div className="device-url">https://billboardslots.com</div></div>
