@@ -511,6 +511,7 @@ function Footer() {
         <div className="footer-links">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
+          <a href={BASE + "blog/"}>Blog</a>
           <a href="#try">Try it</a>
           <a href="https://github.com/Blockchains/backstage_commercials" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
@@ -579,6 +580,7 @@ export default function App() {
             <a href="#how">How it works</a>
             <a href="#before-after">Before / after</a>
             <a href="#features">Features</a>
+            <a className="nav-blog" href={BASE + "blog/"}>Blog</a>
             <a className="nav-cta" href="#try">Try it</a>
           </nav>
         </div>

@@ -190,3 +190,8 @@ h1, h2, h3, .card-title, .section-title { font-family: 'Inter', system-ui, -appl
   .header-inner { gap: 8px; padding: 10px 12px; }
   .nav .nav-cta { padding: 8px 12px; }
 }
+
+/* Keep the Blog link visible in the mobile header */
+@media (max-width: 640px) {
+  .nav a.nav-blog { display: inline-block; }
+}
