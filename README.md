@@ -1,6 +1,6 @@
-# FBA.ai — Film Background Adplacements with AI
+# Billboard Slots — AI Product Placement for Film and TV
 
-FBA.ai (repository `backstage_commercials`) places products naturally into the background of film and TV scenes.
+Billboard Slots (repository `backstage_commercials`) places products naturally into the background of film and TV scenes.
 
 The app was previously called BackstageCommercials. A vision LLM picks a stable shot and a placement position, xAI image editing blends the product into the frame (no GPU needed), the product is carried across the shot, and the result page's scene pop-up links the viewer to the advertiser's product page (or a generic web shopping search).
 
@@ -139,7 +139,7 @@ MIT
 
 ## Promo video
 
-`demo-output/fba-promo.mp4` (also served as the looping header video from `client/public/fba-promo.mp4`) is a 34 s launch-style edit: a title open, the real light-theme UI recorded at 2x scale (3840x2160 viewport with CSS zoom) with a highlighted cursor, smooth zooms and kinetic step captions, the result and scene pop-up, a before/after wipe on the real footage, and an end card with the site URL. It is silent.
+`demo-output/billboard-slots-promo.mp4` (also served as the looping header video from `client/public/billboard-slots-promo.mp4`) is a 34 s launch-style edit: a title open, the real Billboard Slots UI recorded at 2x scale (3840x2160 viewport with CSS zoom) with a highlighted cursor, smooth zooms and kinetic step captions, the result and scene pop-up, a before/after wipe on the real footage, and an end card with the site URL. It is silent.
 
 Sources for the sample and promo media:
 

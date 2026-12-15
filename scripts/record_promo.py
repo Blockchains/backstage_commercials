@@ -1,4 +1,4 @@
-"""Record the real FBA.ai UI doing a full run, with Playwright video recording.
+"""Record the real Billboard Slots UI doing a full run, with Playwright video recording.
 
 Writes the raw recording and a timeline of step markers (seconds from video start)
 to demo-output/promo-raw/. Build the captioned promo with scripts/build_promo.sh.

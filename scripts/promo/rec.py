@@ -1,16 +1,16 @@
 import json, shutil, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-OUT = Path('/workspace/fba-redesign/promo/raw'); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
+OUT = Path('/workspace/billboard-slots/promo/raw'); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
 S = '/workspace/backstage_commercials/client/public/samples'
 CURSOR = r'''
 (() => {
  const c = document.createElement('div'); c.id='__cur';
  c.style.cssText='position:fixed;left:0;top:0;width:44px;height:44px;z-index:99999;pointer-events:none;transform:translate(-100px,-100px);filter:drop-shadow(0 3px 5px rgba(15,23,42,.35))';
  c.innerHTML='<svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 2 L4 19 L8.5 15 L11.5 21.5 L14.3 20.2 L11.3 13.8 L17.5 13.8 Z" fill="#111827" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
- const halo=document.createElement('div'); halo.style.cssText='position:fixed;left:0;top:0;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.38),rgba(124,58,237,.12) 60%,rgba(124,58,237,0) 72%);z-index:99997;pointer-events:none;transform:translate(-200px,-200px)';
+ const halo=document.createElement('div'); halo.style.cssText='position:fixed;left:0;top:0;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(142,47,227,.38),rgba(142,47,227,.12) 60%,rgba(142,47,227,0) 72%);z-index:99997;pointer-events:none;transform:translate(-200px,-200px)';
  const ring=document.createElement('div');
- ring.style.cssText='position:fixed;left:0;top:0;width:76px;height:76px;border-radius:50%;border:5px solid rgba(124,58,237,.85);background:rgba(124,58,237,.18);z-index:99998;pointer-events:none;opacity:0;transform:translate(-100px,-100px)';
+ ring.style.cssText='position:fixed;left:0;top:0;width:76px;height:76px;border-radius:50%;border:5px solid rgba(142,47,227,.85);background:rgba(142,47,227,.18);z-index:99998;pointer-events:none;opacity:0;transform:translate(-100px,-100px)';
  const add=()=>{document.documentElement.appendChild(c);document.documentElement.appendChild(ring);document.documentElement.appendChild(halo);};
  if (document.body) add(); else addEventListener('DOMContentLoaded', add);
  addEventListener('mousemove', e=>{c.style.transform=`translate(${e.clientX}px,${e.clientY}px)`; ring.style.left=(e.clientX-38)+'px'; halo.style.left=(e.clientX-26)+'px'; halo.style.top=(e.clientY-26)+'px'; ring.style.top=(e.clientY-38)+'px';}, true);
@@ -35,6 +35,7 @@ with sync_playwright() as p:
         pg.evaluate("([s,b,ms]) => new Promise(res=>{const el=document.querySelector(s);const r=el.getBoundingClientRect();const y0=scrollY;const y1=b==='center'? y0+r.top-(innerHeight-r.height)/2 : y0+r.top-20;const st=performance.now();function f(t){const k=Math.min(1,(t-st)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;scrollTo(0,y0+(y1-y0)*e);k<1?requestAnimationFrame(f):res()}requestAnimationFrame(f)})", [sel, block, ms])
         pg.wait_for_timeout(ms+100)
     pg.goto("http://localhost:4173/backstage_commercials/")
+    pg.evaluate("""() => { const v=document.querySelector('.device video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.poster='/backstage_commercials/billboard-slots-promo-poster.png'; } }""")
     pg.evaluate("document.body.style.zoom='2'")
     pg.wait_for_timeout(2500); mark("hero")
     pg.mouse.move(600, 500, steps=5)

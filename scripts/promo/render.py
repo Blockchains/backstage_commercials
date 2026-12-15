@@ -2,18 +2,19 @@ import math, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H, FPS = 1920, 1080, 30
-FONT = '/usr/share/fonts/truetype/sand-box/google/Inter/Inter-VariableFont_opsz,wght.ttf'
+FONT = '/usr/share/fonts/truetype/sand-box/google/Fredoka/Fredoka-VariableFont_wdth,wght.ttf'
+ASSETS = '/workspace/billboard-slots/assets'
 _fc = {}
 def font(size, weight=700):
     k = (size, weight)
     if k not in _fc:
-        f = ImageFont.truetype(FONT, size); f.set_variation_by_axes([min(32, max(14, size/3)), weight]); _fc[k] = f
+        f = ImageFont.truetype(FONT, size); f.set_variation_by_axes([100, min(weight, 700)]); _fc[k] = f
     return _fc[k]
 def ease(k): k = min(1, max(0, k)); return k*k*(3-2*k)
 def eout(k): k = min(1, max(0, k)); return 1-(1-k)**3
 def lerp(a, b, k): return a + (b-a)*k
 
-def grad(size, c1=(79,70,229), c2=(124,58,237), c3=(192,38,211)):
+def grad(size, c1=(142,47,227), c2=(196,43,208), c3=(240,43,158)):
     w, h = size
     x = np.linspace(0, 1, w)[None, :]; y = np.linspace(0, 1, h)[:, None]
     t = (x + y) / 2
@@ -22,38 +23,49 @@ def grad(size, c1=(79,70,229), c2=(124,58,237), c3=(192,38,211)):
     return Image.fromarray(out.astype(np.uint8), 'RGB')
 
 BG = None
+def sparkle(d, cx, cy, r, col):
+    pts = []
+    for i in range(8):
+        ang = math.pi/2 * i / 2 - math.pi/2
+        rr = r if i % 2 == 0 else r*0.32
+        pts.append((cx + rr*math.cos(ang), cy + rr*math.sin(ang)))
+    d.polygon(pts, fill=col)
+
+SPARKS = [(120, 140, 34, (184, 221, 58, 255)), (1780, 160, 26, (240, 43, 158, 255)), (1840, 880, 40, (142, 47, 227, 230)),
+          (90, 930, 28, (255, 166, 43, 255)), (520, 1000, 18, (240, 43, 158, 220)), (1420, 70, 16, (184, 221, 58, 255)),
+          (1640, 520, 14, (255, 166, 43, 230)), (330, 560, 14, (142, 47, 227, 200)), (1150, 1010, 22, (184, 221, 58, 240))]
+
 def background():
     global BG
     if BG is None:
-        img = Image.new('RGB', (W, H), (247, 248, 252))
-        for (cx, cy, r, col, al) in [(300, 200, 700, (129, 140, 248), 70), (1650, 900, 760, (232, 121, 249), 55), (1500, 100, 500, (167, 139, 250), 50)]:
+        img = Image.new('RGB', (W, H), (255, 248, 253))
+        for (cx, cy, r, col, al) in [(300, 200, 720, (182, 120, 245), 80), (1650, 900, 760, (247, 120, 200), 70), (1500, 100, 520, (201, 242, 58), 70), (400, 950, 500, (255, 190, 90), 40)]:
             m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
             d.ellipse((cx-r, cy-r, cx+r, cy+r), fill=al); m = m.filter(ImageFilter.GaussianBlur(220))
             img = Image.composite(Image.new('RGB', (W, H), col), img, m)
+        ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        for (x, y, r, c) in SPARKS: sparkle(d, x, y, r, c)
+        img = img.convert('RGBA'); img.alpha_composite(ov); img = img.convert('RGB')
         BG = img
     return BG.copy()
 
+WORDMARK = Image.open(f'{ASSETS}/wordmark.png').convert('RGBA')
+ICON = Image.open(f'{ASSETS}/icon.png').convert('RGBA')
+def fit_w(im, w):
+    return im.resize((int(w), int(round(im.height * w / im.width))), Image.LANCZOS)
+def paste_c(img, im, cx, cy, alpha=1.0):
+    if alpha < 1:
+        im = im.copy(); im.putalpha(im.getchannel('A').point(lambda v: int(v*alpha)))
+    img.paste(im, (int(cx - im.width/2), int(cy - im.height/2)), im)
+
 def logo(size):
-    s = size*4
-    g = grad((s, s)).convert('RGBA')
-    m = Image.new('L', (s, s), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, s-1, s-1), radius=int(s*.25), fill=255)
-    g.putalpha(m)
-    d = ImageDraw.Draw(g)
-    d.rounded_rectangle((s*.156, s*.219, s*.844, s*.688), radius=int(s*.0625), fill=(10, 14, 23, 217))
-    d.polygon([(s*.4375, s*.344), (s*.625, s*.453), (s*.4375, s*.5625)], fill=(255, 255, 255, 255))
-    d.rounded_rectangle((s*.219, s*.75, s*.781, s*.828), radius=int(s*.039), fill=(255, 255, 255, 230))
-    return g.resize((size, size), Image.LANCZOS)
+    return fit_w(ICON, size)
 
 def wordmark(draw_img, x, y, size, anchor_center=False):
-    f = font(size, 800)
-    d = ImageDraw.Draw(draw_img)
-    w1 = d.textlength('FBA', font=f); w2 = d.textlength('.ai', font=f)
-    if anchor_center: x -= (w1 + w2) / 2
-    d.text((x, y), 'FBA', font=f, fill=(15, 23, 42), anchor='lm')
-    # gradient .ai via mask
-    mask = Image.new('L', draw_img.size, 0); ImageDraw.Draw(mask).text((x + w1, y), '.ai', font=f, fill=255, anchor='lm')
-    draw_img.paste(grad(draw_img.size), (0, 0), mask)
-    return w1 + w2
+    im = fit_w(WORDMARK, size)
+    if not anchor_center: x = x + im.width/2
+    paste_c(draw_img, im, x, y)
+    return im.width
 
 def grad_text(img, xy, text, f, anchor='mm'):
     mask = Image.new('L', img.size, 0); ImageDraw.Draw(mask).text(xy, text, font=f, fill=255, anchor=anchor)
@@ -93,17 +105,17 @@ def caption(img, t, t0, step, text, dur):
     pw, ph = int(tw + 150), 128
     pill = Image.new('RGBA', (pw, ph), (255, 255, 255, 0))
     pd = ImageDraw.Draw(pill)
-    pd.rounded_rectangle((0, 0, pw-1, ph-1), radius=34, fill=(255, 255, 255, 240), outline=(230, 232, 240, 255), width=2)
+    pd.rounded_rectangle((0, 0, pw-1, ph-1), radius=44, fill=(255, 255, 255, 244), outline=(240, 200, 238, 255), width=4)
     # number badge
-    badge = grad((76, 76)).convert('RGBA'); bm = Image.new('L', (76, 76), 0); ImageDraw.Draw(bm).rounded_rectangle((0, 0, 75, 75), radius=22, fill=255)
+    badge = grad((76, 76)).convert('RGBA'); bm = Image.new('L', (76, 76), 0); ImageDraw.Draw(bm).ellipse((0, 0, 75, 75), fill=255)
     pill.paste(badge, (26, 26), bm)
-    pd.text((64, 64), step.split()[0] if step[0].isdigit() else '•', font=font(34, 800), fill='white', anchor='mm')
+    pd.text((64, 64), step.split()[0] if step[0].isdigit() else '•', font=font(38, 700), fill='white', anchor='mm')
     lab = step.split(' ', 1)[1] if step[0].isdigit() else step
-    pd.text((124, 42), lab.upper(), font=f1, fill=(99, 102, 241), anchor='lm')
-    pd.text((124, 88), text, font=f2, fill=(15, 23, 42), anchor='lm')
+    pd.text((124, 42), lab.upper(), font=f1, fill=(142, 47, 227), anchor='lm')
+    pd.text((124, 88), text, font=f2, fill=(38, 20, 61), anchor='lm')
     x = 90 + int((1 - k_in) * -60); y = H - ph - 70 + int(k_out * 30)
-    sh = Image.new('L', img.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x, y+14, x+pw, y+ph+14), radius=34, fill=int(60*a))
-    sh = sh.filter(ImageFilter.GaussianBlur(24)); img.paste(Image.new('RGB', img.size, (30, 27, 75)), (0, 0), sh)
+    sh = Image.new('L', img.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x, y+14, x+pw, y+ph+14), radius=44, fill=int(70*a))
+    sh = sh.filter(ImageFilter.GaussianBlur(24)); img.paste(Image.new('RGB', img.size, (120, 30, 110)), (0, 0), sh)
     if a < 1:
         al = pill.getchannel('A').point(lambda v: int(v * a)); pill.putalpha(al)
     img.paste(pill, (x, y), pill)
@@ -122,37 +134,25 @@ def tag(img, text, x, y, kind='dark', size=34):
 # ---------------- scenes ----------------
 def sc_title(t, dur):
     img = background()
-    lg = logo(150)
     k = eout(t / .8)
-    # logo scale-in
-    s = int(150 * lerp(.7, 1, k))
-    lgs = lg.resize((s, s), Image.LANCZOS)
-    if k < 1: lgs.putalpha(lgs.getchannel('A').point(lambda v: int(v*k)))
-    img.paste(lgs, (W//2 - s//2, 250 + (150-s)//2), lgs)
-    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    k2 = eout((t - .35) / .8)
-    if k2 > 0:
-        tmp = Image.new('RGB', img.size, (255, 255, 255)); wordmark(tmp, W//2, 500 + int((1-k2)*30), 150, anchor_center=True)
-        m = Image.new('L', img.size, 0)
-        # use difference from white as alpha
-        diff = np.abs(np.asarray(tmp).astype(int) - 255).max(axis=2)
-        m = Image.fromarray(np.clip(diff*3*k2, 0, 255).astype(np.uint8))
-        img.paste(tmp, (0, 0), m)
+    wm = fit_w(WORDMARK, int(1180 * lerp(.72, 1, k)))
+    paste_c(img, wm, W//2, 440 + int((1-k)*30), k)
     d = ImageDraw.Draw(img, 'RGBA')
-    k3 = eout((t - .9) / .8)
+    k3 = eout((t - .7) / .7)
     if k3 > 0:
-        f = font(54, 600)
-        txt = 'Place products into film scenes, naturally.'
-        col = (51, 65, 85, int(255*k3))
-        d.text((W//2, 640 + int((1-k3)*30)), txt, font=f, fill=col, anchor='mm')
-    k4 = eout((t - 1.4) / .7)
+        d.text((W//2, 680 + int((1-k3)*30)), 'Place products into film scenes, naturally.', font=font(60, 600), fill=(38, 20, 61, int(255*k3)), anchor='mm')
+    k4 = eout((t - 1.1) / .6)
     if k4 > 0:
-        wpx = int(360 * k4)
-        g = grad((max(wpx, 1), 8)).convert('RGBA'); m = Image.new('L', (max(wpx, 1), 8), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, wpx-1, 7), radius=4, fill=int(255*k4))
-        img.paste(g, (W//2 - wpx//2, 720), m)
-    k5 = eout((t - 1.7) / .7)
+        wpx = int(380 * k4)
+        g = grad((max(wpx, 1), 12)).convert('RGBA'); m = Image.new('L', (max(wpx, 1), 12), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, wpx-1, 11), radius=6, fill=int(255*k4))
+        img.paste(g, (W//2 - wpx//2, 745), m)
+    k5 = eout((t - 1.4) / .6)
     if k5 > 0:
-        d.text((W//2, 790), 'Film Background Adplacements with AI', font=font(30, 600), fill=(99, 102, 241, int(255*k5)), anchor='mm')
+        txt = 'AI product placement for film and TV'
+        f = font(34, 600); tw = int(d.textlength(txt, font=f)); pw, ph = tw + 64, 68
+        x, y = W//2 - pw//2, 800
+        d.rounded_rectangle((x, y, x+pw, y+ph), radius=ph//2, fill=(255, 255, 255, int(235*k5)), outline=(241, 214, 243, int(255*k5)), width=3)
+        d.text((W//2, y + ph//2), txt, font=f, fill=(109, 31, 192, int(255*k5)), anchor='mm')
     return img
 
 def sc_hero(t, dur):
@@ -212,8 +212,8 @@ def sc_ba(t, dur):
         d.line((lx+12, y0+fh//2, lx+4, y0+fh//2-10), fill=(79, 70, 229), width=5); d.line((lx+12, y0+fh//2, lx+4, y0+fh//2+10), fill=(79, 70, 229), width=5)
     if p < .98: tag(img, 'Before', x0 + 28, y0 + 28)
     if p > .02: 
-        f = font(34, 700); tw = int(ImageDraw.Draw(img).textlength('After · FBA.ai', font=f) + 48)
-        tag(img, 'After · FBA.ai', x0 + fw - 28 - tw, y0 + 28, 'grad')
+        f = font(34, 700); tw = int(ImageDraw.Draw(img).textlength('After · Billboard Slots', font=f) + 48)
+        tag(img, 'After · Billboard Slots', x0 + fw - 28 - tw, y0 + 28, 'grad')
     # bottom caption
     k = eout((t - .3) / .5)
     if k > 0:
@@ -224,32 +224,31 @@ def sc_end(t, dur):
     img = background()
     d = ImageDraw.Draw(img, 'RGBA')
     k = eout(t / .7)
-    lg = logo(120); 
-    if k < 1: lg.putalpha(lg.getchannel('A').point(lambda v: int(v*k)))
-    img.paste(lg, (W//2 - 60, 190), lg)
-    wordmark(img, W//2, 400, 130, anchor_center=True)
-    k2 = eout((t - .3) / .7)
+    wm = fit_w(WORDMARK, int(1120 * lerp(.8, 1, k)))
+    paste_c(img, wm, W//2, 330, k)
+    k2 = eout((t - .3) / .6)
     if k2 > 0:
-        d.text((W//2, 530 + int((1-k2)*20)), 'Place products into film scenes, naturally.', font=font(50, 600), fill=(51, 65, 85, int(255*k2)), anchor='mm')
-    k3 = eout((t - .7) / .7)
+        d.text((W//2, 560 + int((1-k2)*20)), 'Place products into film scenes, naturally.', font=font(54, 600), fill=(38, 20, 61, int(255*k2)), anchor='mm')
+    k3 = eout((t - .6) / .6)
     if k3 > 0:
-        f = font(44, 700); txt = 'blockchains.github.io/backstage_commercials'
-        tw = int(d.textlength(txt, font=f)); pw, ph = tw + 110, 104
-        x, y = W//2 - pw//2, 640
+        f = font(50, 600); txt = 'https://billboardslots.com'
+        tw = int(d.textlength(txt, font=f)); pw, ph = tw + 120, 112
+        x, y = W//2 - pw//2, 650
         g = grad((pw, ph)).convert('RGBA'); m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw-1, ph-1), radius=ph//2, fill=int(255*k3))
         img.paste(g, (x, y), m)
         d.text((W//2, y + ph//2), txt, font=f, fill=(255, 255, 255, int(255*k3)), anchor='mm')
-    k4 = eout((t - 1.1) / .7)
+    k4 = eout((t - 1.0) / .6)
     if k4 > 0:
         steps = ['Upload', 'Pick the scene', 'AI placement', 'Render and shop']
-        f = font(32, 600)
-        widths = [d.textlength(s, font=f) + 70 for s in steps]
+        f = font(34, 600)
+        widths = [d.textlength(s, font=f) + 76 for s in steps]
         total = sum(widths) + 40 * (len(steps) - 1)
         x = W//2 - total/2
         for i, s in enumerate(steps):
-            d.ellipse((x, 830, x+44, 874), fill=(99, 102, 241, int(255*k4)))
-            d.text((x+22, 852), str(i+1), font=font(24, 800), fill=(255, 255, 255, int(255*k4)), anchor='mm')
-            d.text((x+56, 852), s, font=f, fill=(51, 65, 85, int(255*k4)), anchor='lm')
+            col = (142, 47, 227) if i % 2 == 0 else (240, 43, 158)
+            d.ellipse((x, 840, x+50, 890), fill=col + (int(255*k4),))
+            d.text((x+25, 865), str(i+1), font=font(28, 700), fill=(255, 255, 255, int(255*k4)), anchor='mm')
+            d.text((x+64, 865), s, font=f, fill=(60, 40, 85, int(255*k4)), anchor='lm')
             x += widths[i] + 40
     return img
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the FBA.ai promo from the real UI recording in demo-output/promo-raw/.
+# Build the Billboard Slots promo from the real UI recording in demo-output/promo-raw/.
 # Usage: bash scripts/build_promo.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -49,7 +49,7 @@ L=$(m landing); U0=$(m upload_start); U1=$(m upload_done); P0=$(m processing_sta
 PB0=$(m playback_start); PB1=$(m playback_end); SS=$(m scene_selection); PL=$(m placement)
 F0=$(m find_start); F1=$(m find_done); S1=$(m similar_done); E=$(m end)
 
-card title 2.5 "FBA.ai" "Film Background Adplacements with AI" logo
+card title 2.5 "Billboard Slots" "Billboard Slots" logo
 seg upload "$L" "$U1" 1 "1  Upload a video and a product image"
 seg process "$P0" "$R" 6 "2  AI analyses the video and picks the best scene"
 seg playback "$R" "$PB1" 1 "3  Rendered video with the product pop-up during the scene"
@@ -57,19 +57,19 @@ seg scene "$SS" "$PL" 1 "4  Scene selection\: shot scoring and reasoning"
 seg place "$PL" "$F0" 1 "5  Placement box, critic checks and AI blending"
 seg find "$F0" "$F1" 2 "6  Find this object - shopping search"
 seg similar "$F1" "$E" 1.5 "7  Similar products - shopping search"
-card end 3 "FBA.ai" "Film Background Adplacements with AI" logo
+card end 3 "Billboard Slots" "Billboard Slots" logo
 
 ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK/list.txt" -c:v libx264 -preset slow -crf 23 \
-  -pix_fmt yuv420p -movflags +faststart -an demo-output/fba-promo.mp4
+  -pix_fmt yuv420p -movflags +faststart -an demo-output/billboard-slots-promo.mp4
 
 # poster: a frame from the playback segment showing the scene pop-up
-ffmpeg -y -loglevel error -ss 6.5 -i "$WORK/seg_playback.mp4" -frames:v 1 demo-output/fba-promo-poster.png
+ffmpeg -y -loglevel error -ss 6.5 -i "$WORK/seg_playback.mp4" -frames:v 1 demo-output/billboard-slots-promo-poster.png
 
 # web-optimised copy for the landing-page header video
-ffmpeg -y -loglevel error -i demo-output/fba-promo.mp4 -vf scale=1280:720 -c:v libx264 -preset slow -crf 27 \
-  -pix_fmt yuv420p -movflags +faststart -an client/public/fba-promo.mp4
-cp demo-output/fba-promo-poster.png client/public/fba-promo-poster.png
+ffmpeg -y -loglevel error -i demo-output/billboard-slots-promo.mp4 -vf scale=1280:720 -c:v libx264 -preset slow -crf 27 \
+  -pix_fmt yuv420p -movflags +faststart -an client/public/billboard-slots-promo.mp4
+cp demo-output/billboard-slots-promo-poster.png client/public/billboard-slots-promo-poster.png
 
-for f in demo-output/fba-promo.mp4 client/public/fba-promo.mp4; do
+for f in demo-output/billboard-slots-promo.mp4 client/public/billboard-slots-promo.mp4; do
   echo "$f $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 "$f") $(ffprobe -v error -select_streams v -show_entries stream=codec_name,width,height -of csv=p=0 "$f")"
 done

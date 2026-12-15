@@ -5,7 +5,7 @@
 
 export const BASE = import.meta.env.BASE_URL || "/";
 const XAI = "https://api.x.ai/v1";
-export const KEY_STORAGE = "fba_xai_key";
+export const KEY_STORAGE = "billboard_slots_xai_key";
 
 export function getStoredKey() {
   try { return localStorage.getItem(KEY_STORAGE) || ""; } catch { return ""; }

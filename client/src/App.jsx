@@ -23,7 +23,7 @@ function KeySettings({ apiKey, setApiKey }) {
       </div>
       <div className="key-note">
         Stored only in this browser (localStorage) and sent only to api.x.ai for placement, critic review and blending.
-        Without a key, FBA.ai uses built-in placement and compositing that always works.
+        Without a key, Billboard Slots uses built-in placement and compositing that always works.
       </div>
       <span className="mode-badge" data-testid="mode-badge">{apiKey ? "Mode: xAI vision + image blending" : "Mode: no-key built-in placement"}</span>
     </details>
@@ -163,7 +163,7 @@ function ProcessingPage({ status }) {
       <div className="card" style={{ maxWidth: 520 }}>
         <div className="processing">
           <div className="processing-icon">
-            <Loader2 size={48} style={{ color: "#6366f1", animation: "spin 1.5s linear infinite" }} />
+            <Loader2 size={48} style={{ color: "#8e2fe3", animation: "spin 1.5s linear infinite" }} />
           </div>
           <h2>Processing your video</h2>
           <p>{status.message || "Placing your product into the scene."}</p>
@@ -259,7 +259,7 @@ function ResultPage({ result, productInfo, apiKey, onReset }) {
   const download = () => {
     const a = document.createElement("a");
     a.href = result.video_url;
-    a.download = "fba-ai-placement." + (result.ext || "webm");
+    a.download = "billboard-slots-placement." + (result.ext || "webm");
     document.body.appendChild(a); a.click(); a.remove();
   };
 
@@ -406,7 +406,7 @@ function BeforeAfter() {
   return (
     <div className="ba" style={{ "--pos": pos + "%" }} data-testid="before-after">
       <img src={BASE + "samples/demo-background.jpg"} alt="Original film frame" />
-      <img className="ba-after" src={BASE + "samples/demo-placed.jpg"} alt="Same frame with the product placed by FBA.ai" />
+      <img className="ba-after" src={BASE + "samples/demo-placed.jpg"} alt="Same frame with the product placed by Billboard Slots" />
       <span className="ba-label left">Before</span>
       <span className="ba-label right">After</span>
       <div className="ba-handle"><div className="ba-knob"><MoveHorizontal size={20} /></div></div>
@@ -435,20 +435,24 @@ function Landing({ onSampleDemo }) {
   return (
     <div className="landing-page">
       <section className="hero">
+        <span className="sparkle sp1" aria-hidden="true" />
+        <span className="sparkle sp2" aria-hidden="true" />
+        <span className="sparkle sp3" aria-hidden="true" />
+        <span className="sparkle sp4" aria-hidden="true" />
         <div className="hero-inner">
           <div>
-            <div className="hero-kicker"><span className="dot" /> Film Background Adplacements with AI</div>
-            <h1 className="hero-wordmark">FBA<span className="brand-dot">.ai</span></h1>
+            <div className="hero-kicker"><span className="dot" /> AI product placement for film and TV</div>
+            <h1 className="hero-wordmark"><img className="hero-logo" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" /></h1>
             <p className="hero-title">Place products into film scenes, <span className="grad">naturally</span>.</p>
-            <p className="hero-lead">Upload a clip and a product. FBA.ai finds a stable scene, places the product in the background and renders the video in your browser.</p>
+            <p className="hero-lead">Upload a clip and a product. Billboard Slots finds a stable scene, places the product in the background and renders the video in your browser.</p>
             <div className="hero-actions">
               <a className="btn btn-grad" href="#try">Try it now <ArrowRight size={18} /></a>
               <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>View sample result</button>
             </div>
           </div>
           <div className="device">
-            <div className="device-bar"><span /><span /><span /><div className="device-url">blockchains.github.io/backstage_commercials</div></div>
-            <video src={BASE + "fba-promo.mp4"} poster={BASE + "fba-promo-poster.png"} autoPlay muted loop playsInline controls preload="metadata" />
+            <div className="device-bar"><span /><span /><span /><div className="device-url">https://billboardslots.com</div></div>
+            <video src={BASE + "billboard-slots-promo.mp4"} poster={BASE + "billboard-slots-promo-poster.png"} autoPlay muted loop playsInline controls preload="metadata" />
           </div>
         </div>
       </section>
@@ -501,8 +505,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div className="brand">
-          <img className="brand-logo" src={BASE + "logo.svg"} alt="" width="30" height="30" />
-          <span>FBA<span className="brand-dot">.ai</span></span>
+          <img className="brand-wordmark footer-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" loading="lazy" />
         </div>
         <div className="footer-links">
           <a href="#how">How it works</a>
@@ -510,7 +513,7 @@ function Footer() {
           <a href="#try">Try it</a>
           <a href="https://github.com/Blockchains/backstage_commercials" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
-        <div>Film Background Adplacements with AI</div>
+        <div>AI product placement for film and TV</div>
       </div>
     </footer>
   );
@@ -569,8 +572,7 @@ export default function App() {
       <header className="header">
         <div className="header-inner">
           <a className="brand" href={BASE}>
-            <img className="brand-logo" src={BASE + "logo.svg"} alt="" width="34" height="34" />
-            <span>FBA<span className="brand-dot">.ai</span></span>
+            <img className="brand-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" />
           </a>
           <nav className="nav">
             <a href="#how">How it works</a>

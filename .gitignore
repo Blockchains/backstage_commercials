@@ -15,7 +15,13 @@ uploads/
 renders/
 .venv/
 .pytest_cache/
-!client/public/fba-promo.mp4
-!client/public/fba-promo-poster.png
+!client/public/billboard-slots-promo.mp4
+!client/public/billboard-slots-promo-poster.png
 demo-output/promo-raw/
 !client/public/samples/*
+!client/public/apple-touch-icon.png
+!client/public/favicon-32.png
+!client/public/icon-192.png
+!client/public/icon-512.png
+!client/public/og-image.png
+!client/public/brand/*.png
