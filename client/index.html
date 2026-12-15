@@ -3,44 +3,114 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="%BASE_URL%favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%favicon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+    <link rel="preload" href="%BASE_URL%fonts/inter-latin.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="%BASE_URL%billboard-slots-promo-poster.png" as="image" type="image/png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Billboard Slots — AI Product Placement for Film and TV</title>
-    <meta name="description" content="Billboard Slots places products naturally into the background of film and TV scenes with AI, right in your browser, and links viewers to the product's shop page." />
+    <title>Billboard Slots: AI Product Placement in Video Scenes</title>
+    <meta name="description" content="Place products naturally into film, TV and creator video scenes with AI. Billboard Slots picks a stable scene, places the product and adds a shoppable pop-up." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://billboardslots.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Billboard Slots" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:url" content="https://billboardslots.com/" />
-    <meta property="og:title" content="Billboard Slots — AI Product Placement for Film and TV" />
-    <meta property="og:description" content="Place products naturally into the background of film and TV scenes with AI, right in your browser, and link viewers to the product's shop page." />
-    <meta property="og:image" content="https://blockchains.github.io/backstage_commercials/og-image.png" />
+    <meta property="og:title" content="Billboard Slots: AI Product Placement in Video Scenes" />
+    <meta property="og:description" content="Place products naturally into film, TV and creator video scenes with AI. Billboard Slots picks a stable scene, places the product and adds a shoppable pop-up." />
+    <meta property="og:image" content="https://billboardslots.com/og-image.png" />
+    <meta property="og:image:secure_url" content="https://billboardslots.com/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Billboard Slots logo" />
+    <meta property="og:image:alt" content="Billboard Slots: place products into film scenes, naturally" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Billboard Slots — AI Product Placement for Film and TV" />
-    <meta name="twitter:description" content="Place products naturally into the background of film and TV scenes with AI." />
-    <meta name="twitter:image" content="https://blockchains.github.io/backstage_commercials/og-image.png" />
+    <meta name="twitter:title" content="Billboard Slots: AI Product Placement in Video Scenes" />
+    <meta name="twitter:description" content="Place products naturally into film, TV and creator video scenes with AI. Billboard Slots picks a stable scene, places the product and adds a shoppable pop-up." />
+    <meta name="twitter:image" content="https://billboardslots.com/og-image.png" />
+    <meta name="twitter:image:alt" content="Billboard Slots: place products into film scenes, naturally" />
     <meta name="theme-color" content="#8e2fe3" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Billboard Slots",
-      "url": "https://billboardslots.com/",
-      "description": "Billboard Slots places products naturally into the background of film and TV scenes with AI, right in your browser.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Any",
-      "image": "https://blockchains.github.io/backstage_commercials/og-image.png",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://billboardslots.com/#organization",
+          "name": "Billboard Slots",
+          "url": "https://billboardslots.com/",
+          "logo": { "@type": "ImageObject", "url": "https://billboardslots.com/icon-512.png", "width": 512, "height": 512 }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://billboardslots.com/#website",
+          "name": "Billboard Slots",
+          "url": "https://billboardslots.com/",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://billboardslots.com/#organization" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://billboardslots.com/#app",
+          "name": "Billboard Slots",
+          "url": "https://billboardslots.com/",
+          "description": "AI product placement tool that finds a stable scene in a video, places a product naturally in the background and adds a shoppable pop-up during that scene.",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Web",
+          "image": "https://billboardslots.com/og-image.png",
+          "publisher": { "@id": "https://billboardslots.com/#organization" },
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      ]
     }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <style>
+        .ns { max-width: 760px; margin: 0 auto; padding: 32px 20px; font-family: Inter, system-ui, sans-serif; color: #221533; line-height: 1.65; }
+        .ns h1 { font-size: 32px; line-height: 1.2; } .ns h2 { font-size: 22px; margin-top: 28px; }
+        .ns a { color: #6d1fc0; }
+      </style>
+      <main class="ns">
+        <h1>Billboard Slots: AI product placement for film, TV and creator content</h1>
+        <p>Billboard Slots places products naturally into the background of film and TV scenes with AI, and links viewers to the product's shop page. Upload a clip and a product image, and Billboard Slots finds a stable scene, places the product in the background and renders the finished video.</p>
+        <h2>How it works</h2>
+        <ol>
+          <li><strong>Upload.</strong> Add a film or video clip, a product image, and an optional product page link.</li>
+          <li><strong>Pick the scene.</strong> Frame differencing finds the scene cuts and picks the most stable shot for the product.</li>
+          <li><strong>AI placement.</strong> The product is positioned on a flat background surface and blended in with a soft contact shadow.</li>
+          <li><strong>Render and shop.</strong> Download the rendered video as MP4 or WebM. During the chosen scene, a pop-up links viewers to the product.</li>
+        </ol>
+        <h2>Features</h2>
+        <ul>
+          <li><strong>MP4 or WebM download.</strong> Download the rendered video with the product placed in the scene, ready to publish.</li>
+          <li><strong>Stable-scene detection.</strong> Scene cuts and background stability are measured frame by frame to choose where the product appears.</li>
+          <li><strong>Optional xAI vision.</strong> Add your own xAI API key for vision-guided placement and image-edit blending.</li>
+          <li><strong>Scene product pop-up.</strong> A product card appears only while the chosen scene plays, with a countdown bar and a Shop button.</li>
+          <li><strong>Neutral shopping links.</strong> Find this object and similar products open generic web shopping searches, or the advertiser's own product page.</li>
+          <li><strong>Before and after review.</strong> Compare the original frame with the placed result, and see the chosen scene and placement box.</li>
+        </ul>
+        <h2>Blog</h2>
+        <p>Read about why product placement in creator content is the future of advertising on the <a href="%BASE_URL%blog/">Billboard Slots blog</a>:</p>
+        <ul>
+          <li><a href="%BASE_URL%blog/product-placement-in-creator-content-future-of-advertising/">Why Product Placement in Creator Content Is the Future of Advertising</a></li>
+          <li><a href="%BASE_URL%blog/ad-fatigue-and-the-limits-of-interruptive-ads/">Ad Fatigue and the Limits of Interruptive Advertising</a></li>
+          <li><a href="%BASE_URL%blog/creator-economy-growth-brand-budgets/">The Creator Economy Keeps Growing, and Brand Budgets Are Following</a></li>
+          <li><a href="%BASE_URL%blog/trust-and-authenticity-in-creator-recommendations/">Trust and Authenticity in Creator Recommendations</a></li>
+          <li><a href="%BASE_URL%blog/shoppable-video-and-social-commerce/">Shoppable Video and Social Commerce: From Watching to Buying</a></li>
+          <li><a href="%BASE_URL%blog/ai-virtual-product-placement-explained/">AI Virtual Product Placement Explained: Inserting Products After Production</a></li>
+          <li><a href="%BASE_URL%blog/measuring-product-placement-in-creator-content/">Measuring Product Placement in Creator Content</a></li>
+          <li><a href="%BASE_URL%blog/disclosure-rules-for-product-placement/">Disclosure Rules for Product Placement: FTC, ASA, CAP and Ofcom Guidance</a></li>
+          <li><a href="%BASE_URL%blog/how-to-product-placement-for-brands-and-creators/">How to Use Product Placement in Creator Content: A Guide for Brands and Creators</a></li>
+        </ul>
+        <p>The interactive tool needs JavaScript. Enable JavaScript to upload a clip and place a product.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

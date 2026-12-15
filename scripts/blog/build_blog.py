@@ -17,7 +17,7 @@ SRC = ROOT / "scripts" / "blog" / "posts"
 OUT = ROOT / "client" / "public" / "blog"
 BASE = "/backstage_commercials/"
 SITE = "https://billboardslots.com"
-OG_IMAGE = "https://blockchains.github.io/backstage_commercials/og-image.png"
+OG_IMAGE = "https://billboardslots.com/og-image.png"
 DATE = "2026-12-15"
 DATE_HUMAN = "15 December 2026"
 
@@ -48,35 +48,45 @@ def sources(md):
     return seen
 
 
-def head(title, desc, canonical, og_type, jsonld):
+def head(title, desc, canonical, og_type, jsonld, published=False):
+    article_meta = (f'    <meta property="article:published_time" content="{DATE}" />\n'
+                    f'    <meta property="article:modified_time" content="{DATE}" />\n') if published else ""
     e = html.escape
     return f"""<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="{BASE}favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="16x16" href="{BASE}favicon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="{BASE}favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="{BASE}icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="{BASE}apple-touch-icon.png" />
     <link rel="manifest" href="{BASE}site.webmanifest" />
+    <link rel="preload" href="{BASE}fonts/inter-latin.ttf" as="font" type="font/ttf" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{e(title)}</title>
     <meta name="description" content="{e(desc)}" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="{canonical}" />
     <meta property="og:type" content="{og_type}" />
     <meta property="og:site_name" content="Billboard Slots" />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:url" content="{canonical}" />
     <meta property="og:title" content="{e(title)}" />
     <meta property="og:description" content="{e(desc)}" />
     <meta property="og:image" content="{OG_IMAGE}" />
+    <meta property="og:image:secure_url" content="{OG_IMAGE}" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Billboard Slots: place products into film scenes, naturally" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{e(title)}" />
     <meta name="twitter:description" content="{e(desc)}" />
     <meta name="twitter:image" content="{OG_IMAGE}" />
+    <meta name="twitter:image:alt" content="Billboard Slots: place products into film scenes, naturally" />
     <meta name="theme-color" content="#8e2fe3" />
-    <link rel="stylesheet" href="{BASE}blog/blog.css" />
+{article_meta}    <link rel="stylesheet" href="{BASE}blog/blog.css" />
     <script type="application/ld+json">
 {json.dumps(jsonld, indent=2, ensure_ascii=False)}
     </script>
@@ -113,7 +123,6 @@ def footer():
           <a href="{BASE}#features">Features</a>
           <a href="{BASE}blog/">Blog</a>
           <a href="{BASE}#try">Try it</a>
-          <a href="https://github.com/Blockchains/backstage_commercials" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
         <div>AI product placement for film and TV</div>
       </div>
@@ -148,13 +157,20 @@ def main():
     canonical = f"{SITE}/blog/"
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/blog/{p['slug']}/", "name": p["title"]}
              for i, p in enumerate(posts)]
-    ld = {"@context": "https://schema.org", "@type": "Blog", "name": "Billboard Slots Blog", "url": canonical,
-          "description": "Articles on product placement in creator content and the future of advertising.",
-          "publisher": {"@type": "Organization", "name": "Billboard Slots", "url": f"{SITE}/"},
-          "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f"{SITE}/blog/{p['slug']}/",
-                        "datePublished": DATE} for p in posts]}
-    parts = [head("Blog — Product Placement in Creator Content | Billboard Slots",
-                  "Articles on why product placement in creator content is the future of advertising: ad fatigue, the creator economy, trust, social commerce, AI placement, measurement and disclosure.",
+    org = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Billboard Slots", "url": f"{SITE}/",
+           "logo": {"@type": "ImageObject", "url": f"{SITE}/icon-512.png", "width": 512, "height": 512}}
+    ld = {"@context": "https://schema.org", "@graph": [
+        org,
+        {"@type": "Blog", "@id": canonical + "#blog", "name": "Billboard Slots Blog", "url": canonical,
+         "description": "Articles on product placement in creator content and the future of advertising.",
+         "inLanguage": "en", "publisher": {"@id": f"{SITE}/#organization"},
+         "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f"{SITE}/blog/{p['slug']}/",
+                       "datePublished": DATE, "image": OG_IMAGE} for p in posts]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": canonical}]}]}
+    parts = [head("Product Placement in Creator Content Blog | Billboard Slots",
+                  "Why product placement in creator content is the future of advertising: ad fatigue, the creator economy, trust, social commerce, AI placement and disclosure.",
                   canonical, "website", ld), header()]
     parts.append('    <main class="wrap">\n      <div class="blog-head">\n        <div class="eyebrow">Blog</div>\n'
                  '        <h1>Product placement in creator content</h1>\n'
@@ -174,16 +190,25 @@ def main():
         body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
         canonical = f"{SITE}/blog/{p['slug']}/"
         srcs = sources(p["body"])
-        ld = {"@context": "https://schema.org", "@type": "Article", "headline": p["title"],
-              "description": p["description"], "datePublished": DATE, "dateModified": DATE,
-              "mainEntityOfPage": {"@type": "WebPage", "@id": canonical}, "url": canonical,
-              "image": OG_IMAGE, "wordCount": p["words"], "inLanguage": "en",
-              "author": {"@type": "Organization", "name": "Billboard Slots", "url": f"{SITE}/"},
-              "publisher": {"@type": "Organization", "name": "Billboard Slots", "url": f"{SITE}/",
-                            "logo": {"@type": "ImageObject", "url": "https://blockchains.github.io/backstage_commercials/icon-512.png"}},
-              "citation": [u for _, u in srcs]}
+        org = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "Billboard Slots", "url": f"{SITE}/",
+               "logo": {"@type": "ImageObject", "url": f"{SITE}/icon-512.png", "width": 512, "height": 512}}
+        ld = {"@context": "https://schema.org", "@graph": [
+            org,
+            {"@type": "Article", "@id": canonical + "#article", "headline": p["title"],
+             "description": p["description"], "datePublished": DATE, "dateModified": DATE,
+             "mainEntityOfPage": {"@type": "WebPage", "@id": canonical}, "url": canonical,
+             "image": {"@type": "ImageObject", "url": OG_IMAGE, "width": 1200, "height": 630},
+             "wordCount": p["words"], "inLanguage": "en", "articleSection": p["category"],
+             "author": {"@id": f"{SITE}/#organization"},
+             "publisher": {"@id": f"{SITE}/#organization"},
+             "isPartOf": {"@type": "Blog", "@id": f"{SITE}/blog/#blog", "name": "Billboard Slots Blog"},
+             "citation": [u for _, u in srcs]},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{SITE}/blog/"},
+                {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical}]}]}
         e = html.escape
-        parts = [head(f"{p['title']} | Billboard Slots", p["description"], canonical, "article", ld), header()]
+        parts = [head(p.get("seo_title") or p["title"], p["description"], canonical, "article", ld, published=True), header()]
         parts.append(f"""    <main class="wrap">
       <article>
         <div class="article">
@@ -200,7 +225,7 @@ def main():
         <aside class="article-cta">
           <div>
             <h2>Place a product into your own clip</h2>
-            <p>Upload a video and a product image. Billboard Slots picks a stable scene, places the product and renders the video in your browser.</p>
+            <p>Upload a video and a product image. Billboard Slots picks a stable scene, places the product and renders the finished video.</p>
           </div>
           <a class="btn" href="{BASE}#try">Try Billboard Slots</a>
         </aside>

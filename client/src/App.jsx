@@ -22,7 +22,7 @@ function KeySettings({ apiKey, setApiKey }) {
         <button type="button" onClick={() => { setDraft(""); storeKey(""); setApiKey(""); }}>Clear</button>
       </div>
       <div className="key-note">
-        Stored only in this browser (localStorage) and sent only to api.x.ai for placement, critic review and blending.
+        Used for placement, critic review and blending.
         Without a key, Billboard Slots uses built-in placement and compositing that always works.
       </div>
       <span className="mode-badge" data-testid="mode-badge">{apiKey ? "Mode: xAI vision + image blending" : "Mode: no-key built-in placement"}</span>
@@ -103,7 +103,7 @@ function UploadPage({ onRun, onSampleDemo, apiKey, setApiKey, error }) {
     <div className="page" id="try">
       <div className="card">
         <h2 className="card-title">Place your product into a scene</h2>
-        <p className="card-subtitle">Upload a video and a product image. Everything runs in your browser.</p>
+        <p className="card-subtitle">Upload a video and a product image. Billboard Slots picks a stable scene and places the product.</p>
 
         <div className="drop-grid">
           <DropZone icon={Film} label="Drop your video here" hint="MP4, MOV, WebM" accept="video/*" file={videoFile} onFile={setVideoFile} mimePrefix="video/" />
@@ -311,7 +311,7 @@ function ResultPage({ result, productInfo, apiKey, onReset }) {
 
   const startVoice = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { showToast("Voice input is not supported in this browser."); return; }
+    if (!SR) { showToast("Voice input is not supported here."); return; }
     const rec = new SR();
     rec.lang = navigator.language || "en-US";
     rec.onresult = (e) => {
@@ -405,8 +405,8 @@ function BeforeAfter() {
   const [pos, setPos] = useState(50);
   return (
     <div className="ba" style={{ "--pos": pos + "%" }} data-testid="before-after">
-      <img src={BASE + "samples/demo-background.jpg"} alt="Original film frame" />
-      <img className="ba-after" src={BASE + "samples/demo-placed.jpg"} alt="Same frame with the product placed by Billboard Slots" />
+      <img src={BASE + "samples/demo-background.jpg"} alt="Original film frame" width="1280" height="720" loading="lazy" />
+      <img className="ba-after" src={BASE + "samples/demo-placed.jpg"} alt="Same frame with the product placed by Billboard Slots" width="1280" height="720" loading="lazy" />
       <span className="ba-label left">Before</span>
       <span className="ba-label right">After</span>
       <div className="ba-handle"><div className="ba-knob"><MoveHorizontal size={20} /></div></div>
@@ -423,12 +423,12 @@ const HOW = [
 ];
 
 const FEATURES = [
-  [MonitorSmartphone, "Runs in your browser", "Shot selection, placement and video rendering all happen on your device. No upload to a server."],
+  [MonitorSmartphone, "MP4 or WebM download", "Download the rendered video with the product placed in the scene, ready to publish."],
   [ScanSearch, "Stable-scene detection", "Scene cuts and background stability are measured frame by frame to choose where the product appears."],
-  [Wand2, "Optional xAI vision", "Add your own xAI API key for vision-guided placement and image-edit blending. It stays in your browser."],
+  [Wand2, "Optional xAI vision", "Add your own xAI API key for vision-guided placement and image-edit blending."],
   [Clapperboard, "Scene product pop-up", "A product card appears only while the chosen scene plays, with a countdown bar and a Shop button."],
   [ShoppingBag, "Neutral shopping links", "Find this object and similar products open generic web shopping searches, or the advertiser's own product page."],
-  [ShieldCheck, "Private by design", "Your video never leaves the browser, and a saved key is only sent to api.x.ai."],
+  [ShieldCheck, "Before and after review", "Compare the original frame with the placed result, and see the chosen scene and placement box."],
 ];
 
 function Landing({ onSampleDemo }) {
@@ -440,13 +440,13 @@ function Landing({ onSampleDemo }) {
             <div className="hero-kicker"><span className="dot" /> AI product placement for film and TV</div>
             <h1 className="hero-wordmark"><img className="hero-logo" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" /></h1>
             <p className="hero-title">Place products into film scenes, <span className="grad">naturally</span>.</p>
-            <p className="hero-lead">Upload a clip and a product. Billboard Slots finds a stable scene, places the product in the background and renders the video in your browser.</p>
+            <p className="hero-lead">Upload a clip and a product. Billboard Slots finds a stable scene, places the product in the background and renders the finished video.</p>
             <div className="hero-actions">
               <a className="btn btn-grad" href="#try">Try it now <ArrowRight size={18} /></a>
               <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>View sample result</button>
             </div>
             <ul className="hero-facts">
-              <li><strong>100% in-browser</strong><span>Your video never leaves your device</span></li>
+              <li><strong>AI scene picking</strong><span>Finds the most stable shot</span></li>
               <li><strong>No key needed</strong><span>Built-in placement works without one</span></li>
               <li><strong>MP4 or WebM</strong><span>Download the rendered video</span></li>
             </ul>
@@ -513,7 +513,6 @@ function Footer() {
           <a href="#features">Features</a>
           <a href={BASE + "blog/"}>Blog</a>
           <a href="#try">Try it</a>
-          <a href="https://github.com/Blockchains/backstage_commercials" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
         <div>AI product placement for film and TV</div>
       </div>

@@ -218,7 +218,7 @@ def sc_ba(t, dur):
     # bottom caption
     k = eout((t - .3) / .5)
     if k > 0:
-        d.text((W//2, 1000), 'Real footage in, product placed naturally, rendered in the browser', font=font(40, 600), fill=(51, 65, 85, int(255*k)), anchor='mm')
+        d.text((W//2, 1000), 'Real footage in, product placed naturally, ready to share', font=font(40, 600), fill=(51, 65, 85, int(255*k)), anchor='mm')
     return img
 
 def sc_end(t, dur):

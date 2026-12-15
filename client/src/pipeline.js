@@ -1,4 +1,4 @@
-// In-browser product placement pipeline for the static GitHub Pages site.
+// Product placement pipeline for the static site.
 // No server is needed: frames are analysed on a canvas, placement uses the visitor's own
 // xAI key when one is saved (otherwise a heuristic), and the output video is recorded
 // from a canvas with MediaRecorder.
@@ -468,7 +468,7 @@ export async function renderVideo(video, placedCanvas, bbox, shot, fps, onProgre
   const rx1 = Math.max(0, bbox.x1 - m), ry1 = Math.max(0, bbox.y1 - m), rx2 = Math.min(W, bbox.x2 + m), ry2 = Math.min(H, bbox.y2 + m);
   const start = shot.best_shot_start_frame, end = shot.best_shot_end_frame;
   const mime = pickMime();
-  if (!mime) throw new Error("This browser cannot record video (MediaRecorder unsupported)");
+  if (!mime) throw new Error("Video recording is not supported here (MediaRecorder unsupported)");
   const stream = c.captureStream(0);
   const track = stream.getVideoTracks()[0];
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
