@@ -18,3 +18,4 @@ renders/
 !client/public/fba-promo.mp4
 !client/public/fba-promo-poster.png
 demo-output/promo-raw/
+!client/public/samples/*

@@ -2,7 +2,7 @@ import json
 import re
 
 from ml._llm import MODEL, llm_available, require_client
-from server.agents.amazon import search_url
+from server.agents.shopping import search_url
 from server.agents.search_similar import ask_search_similar_agent
 
 
@@ -24,7 +24,7 @@ def identify_product(input_image: str, text_prompt: str) -> dict:
                     "You are a product discovery assistant. Given an image (a video frame that may contain an "
                     "inserted product) and a user prompt, identify the product the user wants to buy. "
                     "Return JSON only: {\"product_name\": \"short product name\", "
-                    "\"search_query\": \"concise Amazon search query, 2-6 words\", "
+                    "\"search_query\": \"concise shopping search query, 2-6 words\", "
                     "\"item_description\": \"one sentence describing the product\", \"is_found\": true}"
                 ),
             },
@@ -56,5 +56,5 @@ def ask_search_product_agent(input_image: str | None, text_prompt: str, product_
         "item_description": info.get("item_description") or query,
         "search_query": query,
         "search_url": search_url(query),
-        "amazon_link": links,
+        "shop_links": links,
     }

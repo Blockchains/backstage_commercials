@@ -187,36 +187,36 @@ def serve_render(filename: str):
 # Existing agent endpoints
 # ---------------------------------------------------------------------------
 
-@app.post("/find-it-on-amazon")
-def find_it_on_amazon():
+@app.post("/find-this-object")
+def find_this_object():
     data = request.get_json(force=True, silent=True) or {}
     frame = resolve_frame(data)
     hint = str(data.get("product_name") or "").strip()
     if not frame and not hint:
         return jsonify({"error": "Provide job_id, image_url or product_name"}), 400
-    text_prompt = data.get("user_prompt") or (f"Find {hint} on Amazon" if hint else "Find the placed product on Amazon")
+    text_prompt = data.get("user_prompt") or (f"Find {hint}" if hint else "Find the placed product")
     return jsonify(ask_search_product_agent(input_image=frame, text_prompt=text_prompt, product_hint=hint))
 
 
-@app.post("/select-similar-from-amazon")
-def select_similar_from_amazon():
+@app.post("/select-similar-products")
+def select_similar_products():
     data = request.get_json(force=True)
     product_description = data.get("product_description")
     if not product_description:
         return jsonify({"error": "product_description is required"}), 400
     k = max(1, min(int(data.get("k") or 2), 5))
     links = ask_search_similar_agent(product_description, k=k)
-    return jsonify({"amazon_links": links})
+    return jsonify({"shop_links": links})
 
 
-@app.post("/select-similar-from-amazon/add_to_list")
-def select_similar_from_amazon_and_add_to_list():
+@app.post("/select-similar-products/add_to_list")
+def select_similar_products_and_add_to_list():
     data = request.get_json(force=True)
     product_description = data.get("product_description")
     if not product_description:
         return jsonify({"error": "product_description is required"}), 400
     links = ask_search_similar_agent(product_description, k=1)
-    return jsonify({"amazon_links": links})
+    return jsonify({"shop_links": links})
 
 
 @app.route("/add-it-to-shopping-cart", methods=["POST"])

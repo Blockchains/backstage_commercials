@@ -51,26 +51,24 @@ class BboxTests(unittest.TestCase):
         self.assertLessEqual(b["x"] + b["width"], 1.0 + 1e-9)
 
 
-class AmazonTests(unittest.TestCase):
+class ShoppingTests(unittest.TestCase):
     def test_urls(self):
-        from server.agents.amazon import is_amazon_url, search_url
-        self.assertEqual(search_url("water bottle"), "https://www.amazon.com/s?k=water+bottle")
-        self.assertTrue(is_amazon_url("https://www.amazon.co.uk/dp/B000000000"))
-        self.assertFalse(is_amazon_url("https://example.com/?u=amazon.com"))
-        self.assertFalse(is_amazon_url("javascript:alert(1)"))
+        from server.agents.shopping import is_http_url, search_url
+        self.assertEqual(search_url("water bottle"), "https://www.google.com/search?tbm=shop&q=water+bottle")
+        self.assertTrue(is_http_url("https://shop.example.com/products/bottle"))
+        self.assertFalse(is_http_url("javascript:alert(1)"))
 
-    def test_cart_degrades_to_link(self):
+    def test_cart_returns_link(self):
         from server.agents.add_to_cart import ask_add_to_shopping_cart
-        r = ask_add_to_shopping_cart("https://www.amazon.com/dp/B000000000")
+        r = ask_add_to_shopping_cart("https://shop.example.com/products/bottle")
         self.assertFalse(r["added"])
-        self.assertEqual(r["open_url"], "https://www.amazon.com/dp/B000000000")
+        self.assertEqual(r["open_url"], "https://shop.example.com/products/bottle")
         r = ask_add_to_shopping_cart("coffee mug")
-        self.assertEqual(r["open_url"], "https://www.amazon.com/s?k=coffee+mug")
+        self.assertEqual(r["open_url"], "https://www.google.com/search?tbm=shop&q=coffee+mug")
 
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
-        os.environ["AMAZON_SCRAPE"] = "false"
         from server.app import app
         self.c = app.test_client()
 
@@ -80,13 +78,13 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.c.post("/render").status_code, 400)
 
     def test_similar_returns_search_url(self):
-        r = self.c.post("/select-similar-from-amazon", json={"product_description": "desk lamp"})
-        self.assertEqual(r.get_json()["amazon_links"], ["https://www.amazon.com/s?k=desk+lamp"])
+        r = self.c.post("/select-similar-products", json={"product_description": "desk lamp"})
+        self.assertEqual(r.get_json()["shop_links"][0], "https://www.google.com/search?tbm=shop&q=desk+lamp")
 
     def test_find_with_product_name_only(self):
-        r = self.c.post("/find-it-on-amazon", json={"product_name": "yoga mat"})
+        r = self.c.post("/find-this-object", json={"product_name": "yoga mat"})
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.get_json()["search_url"], "https://www.amazon.com/s?k=yoga+mat")
+        self.assertEqual(r.get_json()["search_url"], "https://www.google.com/search?tbm=shop&q=yoga+mat")
 
     def test_shot_selection_without_llm(self):
         import tempfile

@@ -460,7 +460,7 @@ if __name__ == "__main__":
     # )
     
     # out = insert_clip_into_video(
-    # r'C:\stuff_pract\amazon_hack\src\hs_video_with_product.mp4',
+    # r'C:\stuff_pract\hackathon\src\hs_video_with_product.mp4',
     # '../frontend/prime-video-ui/public/suits_old.mp4',
     # 9994,
     # 10085,

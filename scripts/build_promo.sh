@@ -51,19 +51,19 @@ F0=$(m find_start); F1=$(m find_done); S1=$(m similar_done); E=$(m end)
 
 card title 2.5 "FBA.ai" "Film Background Adplacements with AI" logo
 seg upload "$L" "$U1" 1 "1  Upload a video and a product image"
-seg process "$P0" "$R" 12 "2  AI analyses the video and picks the best scene"
+seg process "$P0" "$R" 6 "2  AI analyses the video and picks the best scene"
 seg playback "$R" "$PB1" 1 "3  Rendered video with the product pop-up during the scene"
 seg scene "$SS" "$PL" 1 "4  Scene selection\: shot scoring and reasoning"
 seg place "$PL" "$F0" 1 "5  Placement box, critic checks and AI blending"
-seg find "$F0" "$F1" 2 "6  Find on Amazon"
-seg similar "$F1" "$E" 1.5 "7  Similar products on Amazon"
+seg find "$F0" "$F1" 2 "6  Find this object - shopping search"
+seg similar "$F1" "$E" 1.5 "7  Similar products - shopping search"
 card end 3 "FBA.ai" "Film Background Adplacements with AI" logo
 
 ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK/list.txt" -c:v libx264 -preset slow -crf 23 \
   -pix_fmt yuv420p -movflags +faststart -an demo-output/fba-promo.mp4
 
 # poster: a frame from the playback segment showing the scene pop-up
-ffmpeg -y -loglevel error -ss 3 -i "$WORK/seg_playback.mp4" -frames:v 1 demo-output/fba-promo-poster.png
+ffmpeg -y -loglevel error -ss 6.5 -i "$WORK/seg_playback.mp4" -frames:v 1 demo-output/fba-promo-poster.png
 
 # web-optimised copy for the landing-page header video
 ffmpeg -y -loglevel error -i demo-output/fba-promo.mp4 -vf scale=1280:720 -c:v libx264 -preset slow -crf 27 \

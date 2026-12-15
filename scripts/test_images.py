@@ -14,7 +14,7 @@ def encode_image(path):
 system_prompt = """
 You are an AI product discovery assistant.
 
-Your task is to analyze the provided image and identify objects that correspond to consumer products that could realistically be sold on Amazon.
+Your task is to analyze the provided image and identify objects that correspond to consumer products that are realistically sold online.
 
 IMPORTANT: The product names must be simple and compatible with common object detection classes (such as YOLO). This means the name should usually be 1-2 words describing the object type.
 

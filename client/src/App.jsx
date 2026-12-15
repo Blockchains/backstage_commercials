@@ -1,23 +1,13 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import {
-  Upload,
-  Film,
-  Package,
-  X,
-  Play,
-  ShoppingCart,
-  Heart,
-  Search,
-  CheckCircle2,
-  Loader2,
-  Sparkles,
-  Mic,
-  MicOff,
+  Film, Package, X, ShoppingCart, Search, CheckCircle2, Loader2, Sparkles, Mic, MicOff, Download,
 } from "lucide-react";
+import {
+  BASE, runPipeline, getStoredKey, storeKey, shoppingSearchUrl, safeHttpUrl, identifyObject,
+} from "./pipeline";
 
-const API = import.meta.env.VITE_API_BASE || "";
 
-const styles = `
+const baseStyles = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Inter, system-ui, Arial, sans-serif; background: #0a0e17; color: #f0f4ff; }
   button { cursor: pointer; font: inherit; }
@@ -173,8 +163,8 @@ const styles = `
   .pd-frames img { width: 100%; border-radius: 8px; display: block; }
   .pd-frames figcaption { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; text-align: center; }
 
-  .amazon-links { list-style: none; margin-bottom: 20px; display: flex; flex-direction: column; gap: 6px; }
-  .amazon-links a { color: #a5b4fc; font-size: 13px; word-break: break-all; }
+  .shop-links { list-style: none; margin-bottom: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .shop-links a { color: #a5b4fc; font-size: 13px; word-break: break-all; }
 
   .btn-secondary {
     width: 100%; padding: 14px; border-radius: 12px;
@@ -245,22 +235,64 @@ const styles = `
     .scene-overlay img { width: 48px; height: 48px; }
   }
 `;
+const extraStyles = `
+  .key-panel { margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+  .key-panel summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .key-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .key-row input { flex: 1; min-width: 160px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; color: white; }
+  .key-row button { padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: white; }
+  .key-note { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+  .mode-badge { display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: rgba(99,102,241,0.15); color: #c7d2fe; margin-top: 10px; }
+  .sample-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .sample-row button { flex: 1; min-width: 140px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #e0e7ff; font-size: 14px; }
+  .scene-overlay-cta.shop { background: linear-gradient(135deg, #6366f1, #a855f7); }
+  .download-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .download-row a, .download-row button { flex: 1; min-width: 150px; text-align: center; text-decoration: none; }
+  .find-row { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
+  .find-row input { flex: 1; min-width: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 14px; color: white; }
+  .links-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  @media (max-width: 640px) {
+    .page { padding: 16px 12px; }
+    .card { padding: 22px 16px; border-radius: 18px; }
+    .drop-grid, .form-row { grid-template-columns: 1fr; }
+    .action-grid { grid-template-columns: 1fr; }
+    .product-card { grid-template-columns: 72px 1fr; }
+    .product-thumb { width: 72px; height: 72px; }
+    .header-inner { padding: 0 14px; }
+    .brand-tagline { font-size: 11px; }
+  }
+`;
+
+const SHOP_LABEL = "Shop";
+
+function KeySettings({ apiKey, setApiKey }) {
+  const [draft, setDraft] = useState(apiKey);
+  const save = () => { const k = draft.trim(); storeKey(k); setApiKey(k); };
+  return (
+    <details className="key-panel" data-testid="key-panel">
+      <summary>xAI API key (optional)</summary>
+      <div className="key-row">
+        <input type="password" placeholder="xai-..." value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="xAI API key" autoComplete="off" data-testid="key-input" />
+        <button type="button" onClick={save} data-testid="key-save">Save</button>
+        <button type="button" onClick={() => { setDraft(""); storeKey(""); setApiKey(""); }}>Clear</button>
+      </div>
+      <div className="key-note">
+        Stored only in this browser (localStorage) and sent only to api.x.ai for placement, critic review and blending.
+        Without a key, FBA.ai uses built-in placement and compositing that always works.
+      </div>
+      <span className="mode-badge" data-testid="mode-badge">{apiKey ? "Mode: xAI vision + image blending" : "Mode: no-key built-in placement"}</span>
+    </details>
+  );
+}
 
 function DropZone({ icon: DropIcon, label, hint, accept, file, onFile, mimePrefix }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
-
   const handleDrop = useCallback((e) => {
     e.preventDefault(); setDragging(false);
     const f = e.dataTransfer.files[0];
-    if (f && f.type.startsWith(mimePrefix)) onFile(f);
-  }, [onFile, mimePrefix]);
-
-  const handleChange = (e) => {
-    const f = e.target.files[0];
     if (f) onFile(f);
-  };
-
+  }, [onFile]);
   return (
     <div
       className={`drop-zone ${dragging ? "dragging" : ""} ${file ? "has-file" : ""}`}
@@ -274,10 +306,10 @@ function DropZone({ icon: DropIcon, label, hint, accept, file, onFile, mimePrefi
           {mimePrefix === "image/" ? (
             <img src={URL.createObjectURL(file)} alt="" className="drop-preview" />
           ) : (
-            <video src={URL.createObjectURL(file)} className="drop-preview" />
+            <video src={URL.createObjectURL(file)} className="drop-preview" muted />
           )}
           <div className="drop-filename">{file.name}</div>
-          <button className="drop-remove" onClick={(e) => { e.stopPropagation(); onFile(null); }}>
+          <button className="drop-remove" aria-label="Remove file" onClick={(e) => { e.stopPropagation(); onFile(null); }}>
             <X size={14} />
           </button>
         </>
@@ -288,204 +320,124 @@ function DropZone({ icon: DropIcon, label, hint, accept, file, onFile, mimePrefi
           <div className="drop-hint">{hint}</div>
         </>
       )}
-      <input ref={inputRef} type="file" accept={accept} onChange={handleChange} style={{ display: "none" }} />
+      <input ref={inputRef} type="file" accept={accept} onChange={(e) => e.target.files[0] && onFile(e.target.files[0])} style={{ display: "none" }} data-testid={mimePrefix === "image/" ? "product-input" : "video-input"} />
     </div>
   );
 }
 
-function UploadPage({ onStartRender }) {
-  const [video, setVideo] = useState(null);
+async function fetchAsFile(path, name) {
+  const res = await fetch(BASE + path);
+  const blob = await res.blob();
+  return new File([blob], name, { type: blob.type });
+}
+
+function UploadPage({ onRun, onSampleDemo, apiKey, setApiKey, error }) {
+  const [videoFile, setVideoFile] = useState(null);
   const [productImg, setProductImg] = useState(null);
   const [productName, setProductName] = useState("");
-  const [productDesc, setProductDesc] = useState("");
   const [productPrice, setProductPrice] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [productDesc, setProductDesc] = useState("");
+  const [productUrl, setProductUrl] = useState("");
+  const [localError, setLocalError] = useState("");
+  const hidePromo = new URLSearchParams(window.location.search).has("nopromo");
+  const canRender = videoFile && productImg && productName.trim();
 
-  const canRender = video && productImg && productName.trim();
+  const useSample = async () => {
+    setVideoFile(await fetchAsFile("samples/sample_clip.mp4", "sample_clip.mp4"));
+    setProductImg(await fetchAsFile("samples/sample_product.png", "sample_product.png"));
+    setProductName("Water Bottle");
+    setProductDesc("clear blue reusable water bottle");
+  };
 
-  const handleRender = async () => {
-    if (!canRender) return;
-    setLoading(true); setError("");
-
-    const form = new FormData();
-    form.append("video", video);
-    form.append("product_image", productImg);
-    form.append("product_name", productName);
-    form.append("product_description", productDesc || productName);
-    if (productPrice) form.append("product_price", productPrice);
-
-    try {
-      const res = await fetch(`${API}/render`, { method: "POST", body: form });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || `Server error: ${res.status}`);
-      }
-      const data = await res.json();
-      onStartRender(data.job_id, {
-        productName, productDesc: productDesc || productName, productPrice,
-        productImage: URL.createObjectURL(productImg),
-      });
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
+  const handleRender = () => {
+    const url = productUrl.trim() ? safeHttpUrl(productUrl.trim()) : "";
+    if (productUrl.trim() && !url) { setLocalError("Product page URL must start with http:// or https://"); return; }
+    onRun({ videoFile, productFile: productImg, productName: productName.trim(), productDesc: productDesc.trim() || productName.trim(), productPrice, productUrl: url, productImage: URL.createObjectURL(productImg) });
   };
 
   return (
     <div className="page landing">
-      {!new URLSearchParams(window.location.search).has("nopromo") && <div className="promo">
-        <video
-          className="promo-video"
-          src="/fba-promo.mp4"
-          poster="/fba-promo-poster.png"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-label="FBA.ai demo: placing a product into a film scene"
-        />
-      </div>}
+      {!hidePromo && (
+        <div className="promo">
+          <video className="promo-video" src={BASE + "fba-promo.mp4"} poster={BASE + "fba-promo-poster.png"} autoPlay muted loop playsInline controls preload="metadata" />
+        </div>
+      )}
       <div className="card">
-        <div className="card-title">Add a product to your video</div>
-        <div className="card-subtitle">Upload a video and a product image. We'll place it naturally into the scene.</div>
+        <h1 className="card-title">Place your product into a scene</h1>
+        <p className="card-subtitle">Upload a video and a product image. Everything runs in your browser.</p>
 
         <div className="drop-grid">
-          <DropZone
-            icon={Film} label="Upload your video"
-            hint="MP4, MOV — any length" accept="video/*" mimePrefix="video/"
-            file={video} onFile={setVideo}
-          />
-          <DropZone
-            icon={Package} label="Upload product image"
-            hint="PNG with transparency works best" accept="image/*" mimePrefix="image/"
-            file={productImg} onFile={setProductImg}
-          />
+          <DropZone icon={Film} label="Drop your video here" hint="MP4, MOV, WebM" accept="video/*" file={videoFile} onFile={setVideoFile} mimePrefix="video/" />
+          <DropZone icon={Package} label="Drop product image" hint="PNG with transparency works best" accept="image/*" file={productImg} onFile={setProductImg} mimePrefix="image/" />
         </div>
 
         <div className="form-row">
           <div className="form-group">
             <label>Product name</label>
-            <input
-              placeholder="e.g. Wooden Coffee Table"
-              value={productName}
-              onChange={(e) => setProductName(e.target.value)}
-            />
+            <input placeholder="e.g. Wooden Coffee Table" value={productName} onChange={(e) => setProductName(e.target.value)} />
           </div>
           <div className="form-group">
             <label>Price (optional)</label>
-            <input
-              placeholder="e.g. $249.99"
-              value={productPrice}
-              onChange={(e) => setProductPrice(e.target.value)}
-            />
+            <input placeholder="e.g. $249.99" value={productPrice} onChange={(e) => setProductPrice(e.target.value)} />
           </div>
+        </div>
+
+        <div className="form-group" style={{ marginBottom: 16 }}>
+          <label>Product page URL (optional)</label>
+          <input type="url" placeholder="https://your-shop.example/product" value={productUrl} onChange={(e) => setProductUrl(e.target.value)} data-testid="product-url" />
         </div>
 
         <div className="form-group">
           <label>Description (optional)</label>
-          <textarea
-            placeholder="Describe the product for AI placement..."
-            value={productDesc}
-            onChange={(e) => setProductDesc(e.target.value)}
-          />
+          <textarea placeholder="Describe the product for AI placement..." value={productDesc} onChange={(e) => setProductDesc(e.target.value)} />
         </div>
 
-        {error && <div className="error-msg">{error}</div>}
+        {(localError || error) && <div className="error-msg">{localError || error}</div>}
 
-        <button className="btn-primary" disabled={!canRender || loading} onClick={handleRender}>
-          {loading ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}
-          {loading ? "Uploading..." : "Render Product into Video"}
+        <button className="btn-primary" disabled={!canRender} onClick={handleRender} data-testid="render-btn">
+          <Sparkles size={18} />
+          Render Product into Video
         </button>
+
+        <div className="sample-row">
+          <button type="button" onClick={useSample} data-testid="load-sample">Load sample clip</button>
+          <button type="button" onClick={onSampleDemo} data-testid="sample-demo">View sample result</button>
+        </div>
+
+        <KeySettings apiKey={apiKey} setApiKey={setApiKey} />
       </div>
     </div>
   );
 }
 
-const STATUS_STEPS = {
-  "analyzing": 0,
-  "extracting": 1,
-  "placing": 2,
-  "rendering": 3,
-};
-const STATUS_LABELS = {
-  "analyzing": "Analyzing scene structure",
-  "extracting": "Detecting placement surfaces",
-  "placing": "Positioning product in scene",
-  "rendering": "Blending with AI generation",
-  "completed": "Finalizing output video",
-};
-const STATUS_ORDER = ["uploaded", "analyzing", "extracting", "placing", "rendering", "completed", "failed"];
+const STEPS = [
+  ["analyzing", "Analysing scene structure"],
+  ["extracting", "Extracting the placement frame"],
+  ["placing", "Positioning and blending the product"],
+  ["rendering", "Rendering output video"],
+];
 
-function ProcessingPage({ jobId, onDone, onError }) {
-  const [statusData, setStatusData] = useState({ status: "uploaded", progress: 0, message: "" });
-  const steps = useMemo(() => Object.values(STATUS_LABELS), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    let retries = 0;
-
-    const poll = async () => {
-      while (!cancelled) {
-        try {
-          const res = await fetch(`${API}/render/status/${jobId}`);
-          if (!res.ok) throw new Error(`Status fetch failed: ${res.status}`);
-          const data = await res.json();
-          if (cancelled) return;
-          setStatusData(data);
-
-          if (data.status === "completed") {
-            onDone(jobId);
-            return;
-          }
-          if (data.status === "failed") {
-            onError(data.message || "Processing failed");
-            return;
-          }
-          retries = 0;
-        } catch (e) {
-          retries++;
-          if (retries > 30) {
-            onError("Status check failed: " + e.message);
-            return;
-          }
-        }
-        await new Promise((r) => setTimeout(r, 2000));
-      }
-    };
-    poll();
-    return () => { cancelled = true; };
-  }, [jobId, onDone, onError]);
-
-  const activeIdx = STATUS_STEPS[statusData.status] ?? (
-    statusData.status === "completed" ? steps.length : -1
-  );
-  const doneCount = activeIdx;
-  const progress = statusData.progress / 100;
-
+function ProcessingPage({ status }) {
+  const idx = Math.max(0, STEPS.findIndex(([k]) => k === status.status));
   return (
     <div className="page">
       <div className="card" style={{ maxWidth: 520 }}>
         <div className="processing">
           <div className="processing-icon">
-            <Loader2 size={48} className="spin" style={{ color: "#6366f1", animation: "spin 1.5s linear infinite" }} />
+            <Loader2 size={48} style={{ color: "#6366f1", animation: "spin 1.5s linear infinite" }} />
           </div>
           <h2>Processing your video</h2>
-          <p>{statusData.message || "Our AI is placing your product into the scene. This may take a minute."}</p>
-
+          <p>{status.message || "Placing your product into the scene."}</p>
           <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${Math.max(progress * 100, (doneCount / steps.length) * 100)}%` }} />
+            <div className="progress-fill" style={{ width: `${status.progress || 0}%` }} />
           </div>
-
           <div className="step-list">
-            {steps.map((s, i) => (
-              <div key={s} className={`step ${i < doneCount ? "done" : i === doneCount ? "active" : ""}`}>
-                {i < doneCount ? <CheckCircle2 className="step-icon" /> :
-                 i === doneCount ? <Loader2 size={16} className="step-icon spin" style={{ animation: "spin 1s linear infinite" }} /> :
+            {STEPS.map(([k, label], i) => (
+              <div key={k} className={`step ${i < idx ? "done" : i === idx ? "active" : ""}`}>
+                {i < idx ? <CheckCircle2 className="step-icon" /> :
+                 i === idx ? <Loader2 size={16} className="step-icon" style={{ animation: "spin 1s linear infinite" }} /> :
                  <div className="step-icon" />}
-                {s}
+                {label}
               </div>
             ))}
           </div>
@@ -495,398 +447,284 @@ function ProcessingPage({ jobId, onDone, onError }) {
   );
 }
 
-function SceneProductOverlay({ productInfo, amazonUrl, remainingRatio }) {
-  const open = () => window.open(amazonUrl, "_blank", "noopener,noreferrer");
+function SceneProductOverlay({ productInfo, shopUrl, remainingRatio }) {
+  const open = () => window.open(shopUrl, "_blank", "noopener,noreferrer");
   return (
-    <div
-      className="scene-overlay"
-      role="button"
-      tabIndex={0}
-      onClick={open}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}
-    >
-      <img src={productInfo.productImage} alt={productInfo.productName} />
-      <div style={{ minWidth: 0 }}>
+    <div className="scene-overlay" data-testid="scene-overlay" onClick={open} role="button" tabIndex={0}
+      onKeyDown={(e) => { if (e.key === "Enter") open(); }}>
+      {productInfo.productImage && <img className="scene-overlay-img" src={productInfo.productImage} alt="" />}
+      <div className="scene-overlay-body">
         <div className="scene-overlay-title">{productInfo.productName}</div>
-        {productInfo.productDesc && productInfo.productDesc !== productInfo.productName && (
-          <div className="scene-overlay-desc">{productInfo.productDesc}</div>
-        )}
         {productInfo.productPrice && <div className="scene-overlay-price">{productInfo.productPrice}</div>}
-        <div className="scene-overlay-cta">View on Amazon</div>
+        <div className="scene-overlay-cta shop">{SHOP_LABEL}</div>
       </div>
-      <div className="scene-countdown">
-        <div style={{ width: `${Math.max(0, Math.min(1, remainingRatio)) * 100}%` }} />
-      </div>
+      <div className="scene-overlay-bar" style={{ width: `${Math.max(0, Math.min(1, remainingRatio)) * 100}%` }} />
     </div>
   );
 }
 
-function ResultPage({ jobId, result, productInfo, onReset }) {
+function PipelineDetails({ result }) {
+  const shot = result.shot || {};
+  const trace = result.placement_trace || [];
+  return (
+    <details className="pipeline-details">
+      <summary>How this placement was made</summary>
+      <div className="pd-section">
+        <div className="links-title">Scene and shot selection</div>
+        {(shot.explanations || []).map((e, i) => <div key={i} className="pd-text">{e}</div>)}
+      </div>
+      <div className="pd-section">
+        <div className="links-title">Placement ({result.placement_source === "llm" ? "xAI vision" : "built-in heuristic"})</div>
+        <ul className="pd-list">
+          {trace.map((t) => (
+            <li key={t.iteration}>
+              Attempt {t.iteration + 1}: box x={Number(t.bbox.x).toFixed(2)}, y={Number(t.bbox.y).toFixed(2)}, w={Number(t.bbox.width).toFixed(2)}, h={Number(t.bbox.height).toFixed(2)}{" "}
+              <span className={t.approved ? "pd-ok" : "pd-bad"}>{t.approved ? "approved" : "rejected"}</span>
+              {t.reason ? " — " + t.reason : ""}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="pd-section">
+        <div className="links-title">Blending</div>
+        <div className="pd-text">{result.blend_backend === "xai" ? "xAI image editing, composited back inside the placement area." : "Alpha composite of the product image with a soft contact shadow."}</div>
+        <div className="pd-frames">
+          {result.background_url && <figure><img src={result.background_url} alt="Original frame" /><figcaption>Original frame</figcaption></figure>}
+          {result.bbox_image_url && <figure><img src={result.bbox_image_url} alt="Placement box" /><figcaption>Placement box</figcaption></figure>}
+          {result.placed_image_url && <figure><img src={result.placed_image_url} alt="Product placed" /><figcaption>Product placed</figcaption></figure>}
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function ResultPage({ result, productInfo, apiKey, onReset }) {
   const videoRef = useRef(null);
-  const [toast, setToast] = useState(null);
-  const [actionLoading, setActionLoading] = useState(null);
+  const [time, setTime] = useState(0);
   const [links, setLinks] = useState([]);
   const [similarLinks, setSimilarLinks] = useState([]);
   const [query, setQuery] = useState("");
   const [listening, setListening] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const recognitionRef = useRef(null);
-  const speechSupported = typeof window !== "undefined" && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState("");
+  const showToast = (m) => { setToast(m); setTimeout(() => setToast(""), 3500); };
 
-  const fps = result?.shot?.fps || 30;
-  const sceneStart = (result?.shot?.best_shot_start_frame ?? 0) / fps;
-  const sceneEnd = result?.shot?.best_shot_end_frame != null ? (result.shot.best_shot_end_frame + 1) / fps : null;
-  const overlayVisible = sceneEnd != null && currentTime >= sceneStart && currentTime <= sceneEnd;
-  const remainingRatio = sceneEnd != null && sceneEnd > sceneStart ? (sceneEnd - currentTime) / (sceneEnd - sceneStart) : 0;
-  const amazonUrl = links.find((l) => l.includes("/dp/")) || similarLinks.find((l) => l.includes("/dp/")) ||
-    links[0] || "https://www.amazon.com/s?k=" + encodeURIComponent(productInfo.productName);
+  const shot = result.shot || {};
+  const fps = shot.fps || 30;
+  const sceneStart = shot.best_shot_start_frame != null ? shot.best_shot_start_frame / fps : 0;
+  const sceneEnd = shot.best_shot_end_frame != null ? (shot.best_shot_end_frame + 1) / fps : 0;
+  const overlayVisible = !!result.video_url && time >= sceneStart && time < sceneEnd;
+  const remainingRatio = sceneEnd > sceneStart ? (sceneEnd - time) / (sceneEnd - sceneStart) : 0;
+  const shopUrl = productInfo.productUrl || shoppingSearchUrl(productInfo.productName);
 
-  const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 5000); };
-
-  const post = async (endpoint, body) => {
-    const res = await fetch(API + endpoint, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Server error: " + res.status);
-    return data;
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = result.video_url;
+    a.download = "fba-ai-placement." + (result.ext || "webm");
+    document.body.appendChild(a); a.click(); a.remove();
   };
 
-  const collectLinks = (data) => {
-    const found = Array.isArray(data.amazon_link) ? data.amazon_link : data.amazon_link ? [data.amazon_link] : [];
-    return [...new Set([...found, data.search_url].filter(Boolean))];
-  };
-
-  const findOnAmazon = async (promptText) => {
-    const text = (typeof promptText === "string" && promptText.trim()) || query.trim();
-    setActionLoading("find");
+  const grabFrame = async () => {
+    const v = videoRef.current;
+    if (!v) return result.placed_image_url;
     try {
-      const data = await post("/find-it-on-amazon", {
-        job_id: jobId,
-        product_name: productInfo.productName,
-        user_prompt: text ? "Find this on Amazon: " + text : "Find " + productInfo.productName + " on Amazon",
-      });
-      const all = collectLinks(data);
-      setLinks(all);
-      showToast(all.length ? "Found " + all.length + " Amazon link" + (all.length > 1 ? "s" : "") : "No Amazon links returned");
-    } catch (e) {
-      showToast("Error: " + e.message);
-    } finally {
-      setActionLoading(null);
-    }
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      return c.toDataURL("image/jpeg", 0.85);
+    } catch { return result.placed_image_url; }
   };
 
-  const findSimilar = async () => {
-    setActionLoading("similar");
-    try {
-      const desc = query.trim() || [productInfo.productName, productInfo.productDesc !== productInfo.productName ? productInfo.productDesc : ""].filter(Boolean).join(" ");
-      const data = await post("/select-similar-from-amazon", { product_description: desc, k: 3 });
-      const list = Array.isArray(data.amazon_links) ? data.amazon_links : data.amazon_links ? [data.amazon_links] : [];
-      setSimilarLinks(list);
-      showToast(list.length ? "Found " + list.length + " similar result" + (list.length > 1 ? "s" : "") : "No similar products returned");
-    } catch (e) {
-      showToast("Error: " + e.message);
-    } finally {
-      setActionLoading(null);
+  const findObject = async (text) => {
+    const q = (typeof text === "string" ? text : query).trim();
+    setBusy(true);
+    let search = q || productInfo.productName;
+    let label = search;
+    if (apiKey) {
+      try {
+        const frame = await grabFrame();
+        const info = await identifyObject(frame, q ? "Find this object: " + q : "Identify the placed product: " + productInfo.productName, apiKey);
+        search = info.search_query || info.product_name || search;
+        label = info.product_name || search;
+      } catch { /* fall back to the typed query */ }
     }
+    setLinks([{ label: "Shopping results for " + label, url: shoppingSearchUrl(search) }, { label: "Web search for " + label, url: "https://www.google.com/search?q=" + encodeURIComponent(search) }]);
+    setBusy(false);
   };
 
-  const addSimilarToWishlist = async () => {
-    setActionLoading("similar-list");
-    try {
-      let list = similarLinks;
-      if (!list.length) {
-        const desc = query.trim() || productInfo.productName;
-        const data = await post("/select-similar-from-amazon", { product_description: desc, k: 3 });
-        list = Array.isArray(data.amazon_links) ? data.amazon_links : [];
-        setSimilarLinks(list);
-      }
-      showToast("Open each similar product and use Add to List on Amazon to save it to your wishlist.");
-    } catch (e) {
-      showToast("Error: " + e.message);
-    } finally {
-      setActionLoading(null);
+  const similar = async () => {
+    setBusy(true);
+    const base = productInfo.productDesc || productInfo.productName;
+    let q = base;
+    if (apiKey) {
+      try {
+        const info = await identifyObject(result.placed_image_url || result.background_url, "Describe products similar to this: " + base, apiKey);
+        q = info.search_query || q;
+      } catch { /* keep base */ }
     }
+    setSimilarLinks([
+      { label: "Similar products: " + q, url: shoppingSearchUrl(q) },
+      { label: "Similar products: " + q + " (alternatives)", url: shoppingSearchUrl(q + " alternatives") },
+      { label: "Similar products under a different brand", url: shoppingSearchUrl("best " + q) },
+    ]);
+    setBusy(false);
   };
 
-  const toggleVoice = () => {
-    if (!speechSupported) { showToast("Voice input is not supported in this browser."); return; }
-    if (listening && recognitionRef.current) { recognitionRef.current.stop(); return; }
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = new Recognition();
+  const startVoice = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast("Voice input is not supported in this browser."); return; }
+    const rec = new SR();
     rec.lang = navigator.language || "en-US";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
     rec.onresult = (e) => {
-      const said = e.results[0][0].transcript.trim();
-      setQuery(said);
-      const cleaned = said.replace(/^(please\s+)?(find|search for|show me|buy)\s+(this\s+|the\s+)?/i, "").replace(/\s+on amazon[.!?]?$/i, "").trim();
-      findOnAmazon(cleaned || said);
+      const said = e.results[0][0].transcript;
+      const cleaned = said.replace(/^(please\s+)?(find|search for|show me|buy)\s+(this\s+|the\s+)?/i, "").replace(/\s+(online|to buy)[.!?]?$/i, "").trim();
+      setQuery(cleaned || said);
+      findObject(cleaned || said);
     };
-    rec.onerror = (e) => { showToast("Voice input failed: " + (e.error || "unknown error")); setListening(false); };
     rec.onend = () => setListening(false);
-    recognitionRef.current = rec;
+    rec.onerror = () => setListening(false);
     setListening(true);
     rec.start();
   };
 
-  const openAmazon = async (endpoint, key) => {
-    setActionLoading(key);
-    const tab = window.open("", "_blank");
-    try {
-      const data = await post(endpoint, {
-        product_url: links.find((l) => l.includes("/dp/")) ||
-          "https://www.amazon.com/s?k=" + encodeURIComponent(productInfo.productName),
-      });
-      if (data.open_url) {
-        if (tab) tab.location = data.open_url; else window.open(data.open_url, "_blank");
-        showToast("Opened Amazon in a new tab. Add the item there.");
-      } else if (tab) {
-        tab.close();
-      }
-    } catch (e) {
-      if (tab) tab.close();
-      showToast("Error: " + e.message);
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  if (result.error) {
+    return (
+      <div className="page"><div className="card">
+        <h2>Something went wrong</h2>
+        <p className="error-msg">{result.error}</p>
+        <button className="btn-secondary" onClick={onReset}>Start over</button>
+      </div></div>
+    );
+  }
 
   return (
     <div className="page">
-      <div className="card">
+      <div className="card" data-testid="result">
         <div className="result-header">
-          <CheckCircle2 size={24} style={{ color: "#34d399" }} />
-          <h2>Your video is ready</h2>
+          <CheckCircle2 size={28} color="#34d399" />
+          <h2>{result.demo ? "Sample result" : "Your placement is ready"}</h2>
         </div>
-
         <div className="video-wrap">
-          {result?.error ? (
-            <div style={{ padding: "80px 20px", textAlign: "center", color: "#f87171" }}>
-              {result.error}
-            </div>
-          ) : result?.video_url ? (
-            <video
-              ref={videoRef}
-              src={API + result.video_url}
-              controls
-              autoPlay
-              playsInline
-              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
-              onSeeked={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
-            />
-          ) : (
-            <div style={{ padding: "80px 20px", textAlign: "center", color: "rgba(255,255,255,0.3)" }}>
-              Rendered video will appear here
-            </div>
-          )}
-          {overlayVisible && result?.video_url && (
-            <SceneProductOverlay productInfo={productInfo} amazonUrl={amazonUrl} remainingRatio={remainingRatio} />
-          )}
+          <video ref={videoRef} src={result.video_url} controls playsInline preload="auto" data-testid="result-video"
+            onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)} />
+          {overlayVisible && <SceneProductOverlay productInfo={productInfo} shopUrl={shopUrl} remainingRatio={remainingRatio} />}
+        </div>
+        <div className="pd-text" data-testid="shot-range">Product appears from {sceneStart.toFixed(1)}s to {sceneEnd.toFixed(1)}s</div>
+
+        <div className="download-row">
+          <button className="btn-primary" style={{ marginTop: 0 }} onClick={download} data-testid="download-btn">
+            <Download size={18} /> Download video (.{result.ext || "webm"})
+          </button>
         </div>
 
         <div className="product-card">
-          <img src={productInfo.productImage} alt={productInfo.productName} className="product-thumb" />
+          {productInfo.productImage && <img className="product-thumb" src={productInfo.productImage} alt="" />}
           <div>
             <div className="product-name">{productInfo.productName}</div>
-            <div className="product-desc">{productInfo.productDesc}</div>
+            {productInfo.productDesc && productInfo.productDesc !== productInfo.productName && <div className="product-desc">{productInfo.productDesc}</div>}
             {productInfo.productPrice && <div className="product-price">{productInfo.productPrice}</div>}
           </div>
         </div>
 
+        <PipelineDetails result={result} />
+
         <div className="find-row">
-          <input
-            placeholder={"Find this ... on Amazon (e.g. " + productInfo.productName + ")"}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") findOnAmazon(); }}
-            aria-label="Object to find on Amazon"
-          />
-          <button
-            type="button"
-            className={`icon-btn ${listening ? "listening" : ""}`}
-            onClick={toggleVoice}
-            title={speechSupported ? "Voice command" : "Voice input not supported in this browser"}
-            aria-label="Voice command"
-          >
-            {listening ? <MicOff size={18} /> : <Mic size={18} />}
+          <input placeholder={"Find this object (e.g. " + productInfo.productName + ")"} value={query} onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") findObject(); }} aria-label="Object to find" />
+          <button className="action-btn" onClick={startVoice} aria-label="Voice search" style={{ width: 48, padding: 12 }}>
+            {listening ? <MicOff size={16} /> : <Mic size={16} />}
           </button>
         </div>
-
         <div className="action-grid">
-          <button
-            className="action-btn"
-            disabled={actionLoading === "find"}
-            onClick={findOnAmazon}
-          >
-            {actionLoading === "find" ? <Loader2 size={16} className="spin" /> : <Search size={16} />}
-            Find on Amazon
-          </button>
-          <button
-            className="action-btn primary"
-            disabled={actionLoading === "cart"}
-            onClick={() => openAmazon("/add-it-to-shopping-cart", "cart")}
-          >
-            {actionLoading === "cart" ? <Loader2 size={16} className="spin" /> : <ShoppingCart size={16} />}
-            Add to Cart
-          </button>
-          <button
-            className="action-btn"
-            disabled={actionLoading === "wishlist"}
-            onClick={() => openAmazon("/add-it-to-shopping-list", "wishlist")}
-          >
-            {actionLoading === "wishlist" ? <Loader2 size={16} className="spin" /> : <Heart size={16} />}
-            Add to Wishlist
-          </button>
-        </div>
-
-        <div className="action-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
-          <button className="action-btn" disabled={actionLoading === "similar"} onClick={findSimilar}>
-            {actionLoading === "similar" ? <Loader2 size={16} className="spin" /> : <Search size={16} />}
-            Similar products
-          </button>
-          <button className="action-btn" disabled={actionLoading === "similar-list"} onClick={addSimilarToWishlist}>
-            {actionLoading === "similar-list" ? <Loader2 size={16} className="spin" /> : <Heart size={16} />}
-            Similar to wishlist
-          </button>
+          <button className="action-btn primary" onClick={() => findObject()} disabled={busy}><Search size={16} /> Find this object</button>
+          <button className="action-btn" onClick={similar} disabled={busy}><Sparkles size={16} /> Similar products</button>
+          <button className="action-btn" onClick={() => window.open(shopUrl, "_blank", "noopener,noreferrer")}><ShoppingCart size={16} /> {productInfo.productUrl ? "Open product page" : "Shop this product"}</button>
         </div>
 
         {links.length > 0 && (
-          <ul className="amazon-links">
-            {links.map((l) => (
-              <li key={l}>
-                <a href={l} target="_blank" rel="noopener noreferrer">{l}</a>
-              </li>
-            ))}
+          <ul className="shop-links" data-testid="find-links">
+            {links.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
           </ul>
         )}
-
         {similarLinks.length > 0 && (
           <>
-            <div className="links-title">Similar products on Amazon</div>
-            <ul className="amazon-links">
-              {similarLinks.map((l) => (
-                <li key={l}>
-                  <a href={l} target="_blank" rel="noopener noreferrer">{l}</a>
-                </li>
-              ))}
+            <div className="links-title">Similar products</div>
+            <ul className="shop-links" data-testid="similar-links">
+              {similarLinks.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
             </ul>
           </>
         )}
 
-        {result?.shot && (
-          <details className="pipeline-details" open>
-            <summary>How this placement was made</summary>
-            <div className="pd-section">
-              <div className="links-title">1. Scene selection</div>
-              <div className="pd-text">
-                Chosen shot: frames {result.shot.best_shot_start_frame}&ndash;{result.shot.best_shot_end_frame}
-                {" "}({(result.shot.best_shot_start_frame / (result.shot.fps || 30)).toFixed(1)}s&ndash;{((result.shot.best_shot_end_frame + 1) / (result.shot.fps || 30)).toFixed(1)}s),
-                score {Number(result.shot.score || 0).toFixed(2)}
-              </div>
-              <ul className="pd-list">
-                {(result.shot.explanations || []).slice(2).map((e, i) => <li key={i}>{e}</li>)}
-              </ul>
-            </div>
-            <div className="pd-section">
-              <div className="links-title">2. Placement and critic checks</div>
-              <ol className="pd-list">
-                {(result.placement_trace || []).map((t) => (
-                  <li key={t.iteration}>
-                    Attempt {t.iteration + 1}: box x {Number(t.bbox.x).toFixed(2)}, y {Number(t.bbox.y).toFixed(2)},
-                    w {Number(t.bbox.width).toFixed(2)}, h {Number(t.bbox.height).toFixed(2)} &mdash;
-                    <span className={t.approved ? "pd-ok" : "pd-bad"}>{t.approved ? " critic approved" : " critic rejected"}</span>
-                    {t.reason ? ": " + t.reason : ""}{!t.approved && t.issues ? " (" + t.issues + ")" : ""}
-                  </li>
-                ))}
-              </ol>
-              {result.bbox && (
-                <div className="pd-text">
-                  Final box in pixels: ({result.bbox.x1}, {result.bbox.y1}) to ({result.bbox.x2}, {result.bbox.y2}), source: {result.placement_source === "llm" ? "AI placement" : "default"}
-                </div>
-              )}
-            </div>
-            <div className="pd-section">
-              <div className="links-title">3. AI blending and render</div>
-              <div className="pd-text">
-                Blending: {result.blend_backend === "xai" ? "xAI image editing (grok-imagine-image)" : "alpha compositing of the product image"}
-              </div>
-              <div className="pd-frames">
-                {result.background_url && <figure><img src={API + result.background_url} alt="Selected scene frame" /><figcaption>Selected frame</figcaption></figure>}
-                {result.bbox_image_url && <figure><img src={API + result.bbox_image_url} alt="Placement box" /><figcaption>Placement box</figcaption></figure>}
-                {result.placed_image_url && <figure><img src={API + result.placed_image_url} alt="Blended frame" /><figcaption>Blended frame</figcaption></figure>}
-              </div>
-            </div>
-          </details>
-        )}
-
-        <button className="btn-secondary" onClick={onReset}>
-          <Upload size={16} /> Render Another
-        </button>
+        <button className="btn-secondary" onClick={onReset}>Place another product</button>
       </div>
-
-      {toast && <div className="toast"><CheckCircle2 size={18} style={{ color: "#34d399" }} />{toast}</div>}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }
 
 export default function App() {
   const [page, setPage] = useState("upload");
-  const [jobId, setJobId] = useState(null);
   const [productInfo, setProductInfo] = useState(null);
   const [result, setResult] = useState(null);
+  const [status, setStatus] = useState({ status: "analyzing", progress: 0, message: "" });
+  const [apiKey, setApiKey] = useState(getStoredKey());
+  const [error, setError] = useState("");
 
-  const handleStartRender = (id, info) => {
-    setJobId(id);
-    setProductInfo(info);
+  const handleRun = async (job) => {
+    setError("");
+    setProductInfo(job);
+    setStatus({ status: "analyzing", progress: 0, message: "" });
     setPage("processing");
-  };
-
-  const handleProcessingDone = async (id) => {
     try {
-      const res = await fetch(`${API}/render/result/${id}`);
-      const data = await res.json();
-      setResult(data);
-    } catch {
-      setResult({ job_id: id, video_url: null });
+      const r = await runPipeline({ ...job, apiKey, onStatus: (s, p, m) => setStatus({ status: s, progress: p, message: m }) });
+      setResult(r);
+    } catch (e) {
+      console.error(e);
+      setResult({ error: e.message || String(e) });
     }
     setPage("result");
   };
 
-  const handleProcessingError = (msg) => {
-    setResult({ error: msg });
-    setPage("result");
+  const handleSampleDemo = async () => {
+    try {
+      const meta = await (await fetch(BASE + "samples/demo-result.json")).json();
+      setProductInfo({ ...meta.product, productImage: BASE + "samples/sample_product.png" });
+      setResult({
+        ...meta,
+        demo: true,
+        video_url: BASE + "samples/demo-result.mp4",
+        ext: "mp4",
+        background_url: BASE + "samples/demo-background.png",
+        bbox_image_url: BASE + "samples/demo-bbox.png",
+        placed_image_url: BASE + "samples/demo-placed.png",
+      });
+      setPage("result");
+    } catch (e) {
+      setError("Sample result unavailable: " + e.message);
+    }
   };
 
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
-  const handleReset = () => {
-    setPage("upload");
-    setJobId(null);
-    setProductInfo(null);
-    setResult(null);
-  };
+  const handleReset = () => { setPage("upload"); setProductInfo(null); setResult(null); };
 
   return (
     <div className="app">
-      <style>{styles}</style>
+      <style>{baseStyles}</style>
+      <style>{extraStyles}</style>
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-
       <header className="header">
         <div className="header-inner">
           <div className="brand">
-            <img className="brand-logo" src="/logo.svg" alt="" width="36" height="36" />
+            <img className="brand-logo" src={BASE + "logo.svg"} alt="" width="36" height="36" />
             <span>FBA<span className="brand-dot">.ai</span></span>
           </div>
           <div className="brand-tagline">Film Background Adplacements with AI</div>
         </div>
       </header>
-
-      {page === "upload" && <UploadPage onStartRender={handleStartRender} />}
-      {page === "processing" && (
-        <ProcessingPage jobId={jobId} onDone={handleProcessingDone} onError={handleProcessingError} />
-      )}
-      {page === "result" && <ResultPage jobId={jobId} result={result} productInfo={productInfo} onReset={handleReset} />}
+      {page === "upload" && <UploadPage onRun={handleRun} onSampleDemo={handleSampleDemo} apiKey={apiKey} setApiKey={setApiKey} error={error} />}
+      {page === "processing" && <ProcessingPage status={status} />}
+      {page === "result" && <ResultPage result={result} productInfo={productInfo} apiKey={apiKey} onReset={handleReset} />}
     </div>
   );
 }

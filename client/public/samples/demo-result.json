@@ -1,0 +1,42 @@
+{
+  "product": {
+    "productName": "Water Bottle",
+    "productDesc": "clear blue reusable water bottle",
+    "productPrice": "",
+    "productUrl": ""
+  },
+  "shot": {
+    "best_shot_start_frame": 100,
+    "best_shot_end_frame": 199,
+    "fps": 25,
+    "score": 0.999,
+    "explanations": [
+      "Detected 2 scene cuts across 300 frames (25.00 fps).",
+      "Chosen shot: frames 100-199 (4.0s-8.0s).",
+      "Background stability: 0.999, background change: 0.001.",
+      "Ranked 3 candidate shots by background stability (canvas frame differencing)."
+    ]
+  },
+  "bbox": {
+    "x1": 451,
+    "y1": 130,
+    "x2": 518,
+    "y2": 324
+  },
+  "placement_source": "heuristic",
+  "blend_backend": "paste",
+  "placement_trace": [
+    {
+      "iteration": 0,
+      "bbox": {
+        "x": 0.47,
+        "y": 0.24,
+        "width": 0.07,
+        "height": 0.36
+      },
+      "approved": true,
+      "reason": "Heuristic placement on the flattest empty background surface (no xAI key).",
+      "issues": ""
+    }
+  ]
+}

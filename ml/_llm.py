@@ -5,7 +5,7 @@ Provider priority (first configured key wins, override with LLM_PROVIDER):
   2. GEMINI_API_KEY      -> Google Gemini OpenAI endpoint  (default gemini-2.5-flash)
   3. OPENROUTER_API_KEY  -> https://openrouter.ai/api/v1   (default google/gemini-2.5-flash)
 
-  4. NOVA_API_KEY        -> Amazon Nova OpenAI-compatible endpoint (default nova-2-lite-v1)
+  4. NOVA_API_KEY        -> Nova OpenAI-compatible endpoint, set NOVA_BASE_URL (default model nova-2-lite-v1)
 
 Importing this module never fails when no key is set; calls raise a clear error instead,
 so the server can start and CI can import everything without secrets.
@@ -20,7 +20,7 @@ PROVIDERS = {
     "xai": ("XAI_API_KEY", "https://api.x.ai/v1", "grok-4.3", "XAI_MODEL"),
     "gemini": ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-2.5-flash", "GEMINI_MODEL"),
     "openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", "google/gemini-2.5-flash", "OPENROUTER_MODEL"),
-    "nova": ("NOVA_API_KEY", os.getenv("NOVA_BASE_URL", "https://api.nova.amazon.com/v1"), "nova-2-lite-v1", "NOVA_MODEL"),
+    "nova": ("NOVA_API_KEY", os.getenv("NOVA_BASE_URL", ""), "nova-2-lite-v1", "NOVA_MODEL"),
 }
 
 

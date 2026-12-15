@@ -2,7 +2,7 @@
 
 FBA.ai (repository `backstage_commercials`) places products naturally into the background of film and TV scenes.
 
-The app was previously called BackstageCommercials. A vision LLM picks a stable shot and a placement position, xAI image editing blends the product into the frame (no GPU needed), the product is carried across the shot, and the result page links the viewer to the product on Amazon.
+The app was previously called BackstageCommercials. A vision LLM picks a stable shot and a placement position, xAI image editing blends the product into the frame (no GPU needed), the product is carried across the shot, and the result page's scene pop-up links the viewer to the advertiser's product page (or a generic web shopping search).
 
 ## Architecture
 
@@ -11,14 +11,14 @@ backstage_commercials/
 ├── client/              # React 19 + Vite frontend
 │   ├── src/App.jsx      # upload -> processing -> result flow
 │   └── dist/            # production build (served by Flask when present)
-├── server/              # Flask API + Amazon agents
+├── server/              # Flask API + shopping agents (for self-hosting)
 │   ├── app.py           # API routes, render jobs, serves client/dist
 │   ├── processor.py     # background render pipeline
 │   └── agents/
-│       ├── find_product.py    # vision LLM identifies the product, returns Amazon links
-│       ├── search_similar.py  # Amazon search (product links or search URL)
-│       ├── amazon.py          # Amazon URL helpers + optional Playwright search
-│       └── add_to_cart.py     # returns the Amazon link for the user's own browser
+│       ├── find_product.py    # vision LLM identifies the product, returns web shopping search links
+│       ├── search_similar.py  # similar products as web shopping search URLs
+│       ├── shopping.py          # generic shopping search URL helpers
+│       └── add_to_cart.py     # returns the product page or shopping search URL
 ├── ml/                  # placement pipeline
 │   ├── _llm.py          # provider selection: xAI -> Gemini -> OpenRouter
 │   ├── select_frame.py  # scene cut detection & shot scoring
@@ -45,7 +45,6 @@ backstage_commercials/
 cp .env.example .env          # set XAI_API_KEY
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-playwright install chromium   # optional, only for scraping Amazon product links
 
 cd client && npm ci && npm run build && cd ..
 python -m server.app          # http://localhost:8000 serves the API and the built UI
@@ -67,7 +66,7 @@ python -m ml.pipeline demo-output/sample_clip.mp4 demo-output/product_bottle.png
 2. **Placement**: the vision LLM proposes a bounding box on the middle frame of the chosen shot and a second evaluation pass checks it (up to 4 iterations).
 3. **Blending**: with `XAI_API_KEY`, the frame with the product pasted inside a marked box plus the product image are sent to the xAI image editing API (`grok-imagine-image`), which re-renders the product with matching lighting and a contact shadow. Only the box region is copied back. Without xAI (or if the call fails) the transparent product PNG is alpha-composited.
 4. **Video**: the blended patch is copied onto every frame of the chosen shot; frames outside the shot are unchanged. The output is H.264/yuv420p with the source audio when present, written to `renders/<job_id>_output.mp4`.
-5. **Amazon**: "Find on Amazon" sends the rendered frame and product name to the vision LLM, which returns a search query; the API returns real Amazon search URLs (and product `/dp/` links if Amazon allows the headless search).
+5. **Shopping**: the advertiser can enter a product page URL at upload; the scene pop-up's **Shop** button opens it. "Find this object" and "Similar products" return generic web shopping search URLs (Google Shopping) for the identified product. Product URLs are never invented.
 
 ## Configuration
 
@@ -80,8 +79,7 @@ python -m ml.pipeline demo-output/sample_clip.mp4 demo-output/product_bottle.png
 | `LLM_PROVIDER` | auto | Force `xai`, `gemini` or `openrouter` |
 | `PLACEMENT_BACKEND` | `auto` | `paste` disables xAI image editing |
 | `XAI_IMAGE_MODEL` | `grok-imagine-image` | xAI image editing model |
-| `AMAZON_DOMAIN` | `https://www.amazon.com` | Amazon marketplace |
-| `AMAZON_SCRAPE` | `true` | Try Playwright to collect product links |
+| `SHOPPING_SEARCH_BASE` | `https://www.google.com/search?tbm=shop&q=` | Base URL for shopping search links |
 | `CORS_ORIGINS` | `*` | Allowed CORS origins |
 | `PORT` | `8000` | Server port |
 
@@ -93,17 +91,16 @@ python -m ml.pipeline demo-output/sample_clip.mp4 demo-output/product_bottle.png
 | `GET /render/status/<job_id>` | | `{status, progress, message}` |
 | `GET /render/result/<job_id>` | | `{video_url, frame_url, shot, bbox, placement_source, blend_backend}` |
 | `GET /renders/<file>` | | rendered video / frames |
-| `POST /find-it-on-amazon` | `{job_id}` or `{image_url}` or `{product_name}`, optional `user_prompt` | `{product_name, item_description, search_query, search_url, amazon_link}` |
-| `POST /select-similar-from-amazon` | `{product_description}` | `{amazon_links}` |
+| `POST /find-this-object` | `{job_id}` or `{image_url}` or `{product_name}`, optional `user_prompt` | `{product_name, item_description, search_query, search_url, shop_links}` |
+| `POST /select-similar-products` | `{product_description}` | `{shop_links}` |
 | `POST /add-it-to-shopping-cart` | `{product_url}` | `{added: false, open_url, message}` |
 | `POST /add-it-to-shopping-list` | `{product_url}` | `{added: false, open_url, message}` |
 | `GET /health` | | `{status, llm_provider, llm_model}` |
 
-### Add to cart / wishlist
+### Shop links
 
-Adding an item to a cart or wishlist requires the shopper's own signed-in Amazon session. The server never signs in to Amazon, so these endpoints return `open_url`, and the web UI opens that Amazon product or search page in a new tab where the viewer can add the item themselves.
+The cart/wishlist endpoints return `open_url`: the supplied product page URL when it is an http(s) URL, otherwise a generic shopping search URL for the product text.
 
-Amazon often answers automated browsers with HTTP 503, in which case product discovery returns the Amazon search URL for the identified product instead of individual product links.
 
 ## GPU pipeline (optional)
 
@@ -120,6 +117,18 @@ GitHub Actions (`.github/workflows/ci.yml`) runs both on every push.
 
 ## Deployment
 
+### GitHub Pages (live site)
+
+The live site is https://blockchains.github.io/backstage_commercials/ and is deployed by `.github/workflows/pages.yml` on every push to `main`. It is fully static and needs no backend: `client/src/pipeline.js` runs the whole pipeline in the browser.
+
+- **Shot selection**: frames are sampled on a canvas and compared with colour-histogram and grayscale differences to find cuts; shots of 1-5 s are ranked by background stability.
+- **Placement**: with a visitor's own xAI key (saved only in `localStorage`, sent only to `api.x.ai`) the vision model proposes a box and a critic checks it; without a key a heuristic picks the flattest empty background surface.
+- **Blending**: xAI image editing with the key (validated and rejected if it redraws the scene), otherwise an alpha composite with a soft contact shadow.
+- **Rendering**: the output is drawn frame by frame on a canvas and recorded with `MediaRecorder` (MP4 when the browser supports it, otherwise WebM), with a download button.
+- **Sample result**: "View sample result" shows a precomputed run on the sample clip.
+
+### Self-hosting with Flask
+
 - **Frontend**: static build in `client/dist`, served by Flask or any static host (set `VITE_API_BASE` to the API URL).
 - **Backend**: any Python host that can run ffmpeg and background threads (Render, Railway, Fly.io, a small VPS). Use one worker process, because job state is kept in memory, e.g. `gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT server.app:app`.
 - **GPU**: not required.
@@ -130,7 +139,7 @@ MIT
 
 ## Promo video
 
-`demo-output/fba-promo.mp4` (also served as the looping header video from `client/public/fba-promo.mp4`) is a screen recording of the real app doing a full run. Rebuild it with the server running:
+`demo-output/fba-promo.mp4` (also served as the looping header video from `client/public/fba-promo.mp4`) is a screen recording of the real app doing a full run. Rebuild it with the static preview running (`cd client && npm run build && npx vite preview`):
 
 ```bash
 python -m scripts.make_sample demo-output
@@ -141,7 +150,7 @@ bash scripts/build_promo.sh        # adds title/end cards and captions, writes M
 ## Features ported from the original Nova version
 
 - Adjuster/critic loop: the critic's rejection reason is now fed back to the placement adjuster on the next attempt, and every attempt is shown in the UI under "How this placement was made".
-- Scene-duration product pop-up on the result video, shown only while the chosen shot plays, with a countdown bar and a link to Amazon.
-- "Find this ... on Amazon" text prompt, a voice command button (Web Speech API), similar-product search, and a similar-products wishlist helper that lists the links to save.
+- Scene-duration product pop-up on the result video, shown only while the chosen shot plays, with a countdown bar and a **Shop** button that opens the advertiser's product page.
+- "Find this object" text prompt, a voice command button (Web Speech API), similar-product search, and a similar-products wishlist helper that lists the links to save.
 - The detailed shot-evaluation prompt used for frame ranking.
-- Amazon Nova stays available as an optional provider (`NOVA_API_KEY`, `LLM_PROVIDER=nova`).
+- The Nova provider stays available as an option (`NOVA_API_KEY`, `NOVA_BASE_URL`, `LLM_PROVIDER=nova`).

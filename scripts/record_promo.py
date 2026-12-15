@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "demo-output" / "promo-raw"
-BASE = "http://localhost:8000/?nopromo=1"  # hide the header video so the promo does not film itself
+BASE = "http://localhost:4173/backstage_commercials/?nopromo=1"  # static preview; hide the header video so the promo does not film itself
 
 
 def main():
@@ -40,18 +40,19 @@ def main():
         page.wait_for_timeout(1000)
         page.get_by_placeholder("e.g. Wooden Coffee Table").press_sequentially("Aqua Spring water bottle", delay=60)
         page.get_by_placeholder("e.g. $249.99").press_sequentially("$12.99", delay=60)
+        page.get_by_test_id("product-url").press_sequentially("https://example.com/shop/aqua-spring", delay=30)
         page.wait_for_timeout(800)
         mark("upload_done")
         page.get_by_role("button", name="Render Product into Video").click()
         mark("processing_start")
-        page.wait_for_selector("text=Your video is ready", timeout=400000)
+        page.wait_for_selector("[data-testid=result]", timeout=400000)
         mark("result_ready")
         page.wait_for_timeout(1000)
 
         video = page.locator(".video-wrap video")
         video.evaluate("v => { v.muted = true; v.currentTime = 0; return v.play(); }")
         mark("playback_start")
-        page.wait_for_timeout(6500)
+        page.wait_for_timeout(11000)
         video.evaluate("v => v.pause()")
         mark("playback_end")
 
@@ -65,15 +66,15 @@ def main():
 
         page.locator(".find-row").scroll_into_view_if_needed()
         mark("find_start")
-        page.get_by_role("button", name="Find on Amazon").click()
-        page.wait_for_selector(".amazon-links li", timeout=90000)
-        page.locator(".amazon-links").first.scroll_into_view_if_needed()
+        page.get_by_role("button", name="Find this object").click()
+        page.wait_for_selector(".shop-links li", timeout=90000)
+        page.locator(".shop-links").first.scroll_into_view_if_needed()
         mark("find_done")
         page.wait_for_timeout(3500)
 
         page.get_by_role("button", name="Similar products").click()
-        page.wait_for_selector("text=Similar products on Amazon", timeout=90000)
-        page.get_by_text("Similar products on Amazon").scroll_into_view_if_needed()
+        page.wait_for_selector("[data-testid=similar-links]", timeout=90000)
+        page.locator("[data-testid=similar-links]").scroll_into_view_if_needed()
         mark("similar_done")
         page.wait_for_timeout(4000)
         mark("end")

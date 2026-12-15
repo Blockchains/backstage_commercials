@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blockchains.github.io/backstage_commercials/sitemap.xml
