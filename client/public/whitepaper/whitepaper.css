@@ -1,0 +1,30 @@
+/* Whitepaper page: builds on /blog/blog.css */
+.wp-note { margin: 14px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.wp-actions { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin-top: 22px; }
+.wp-actions .wp-download { padding: 12px 22px; border-radius: 999px; }
+.wp-open { font-size: 14.5px; font-weight: 600; color: var(--purple-deep); text-decoration: underline; text-decoration-color: #d7b8ee; text-underline-offset: 3px; }
+.post-head .chip { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--purple-deep); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px; }
+.wp-abstract { margin: 0 0 28px; padding: 22px 24px; border: 1px solid #eddcf7; border-left: 4px solid #8e2fe3; border-radius: 14px; background: linear-gradient(135deg, #ffffff 0%, #faf3ff 100%); }
+.article-body .wp-abstract h2 { margin: 0 0 10px; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--purple-deep); }
+.article-body .wp-abstract p { margin: 0 0 12px; font-size: 16.5px; }
+.article-body .wp-abstract .wp-keywords { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.wp-thesis { margin: 0 0 24px; padding: 18px 22px; border-left: 4px solid #8e2fe3; border-radius: 0 12px 12px 0; background: #faf6fd; }
+.article-body .wp-thesis p { margin: 0; }
+.wp-def { margin: 0 0 16px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.article-body .wp-def p { margin: 0 0 10px; }
+.article-body .wp-def p:last-child { margin: 0; }
+.article-body .wp-eq { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 14px; border-radius: 10px; background: #faf6fc; font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif; font-size: 17px; overflow-wrap: anywhere; }
+.wp-eq .wp-eqn { white-space: nowrap; color: var(--muted); font-family: 'Inter', sans-serif; font-size: 14px; }
+.article-body table caption { caption-side: top; text-align: left; padding: 10px 14px 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--purple-deep); }
+.article-body th[scope="row"] { font-weight: 600; color: var(--ink); }
+.article-body a.cite { text-decoration: none; font-size: .9em; white-space: nowrap; }
+.wp-figure { margin: 8px 0 28px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.wp-figure img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.wp-figure figcaption { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.article-body .wp-refs { max-width: none; }
+.wp-cta { margin-top: 40px; }
+@media (max-width: 640px) {
+  .wp-abstract, .wp-def { padding: 16px; }
+  .article-body .wp-eq { flex-direction: column; gap: 4px; font-size: 15.5px; }
+  .article-body th, .article-body td { padding: 9px 10px; }
+}

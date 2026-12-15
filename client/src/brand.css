@@ -201,3 +201,23 @@ h1, h2, h3, .card-title, .section-title { font-family: 'Inter', system-ui, -appl
 /* small visitor counter in the homepage footer; reserves its line so nothing shifts */
 .visit-counter { font-size: 13px; line-height: 1.4; color: var(--ink-2); min-height: 1.4em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .visit-counter.is-pending { visibility: hidden; }
+
+/* Small Whitepaper button in the top header */
+.nav a.nav-wp { color: var(--purple-deep, #6d1fc0); border: 1.5px solid #8e2fe3; border-radius: 999px; padding: 6px 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; background: #fff; }
+.nav a.nav-wp:hover { background: #f7f1fa; color: var(--purple-deep, #6d1fc0); }
+@media (max-width: 640px) {
+  .nav a.nav-wp { display: inline-flex; align-items: center; padding: 6px 11px; font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .nav a.nav-wp { padding: 5px 9px; font-size: 12.5px; }
+}
+@media (max-width: 480px) {
+  .nav { gap: 4px; }
+  .nav .nav-cta { white-space: nowrap; padding: 8px 11px; }
+  .nav a.nav-blog { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 360px) {
+  .header-inner { gap: 6px; padding: 10px 10px; }
+  .nav a.nav-wp { padding: 5px 8px; font-size: 12px; }
+  .nav .nav-cta { padding: 8px 9px; font-size: 13px; }
+}

@@ -310,3 +310,27 @@ a { color: var(--purple-deep); }
   .article-body .tl li { grid-template-columns: 50px minmax(0, 1fr); gap: 12px; }
   .pull { padding-left: 20px; }
 }
+
+/* Whitepaper button in the header (homepage styles live in client/src/brand.css) */
+.nav a.nav-wp { color: var(--purple-deep); border: 1.5px solid #8e2fe3; border-radius: 999px; padding: 6px 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; background: #fff; }
+.nav a.nav-wp:hover { background: var(--accent-soft); color: var(--purple-deep); }
+.nav a.nav-wp[aria-current="page"] { background: var(--accent-soft); color: var(--purple-deep); }
+@media (max-width: 640px) {
+  .nav a.nav-wp { display: inline-flex; align-items: center; padding: 6px 11px; font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .nav a.nav-wp { padding: 5px 9px; font-size: 12.5px; }
+}
+@media (max-width: 640px) {
+  .nav a.nav-wp:not(.nav-cta) { display: inline-flex; }
+}
+@media (max-width: 480px) {
+  .nav { gap: 4px; }
+  .nav .nav-cta { white-space: nowrap; padding: 8px 11px; }
+  .nav a.nav-blog { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 360px) {
+  .header-inner { gap: 6px; padding: 10px 10px; }
+  .nav a.nav-wp { padding: 5px 8px; font-size: 12px; }
+  .nav .nav-cta { padding: 8px 9px; font-size: 13px; }
+}

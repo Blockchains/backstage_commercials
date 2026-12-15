@@ -311,6 +311,7 @@ def header():
         <nav class="nav" aria-label="Main">
           <a href="{BASE}#how">How it works</a>
           <a href="{BASE}#features">Features</a>
+          <a class="nav-wp" href="{BASE}whitepaper/">Whitepaper</a>
           <a class="nav-blog" href="{BASE}blog/" aria-current="page">Blog</a>
           <a class="nav-cta" href="{BASE}#try">Try it</a>
         </nav>
@@ -328,6 +329,7 @@ def footer():
         <div class="footer-links">
           <a href="{BASE}#how">How it works</a>
           <a href="{BASE}#features">Features</a>
+          <a href="{BASE}whitepaper/">Whitepaper</a>
           <a href="{BASE}blog/">Blog</a>
           <a href="{BASE}#try">Try it</a>
         </div>
@@ -499,7 +501,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text("".join(parts), encoding="utf-8")
 
-    urls = [f"{SITE}/", f"{SITE}/blog/"] + [f"{SITE}/blog/{p['slug']}/" for p in posts]
+    urls = [f"{SITE}/", f"{SITE}/blog/", f"{SITE}/whitepaper/"] + [f"{SITE}/blog/{p['slug']}/" for p in posts]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for u in urls:

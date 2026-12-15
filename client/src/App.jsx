@@ -549,6 +549,7 @@ function Footer({ showCounter }) {
         <div className="footer-links">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
+          <a href={BASE + "whitepaper/"}>Whitepaper</a>
           <a href={BASE + "blog/"}>Blog</a>
           <a href="#try">Try it</a>
         </div>
@@ -618,6 +619,7 @@ export default function App() {
             <a href="#how">How it works</a>
             <a href="#before-after">Before / after</a>
             <a href="#features">Features</a>
+            <a className="nav-wp" href={BASE + "whitepaper/"}>Whitepaper</a>
             <a className="nav-blog" href={BASE + "blog/"}>Blog</a>
             <a className="nav-cta" href="#try">Try it</a>
           </nav>
