@@ -28,3 +28,16 @@
   .article-body .wp-eq { flex-direction: column; gap: 4px; font-size: 15.5px; }
   .article-body th, .article-body td { padding: 9px 10px; }
 }
+
+/* Mobile: stack each table row as a labelled card so nothing is cut off or split mid-word */
+@media (max-width: 700px) {
+  .wp-body .table-wrap { overflow: visible; border: 0; box-shadow: none; background: transparent; }
+  .wp-body table, .wp-body tbody, .wp-body tr, .wp-body td, .wp-body th[scope="row"] { display: block; width: 100%; }
+  .wp-body table caption { display: block; padding: 0 0 8px; }
+  .wp-body thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wp-body tbody tr { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+  .wp-body tbody td, .wp-body tbody th[scope="row"] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  .wp-body tbody tr > :first-child { background: #faf6fc; }
+  .wp-body tbody tr > :last-child { border-bottom: 0; }
+  .wp-body tbody td::before, .wp-body tbody th[scope="row"]::before { content: attr(data-label); font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+}
