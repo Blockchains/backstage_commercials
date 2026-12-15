@@ -15,7 +15,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "scripts" / "blog" / "posts"
 OUT = ROOT / "client" / "public" / "blog"
-BASE = "/backstage_commercials/"
+BASE = "/"
 SITE = "https://billboardslots.com"
 OG_IMAGE = "https://billboardslots.com/og-image.png"
 DATE = "2026-12-15"

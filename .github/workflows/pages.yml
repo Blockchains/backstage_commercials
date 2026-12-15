@@ -30,7 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_BASE: /backstage_commercials/
+          VITE_BASE: /
       - run: touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

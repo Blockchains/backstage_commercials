@@ -1,6 +1,6 @@
 /* Billboard Slots blog */
-@font-face { font-family: 'Inter'; src: url('/backstage_commercials/fonts/inter-latin.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Fredoka'; src: url('/backstage_commercials/fonts/fredoka-latin.ttf') format('truetype'); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/inter-latin.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('/fonts/fredoka-latin.ttf') format('truetype'); font-weight: 300 700; font-style: normal; font-display: swap; }
 :root {
   --bg: #fdfafd; --surface: #fff; --ink: #221533; --ink-2: #5d5170; --muted: #8d82a0;
   --line: #ece3f0; --line-strong: #e0d2e6; --purple: #8e2fe3; --purple-deep: #6d1fc0; --pink: #f02b9e; --lime: #c9f23a;

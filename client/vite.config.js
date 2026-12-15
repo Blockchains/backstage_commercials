@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// GitHub Pages serves the project site under /backstage_commercials/
+// Served at the root of the custom domain
 export default defineConfig({
-  base: '/backstage_commercials/',
+  base: '/',
   plugins: [react()],
   server: {
     port: 5173,
