@@ -102,8 +102,8 @@ function UploadPage({ onRun, onSampleDemo, apiKey, setApiKey, error }) {
   return (
     <div className="page" id="try">
       <div className="card">
-        <h2 className="card-title">Place your product into a scene</h2>
-        <p className="card-subtitle">Upload a video and a product image. Billboard Slots picks a stable scene and places the product.</p>
+        <h2 className="card-title">Place a brand product in your video</h2>
+        <p className="card-subtitle">Upload one of your videos and the brand's product image. Billboard Slots picks a stable scene and places the product.</p>
 
         <div className="drop-grid">
           <DropZone icon={Film} label="Drop your video here" hint="MP4, MOV, WebM" accept="video/*" file={videoFile} onFile={setVideoFile} mimePrefix="video/" />
@@ -135,7 +135,7 @@ function UploadPage({ onRun, onSampleDemo, apiKey, setApiKey, error }) {
 
         <button className="btn-primary" disabled={!canRender} onClick={handleRender} data-testid="render-btn">
           <Sparkles size={18} />
-          Render Product into Video
+          Place Brand into My Video
         </button>
 
         <div className="sample-row">
@@ -405,7 +405,7 @@ function BeforeAfter() {
   const [pos, setPos] = useState(50);
   return (
     <div className="ba" style={{ "--pos": pos + "%" }} data-testid="before-after">
-      <img src={BASE + "samples/demo-background.jpg"} alt="Original film frame" width="1280" height="720" loading="lazy" />
+      <img src={BASE + "samples/demo-background.jpg"} alt="Original creator video frame" width="1280" height="720" loading="lazy" />
       <img className="ba-after" src={BASE + "samples/demo-placed.jpg"} alt="Same frame with the product placed by Billboard Slots" width="1280" height="720" loading="lazy" />
       <span className="ba-label left">Before</span>
       <span className="ba-label right">After</span>
@@ -416,14 +416,14 @@ function BeforeAfter() {
 }
 
 const HOW = [
-  ["Upload", "Add a film or video clip, a product image, and an optional product page link."],
+  ["Upload your video", "Add a video you have already made, the brand's product image, and an optional link to the product page."],
   ["Pick the scene", "Frame differencing finds the scene cuts and picks the most stable shot for the product."],
   ["AI placement", "The product is positioned on a flat background surface and blended in with a soft contact shadow."],
-  ["Render and shop", "Download the rendered video. During the chosen scene, a pop-up links viewers to the product."],
+  ["Publish and pitch", "Download your video with the brand in place, ready to post or send to a sponsor. During the chosen scene, a pop-up links viewers to the product."],
 ];
 
 const FEATURES = [
-  [MonitorSmartphone, "MP4 or WebM download", "Download the rendered video with the product placed in the scene, ready to publish."],
+  [MonitorSmartphone, "MP4 or WebM download", "Download your video with the brand placed in the scene, ready to post or send to a sponsor."],
   [ScanSearch, "Stable-scene detection", "Scene cuts and background stability are measured frame by frame to choose where the product appears."],
   [Wand2, "Optional xAI vision", "Add your own xAI API key for vision-guided placement and image-edit blending."],
   [Clapperboard, "Scene product pop-up", "A product card appears only while the chosen scene plays, with a countdown bar and a Shop button."],
@@ -437,18 +437,18 @@ function Landing({ onSampleDemo }) {
       <section className="hero">
         <div className="hero-inner">
           <div>
-            <div className="hero-kicker"><span className="dot" /> AI product placement for film and TV</div>
+            <div className="hero-kicker"><span className="dot" /> For YouTubers, TikTokers, Instagram creators and streamers</div>
             <h1 className="hero-wordmark"><img className="hero-logo" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" /></h1>
-            <p className="hero-title">Place products into film scenes, <span className="grad">naturally</span>.</p>
-            <p className="hero-lead">Upload a clip and a product. Billboard Slots finds a stable scene, places the product in the background and renders the finished video.</p>
+            <p className="hero-title">Put brand products in the videos you <span className="grad">already make</span>.</p>
+            <p className="hero-lead">Billboard Slots places real brand products into your existing creator videos, so you can pitch sponsors and land brand deals without reshoots. Brands get natural placements in the content your audience already watches.</p>
             <div className="hero-actions">
-              <a className="btn btn-grad" href="#try">Try it now <ArrowRight size={18} /></a>
-              <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>View sample result</button>
+              <a className="btn btn-grad" href="#try">Try it on your video <ArrowRight size={18} /></a>
+              <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>See a creator example</button>
             </div>
             <ul className="hero-facts">
-              <li><strong>AI scene picking</strong><span>Finds the most stable shot</span></li>
-              <li><strong>No key needed</strong><span>Built-in placement works without one</span></li>
-              <li><strong>MP4 or WebM</strong><span>Download the rendered video</span></li>
+              <li><strong>No reshoots</strong><span>Use videos you have already filmed</span></li>
+              <li><strong>Pitch-ready</strong><span>Show sponsors the brand in your content</span></li>
+              <li><strong>Natural placements</strong><span>Brands sit in the scene, not over it</span></li>
             </ul>
           </div>
           <div className="hero-media">
@@ -467,7 +467,7 @@ function Landing({ onSampleDemo }) {
       <section className="section" id="how">
         <div className="section-head">
           <div className="eyebrow">How it works</div>
-          <h2 className="section-title">From clip to shoppable scene in four steps</h2>
+          <h2 className="section-title">From your video to a brand deal in four steps</h2>
         </div>
         <div className="steps-grid">
           {HOW.map(([t, d], i) => (
@@ -483,7 +483,7 @@ function Landing({ onSampleDemo }) {
       <section className="section" id="before-after" style={{ paddingTop: 0 }}>
         <div className="section-head">
           <div className="eyebrow">Before / after</div>
-          <h2 className="section-title">Drag to compare</h2>
+          <h2 className="section-title">See the brand placed in your scene</h2>
         </div>
         <div className="ba-wrap"><BeforeAfter /></div>
       </section>
@@ -491,7 +491,7 @@ function Landing({ onSampleDemo }) {
       <section className="section" id="features" style={{ paddingTop: 0 }}>
         <div className="section-head">
           <div className="eyebrow">Features</div>
-          <h2 className="section-title">Built for product placement</h2>
+          <h2 className="section-title">Built for creators and the brands they work with</h2>
         </div>
         <div className="features-grid">
           {FEATURES.map(([Icon, t, d]) => (
@@ -520,7 +520,7 @@ function Footer() {
           <a href={BASE + "blog/"}>Blog</a>
           <a href="#try">Try it</a>
         </div>
-        <div>AI product placement for film and TV</div>
+        <div>AI brand placement for creators and influencers</div>
       </div>
     </footer>
   );
@@ -596,7 +596,7 @@ export default function App() {
         <div className="try">
           <div className="section-head" style={{ paddingTop: 56, marginBottom: 28 }}>
             <div className="eyebrow">Try it</div>
-            <h2 className="section-title">Place a product in your own clip</h2>
+            <h2 className="section-title">Try it on one of your own videos</h2>
           </div>
           <UploadPage onRun={handleRun} onSampleDemo={handleSampleDemo} apiKey={apiKey} setApiKey={setApiKey} error={error} />
         </div>
