@@ -197,3 +197,7 @@ h1, h2, h3, .card-title, .section-title { font-family: 'Inter', system-ui, -appl
 @media (max-width: 640px) {
   .nav a.nav-blog { display: inline-block; }
 }
+
+/* small visitor counter in the homepage footer; reserves its line so nothing shifts */
+.visit-counter { font-size: 13px; line-height: 1.4; color: var(--ink-2); min-height: 1.4em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.visit-counter.is-pending { visibility: hidden; }

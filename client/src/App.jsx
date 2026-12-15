@@ -507,7 +507,39 @@ function Landing({ onSampleDemo }) {
   );
 }
 
-function Footer() {
+let visitRequest = null;
+function loadVisits() {
+  if (!visitRequest) {
+    visitRequest = (async () => {
+      const key = "bs-visit-counted";
+      let counted = false;
+      try { counted = sessionStorage.getItem(key) === "1"; } catch { /* storage unavailable */ }
+      const res = await fetch("https://abacus.jasoncameron.dev/" + (counted ? "get" : "hit") + "/billboardslots.com/homepage");
+      if (!res.ok) throw new Error("counter unavailable");
+      const data = await res.json();
+      if (typeof data.value !== "number") throw new Error("counter unavailable");
+      if (!counted) { try { sessionStorage.setItem(key, "1"); } catch { /* storage unavailable */ } }
+      return data.value;
+    })();
+  }
+  return visitRequest;
+}
+
+function VisitCounter() {
+  const [visits, setVisits] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadVisits().then((v) => { if (alive) setVisits(v); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return (
+    <div className={"visit-counter" + (visits === null ? " is-pending" : "")} data-testid="visit-counter" aria-hidden={visits === null ? "true" : undefined}>
+      {visits === null ? " " : visits.toLocaleString("en-GB") + " visits"}
+    </div>
+  );
+}
+
+function Footer({ showCounter }) {
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -521,6 +553,7 @@ function Footer() {
           <a href="#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>
+        {showCounter && <VisitCounter />}
       </div>
     </footer>
   );
@@ -603,7 +636,7 @@ export default function App() {
       )}
       {page === "processing" && <ProcessingPage status={status} />}
       {page === "result" && <ResultPage result={result} productInfo={productInfo} apiKey={apiKey} onReset={handleReset} />}
-      <Footer />
+      <Footer showCounter={page === "upload"} />
     </div>
   );
 }
