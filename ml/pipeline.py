@@ -1,52 +1,46 @@
 import os
 import sys
 import json
-import cv2
+import argparse
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from ml.select_frame import find_best_product_placement_shot
-from ml.insert_product import recursive_placement
-from ml.generate_video import generate_video
+from server.processor import run_job  # noqa: E402
 
 
-def run_pipeline(video_path: str, product_path: str, product_description: str) -> str:
-    shot = find_best_product_placement_shot(video_path=video_path)
+def run_pipeline(video_path: str, product_path: str, product_description: str, out_dir: str = "renders") -> dict:
+    """Run the same pipeline the web app uses and return the job record."""
+    out = Path(out_dir).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    job = {
+        "job_id": "cli",
+        "video_path": str(Path(video_path).resolve()),
+        "product_path": str(Path(product_path).resolve()),
+        "product_name": product_description,
+        "product_description": product_description,
+        "status": "uploaded",
+    }
 
-    begin_frame = shot["best_shot_start_frame"]
-    end_frame = shot["best_shot_end_frame"]
+    def cb(job_id, status, progress, message="", output_url=None):
+        job.update(status=status, progress=progress, message=message)
+        if output_url:
+            job["output_url"] = output_url
+        print(f"[{progress:3d}%] {status}: {message}")
 
-    cap = cv2.VideoCapture(video_path)
-    if not cap.isOpened():
-        raise FileNotFoundError(f"Cannot open video: {video_path}")
-
-    cap.set(cv2.CAP_PROP_POS_FRAMES, begin_frame)
-    success, frame = cap.read()
-    cap.release()
-
-    if not success:
-        raise RuntimeError(f"Failed to read frame {begin_frame} from {video_path}")
-
-    background_path = "first_frame.png"
-    cv2.imwrite(background_path, frame)
-    print(f"Frame {begin_frame} saved as {background_path}")
-
-    final_image, bbox_coords = recursive_placement(
-        background_path, product_path, product_description
-    )
-
-    output = generate_video(final_image, video_path, begin_frame, end_frame, bbox_coords)
-    return output
+    run_job(job, cb)
+    if job["status"] != "completed":
+        raise RuntimeError(f"Pipeline failed: {job.get('message')}")
+    job["output_path"] = str(out / "cli_output.mp4")
+    return job
 
 
 if __name__ == "__main__":
-    import argparse
-
     parser = argparse.ArgumentParser(description="Run the full product placement pipeline")
     parser.add_argument("video", help="Path to input video file")
     parser.add_argument("product", help="Path to product image (transparent PNG)")
     parser.add_argument("description", help="Product description (e.g. 'Bicycle')")
     args = parser.parse_args()
 
-    output = run_pipeline(args.video, args.product, args.description)
-    print(f"\nPipeline complete. Output: {output}")
+    result = run_pipeline(args.video, args.product, args.description)
+    print(json.dumps({k: v for k, v in result.items() if k != "video_path"}, indent=2, default=str))

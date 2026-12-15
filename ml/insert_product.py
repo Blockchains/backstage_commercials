@@ -3,6 +3,8 @@ import re
 import json
 import base64
 import mimetypes
+from pathlib import Path
+
 from PIL import Image
 from ml._llm import client, MODEL
 
@@ -22,6 +24,31 @@ def extract_json(text):
     if not match:
         raise ValueError(f"No JSON found:\n{text}")
     return json.loads(match.group(0))
+
+
+def normalize_bbox(b):
+    """Coerce an LLM bounding box to normalized x,y,width,height within 0..1.
+
+    Accepts dicts with x/y/width/height, x1/y1/x2/y2, lists [x, y, w, h], and
+    0-100 or 0-1000 coordinate scales."""
+    if isinstance(b, (list, tuple)) and len(b) == 4:
+        b = dict(zip(("x", "y", "width", "height"), b))
+    if not isinstance(b, dict):
+        raise ValueError(f"Bad bounding box: {b!r}")
+    b = {str(k).lower(): v for k, v in b.items()}
+    if "width" not in b and "x2" in b and "x1" in b:
+        b = {"x": b["x1"], "y": b["y1"], "width": float(b["x2"]) - float(b["x1"]),
+             "height": float(b["y2"]) - float(b["y1"])}
+    vals = {k: float(b[k]) for k in ("x", "y", "width", "height")}
+    mx = max(abs(v) for v in vals.values())
+    if mx > 1.5:
+        scale = 100.0 if mx <= 100 else 1000.0
+        vals = {k: v / scale for k, v in vals.items()}
+    x = min(max(vals["x"], 0.0), 0.98)
+    y = min(max(vals["y"], 0.0), 0.98)
+    w = min(max(vals["width"], 0.02), 1.0 - x)
+    h = min(max(vals["height"], 0.02), 1.0 - y)
+    return {"x": x, "y": y, "width": w, "height": h}
 
 
 def paste_product(background_path, product_path, bbox, output_path):
@@ -174,13 +201,15 @@ Set valid=false if there are any clear issues, especially:
 """
 
 
-def ask_placement_model(image_path, user_text, previous_bbox=None, product_desc="product"):
+def ask_placement_model(image_path, user_text, previous_bbox=None, product_desc="product", feedback=""):
     mime, b64 = encode_image(image_path)
     template = placement_prompt_template if previous_bbox is None else adjustment_prompt_template
     prompt = template.format(product=product_desc)
     user_message = user_text
     if previous_bbox is not None:
         user_message += f"\n\nPrevious bbox that had issues: {json.dumps(previous_bbox)}"
+    if feedback:
+        user_message += f"\n\nCritic feedback on the previous placement: {feedback}"
 
     response = client.chat.completions.create(
         model=MODEL,
@@ -233,10 +262,13 @@ def ask_evaluation_model(image_path, bbox, product_description):
     return result
 
 
-def recursive_placement(background, product, product_description, max_iters=6):
+def recursive_placement(background, product, product_description, max_iters=6, work_dir=None, trace=None):
     current_bbox = None
     current_image = background
     previous_bbox = None
+    previous_feedback = ""
+    if trace is None:
+        trace = []
     bg = Image.open(background)
     W, H = bg.size
 
@@ -257,18 +289,30 @@ def recursive_placement(background, product, product_description, max_iters=6):
                     f"Adjust the {product_description} placement based on previous issues",
                     previous_bbox=previous_bbox,
                     product_desc=product_description,
+                    feedback=previous_feedback,
                 )
 
             data = extract_json(result)
-            current_bbox = data["bounding_box"]
+            current_bbox = normalize_bbox(data["bounding_box"])
             print("Proposed bbox:", current_bbox)
 
-            output_img = f"placement_step_{step}.png"
+            base = Path(work_dir) if work_dir else Path(background).resolve().parent
+            base.mkdir(parents=True, exist_ok=True)
+            output_img = str(base / f"{Path(background).stem}_placement_step_{step}.png")
             paste_product(background, product, current_bbox, output_img)
             current_image = output_img
 
             eval_result = ask_evaluation_model(current_image, current_bbox, product_description)
             eval_data = extract_json(eval_result)
+            trace.append({
+                "iteration": step,
+                "bbox": current_bbox,
+                "image": output_img,
+                "approved": bool(eval_data.get("valid")),
+                "reason": str(eval_data.get("reason", "")),
+                "issues": str(eval_data.get("issues", "")),
+                "adjuster_feedback_used": previous_feedback,
+            })
 
             if eval_data["valid"]:
                 print("✓ Placement approved by evaluation model")
@@ -284,6 +328,9 @@ def recursive_placement(background, product, product_description, max_iters=6):
                 print(f"Reason: {eval_data.get('reason', 'N/A')}")
                 print(f"Issues: {eval_data.get('issues', 'N/A')}")
                 previous_bbox = current_bbox
+                previous_feedback = " ".join(
+                    str(eval_data.get(k, "")) for k in ("reason", "issues")
+                ).strip()
 
         except Exception as e:
             print("ERROR:", e)

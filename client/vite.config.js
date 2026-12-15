@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       "/render": "http://localhost:8000",
       "/renders": "http://localhost:8000",
+      "/uploads": "http://localhost:8000",
       "/find-it-on-amazon": "http://localhost:8000",
       "/select-similar-from-amazon": "http://localhost:8000",
       "/add-it-to-shopping-cart": "http://localhost:8000",

@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from ultralytics import YOLO
+# ultralytics imported lazily below
 import subprocess
 import os
 import shutil

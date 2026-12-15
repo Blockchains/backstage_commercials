@@ -109,3 +109,6 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* BackstageCommercials overrides: keep headings light on the dark theme */
+h1, h2, h3 { color: #f0f4ff; }

@@ -4,7 +4,7 @@ import json
 import base64
 import numpy as np
 from typing import List, Dict, Any, Tuple
-from ml._llm import client, MODEL
+from ml._llm import client, MODEL, llm_available
 
 
 def find_best_product_placement_shot(
@@ -183,7 +183,36 @@ def find_best_product_placement_shot(
         prompt = """
 You are evaluating a short continuous video shot for possible product placement.
 You will see several frames sampled across time from the SAME shot.
-Your task is to determine whether there is a good place in the BACKGROUND where a product can be inserted.
+Your task is to determine whether there is a good place in the BACKGROUND where a product can be inserted naturally and consistently across the shot.
+
+Focus on finding stable empty areas in the background, especially:
+- shelves
+- tables
+- counters
+- desks
+- cabinets
+- ledges
+- other flat or visually stable support surfaces
+
+Main priority:
+- Prefer placement in the BACKGROUND rather than foreground.
+- Prefer clearly visible empty space on a stable surface.
+- Prefer spots where the inserted product would look natural, believable, and remain consistent through the full shot.
+
+Important evaluation rules:
+- People moving is acceptable, as long as the background placement area remains stable and visible.
+- Background or support surface should stay visually stable across the sampled frames.
+- Camera motion should be small enough that the inserted product would still look believable.
+- Do NOT prefer foreground placements unless there is no good background option.
+- A good shot should contain a persistent empty region in the background where a product could realistically sit.
+- Reject shots where the candidate area is heavily occluded, unstable, too small, or changes too much over time.
+- Reject shots where a scene cut or large background change appears inside the shot.
+
+Confidence guidance:
+- Set placement_confidence HIGH only when there is a clearly visible, stable, empty, believable background placement area.
+- If only weak, partial, or uncertain placement areas exist, confidence should be low.
+- If no good background placement area exists, confidence should be very low.
+
 Return ONLY valid JSON in exactly this schema:
 {
   "good_for_product_placement": true,
@@ -195,6 +224,12 @@ Return ONLY valid JSON in exactly this schema:
   "suggested_region_description": "short text",
   "reasoning_short": "short explanation"
 }
+
+Field guidance:
+- placement_confidence: number from 0 to 1, higher means a stronger and more reliable placement opportunity
+- free_space: number from 0 to 1, how much usable empty space exists in the candidate placement area
+- people_motion_only: true if motion is mostly from people/foreground activity rather than background change
+- suggested_region_description: briefly describe the best background placement location
 """.strip()
 
         user_message = (
@@ -282,6 +317,19 @@ Return ONLY valid JSON in exactly this schema:
         valid_shots.append((start, end, duration_sec))
 
     if not valid_shots:
+        # Every shot is longer than max_shot_sec (e.g. one continuous take):
+        # split long shots into windows of at most max_shot_sec instead of giving up.
+        for start, end in shots:
+            if (end - start + 1) / fps <= max_shot_sec:
+                continue
+            win = max(1, int(max_shot_sec * fps))
+            for ws in range(start, end + 1, win):
+                we = min(ws + win - 1, end)
+                d = (we - ws + 1) / fps
+                if d >= min_shot_sec:
+                    valid_shots.append((ws, we, d))
+
+    if not valid_shots:
         return {
             "best_shot_start_frame": None,
             "best_shot_end_frame": None,
@@ -319,7 +367,13 @@ Return ONLY valid JSON in exactly this schema:
     enriched = []
     for shot in scored_shots:
         sampled_frames = [frames[i] for i in shot["sampled_idx"]]
-        llm = ask_llm_about_shot(sampled_frames, shot["sampled_idx"], shot["start"], shot["end"])
+        if llm_available():
+            try:
+                llm = ask_llm_about_shot(sampled_frames, shot["sampled_idx"], shot["start"], shot["end"])
+            except Exception as e:
+                llm = {"reasoning_short": f"LLM scoring failed ({e}); using CV score", "_failed": True}
+        else:
+            llm = {"reasoning_short": "No LLM key configured; using CV score", "_failed": True}
         conf = float(llm.get("placement_confidence", 0.0))
         free_space = float(llm.get("free_space", 0.0))
         good = bool(llm.get("good_for_product_placement", False))
@@ -334,7 +388,7 @@ Return ONLY valid JSON in exactly this schema:
         llm_score += 0.10 if bg_consistent else 0.0
         llm_score += 0.05 if people_motion_only else 0.0
         llm_score = float(max(0.0, min(llm_score, 1.0)))
-        total_score = llm_score
+        total_score = shot["cv_score"] if llm.get("_failed") else llm_score
         enriched.append({**shot, "llm": llm, "llm_score": llm_score, "total_score": total_score})
 
     enriched.sort(key=lambda x: x["total_score"], reverse=True)

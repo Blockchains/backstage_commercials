@@ -1,211 +1,147 @@
-# BackstageCommercials
+# FBA.ai — Film Background Adplacements with AI
 
-A framework for embedding personalized product placements into movies and TV shows. Uses AI vision models to identify placement surfaces, generative models to blend products into scenes, and browser automation to enable one-click shopping.
+FBA.ai (repository `backstage_commercials`) places products naturally into the background of film and TV scenes.
+
+The app was previously called BackstageCommercials. A vision LLM picks a stable shot and a placement position, xAI image editing blends the product into the frame (no GPU needed), the product is carried across the shot, and the result page links the viewer to the product on Amazon.
 
 ## Architecture
 
 ```
 backstage_commercials/
-├── client/              # React frontend (Prime Video-style UI)
-│   └── prime-video-ui/
-│       ├── src/
-│       └── public/
-├── server/              # Flask API + shopping agents
-│   ├── app.py           # API entry point (routes)
-│   └── agents/          # Agent modules
-│       ├── find_product.py      # LLM-based product discovery
-│       ├── search_similar.py    # Amazon search automation
-│       ├── add_to_cart.py       # Cart/wishlist automation
-│       └── browser_agent.py     # Playwright browser driver
-├── ml/                  # ML pipeline (GPU recommended)
-│   ├── select_frame.py  # Scene cut detection & shot scoring
-│   ├── insert_product.py# Recursive placement with LLM feedback
-│   ├── generate_video.py# YOLO-based person masking & frame compositing
-│   ├── flux.py          # FLUX Kontext model integration
-│   └── pipeline.py      # End-to-end pipeline orchestrator
-├── scripts/             # Standalone test & utility scripts
-├── .env                 # Local environment configuration
-└── requirements.txt     # Python dependencies
+├── client/              # React 19 + Vite frontend
+│   ├── src/App.jsx      # upload -> processing -> result flow
+│   └── dist/            # production build (served by Flask when present)
+├── server/              # Flask API + Amazon agents
+│   ├── app.py           # API routes, render jobs, serves client/dist
+│   ├── processor.py     # background render pipeline
+│   └── agents/
+│       ├── find_product.py    # vision LLM identifies the product, returns Amazon links
+│       ├── search_similar.py  # Amazon search (product links or search URL)
+│       ├── amazon.py          # Amazon URL helpers + optional Playwright search
+│       └── add_to_cart.py     # returns the Amazon link for the user's own browser
+├── ml/                  # placement pipeline
+│   ├── _llm.py          # provider selection: xAI -> Gemini -> OpenRouter
+│   ├── select_frame.py  # scene cut detection & shot scoring
+│   ├── insert_product.py# iterative LLM placement with evaluation feedback
+│   ├── xai_insert.py    # CPU-free product blending via xAI image editing
+│   ├── generate_video.py# frame compositing (optional YOLO person masking)
+│   ├── flux.py          # optional GPU FLUX Kontext integration (not used by the server)
+│   └── pipeline.py      # command-line end-to-end pipeline
+├── scripts/make_sample.py  # generates the demo clip and product PNG
+├── tests/               # smoke tests (no keys needed)
+└── requirements.txt
 ```
 
-## Tech Stack
-
-| Layer | Technology | Hosting |
-|---|---|---|
-| **Frontend** | React 19, Vite, CSS-in-JS | Vercel / Netlify |
-| **API Server** | Python 3.11+, Flask, Flask-CORS | Render / Railway |
-| **LLM Provider** | OpenRouter (Gemini, Claude) | External API |
-| **Browser Automation** | Playwright (Chromium) | Bundled with server |
-| **ML Pipeline** | OpenCV, PyTorch, FLUX, YOLOv8, Ultralytics | GPU instance |
-| **Image Processing** | Pillow, NumPy | Bundled with ML |
-
-## Prerequisites
+## Requirements
 
 - Python 3.11+
-- Node.js 18+
-- An [OpenRouter](https://openrouter.ai) API key (free tier available)
+- Node.js 20+
+- ffmpeg on PATH (H.264 output for browsers)
+- An API key: `XAI_API_KEY` (preferred), or `GEMINI_API_KEY`, or `OPENROUTER_API_KEY`
 
-## Quick Start
-
-### 1. Environment
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and set your `OPENROUTER_API_KEY`.
-
-### 2. Backend
+## Quick start
 
 ```bash
+cp .env.example .env          # set XAI_API_KEY
+python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-playwright install chromium
+playwright install chromium   # optional, only for scraping Amazon product links
 
-python -m server.app
+cd client && npm ci && npm run build && cd ..
+python -m server.app          # http://localhost:8000 serves the API and the built UI
 ```
 
-The API starts on `http://0.0.0.0:8000`.
+For frontend development with hot reload: `cd client && npm run dev` (Vite on http://localhost:5173 proxies API calls to port 8000). If the UI is hosted separately, build it with `VITE_API_BASE=https://your-api-host`.
 
-### 3. Frontend
+### Command line
 
 ```bash
-cd client/prime-video-ui
-npm install
-npm run dev
+python -m scripts.make_sample demo-output      # demo-output/sample_clip.mp4 + product_bottle.png
+python -m ml.pipeline demo-output/sample_clip.mp4 demo-output/product_bottle.png "water bottle"
+# writes renders/cli_output.mp4 plus the intermediate frames in renders/
 ```
 
-Opens on `http://localhost:5173`.
+## How a render works
+
+1. **Shot selection**: OpenCV detects shot boundaries and scores background stability; the vision LLM scores the best candidates. Shots longer than 5 s (single-take clips) are split into windows.
+2. **Placement**: the vision LLM proposes a bounding box on the middle frame of the chosen shot and a second evaluation pass checks it (up to 4 iterations).
+3. **Blending**: with `XAI_API_KEY`, the frame with the product pasted inside a marked box plus the product image are sent to the xAI image editing API (`grok-imagine-image`), which re-renders the product with matching lighting and a contact shadow. Only the box region is copied back. Without xAI (or if the call fails) the transparent product PNG is alpha-composited.
+4. **Video**: the blended patch is copied onto every frame of the chosen shot; frames outside the shot are unchanged. The output is H.264/yuv420p with the source audio when present, written to `renders/<job_id>_output.mp4`.
+5. **Amazon**: "Find on Amazon" sends the rendered frame and product name to the vision LLM, which returns a search query; the API returns real Amazon search URLs (and product `/dp/` links if Amazon allows the headless search).
 
 ## Configuration
 
-All configuration is through environment variables (`.env`):
-
 | Variable | Default | Description |
 |---|---|---|
-| `OPENROUTER_API_KEY` | — | OpenRouter API key (required) |
-| `OPENROUTER_MODEL` | `google/gemini-3.1-flash-lite-preview` | LLM for vision & text tasks |
-| `BROWSER_HEADLESS` | `true` | Run Playwright in headless mode |
-| `AMAZON_DOMAIN` | `https://www.amazon.ca` | Amazon marketplace domain |
-| `CORS_ORIGINS` | `*` | Allowed CORS origins (comma-separated) |
-| `TMP_IMAGES_DIR` | `./tmp_images` | Directory for uploaded frame images |
+| `XAI_API_KEY` | none | xAI key, used first for vision/LLM and for image-edit blending |
+| `XAI_MODEL` | `grok-4.3` | xAI chat/vision model |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | none / `gemini-2.5-flash` | Google Gemini fallback |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | none / `google/gemini-2.5-flash` | OpenRouter fallback |
+| `LLM_PROVIDER` | auto | Force `xai`, `gemini` or `openrouter` |
+| `PLACEMENT_BACKEND` | `auto` | `paste` disables xAI image editing |
+| `XAI_IMAGE_MODEL` | `grok-imagine-image` | xAI image editing model |
+| `AMAZON_DOMAIN` | `https://www.amazon.com` | Amazon marketplace |
+| `AMAZON_SCRAPE` | `true` | Try Playwright to collect product links |
+| `CORS_ORIGINS` | `*` | Allowed CORS origins |
+| `PORT` | `8000` | Server port |
 
-## API Reference
+## API
 
-### `POST /find-it-on-amazon`
+| Route | Body | Response |
+|---|---|---|
+| `POST /render` | multipart: `video`, `product_image`, `product_name`, `product_description`, `product_price` | `{job_id, status}` |
+| `GET /render/status/<job_id>` | | `{status, progress, message}` |
+| `GET /render/result/<job_id>` | | `{video_url, frame_url, shot, bbox, placement_source, blend_backend}` |
+| `GET /renders/<file>` | | rendered video / frames |
+| `POST /find-it-on-amazon` | `{job_id}` or `{image_url}` or `{product_name}`, optional `user_prompt` | `{product_name, item_description, search_query, search_url, amazon_link}` |
+| `POST /select-similar-from-amazon` | `{product_description}` | `{amazon_links}` |
+| `POST /add-it-to-shopping-cart` | `{product_url}` | `{added: false, open_url, message}` |
+| `POST /add-it-to-shopping-list` | `{product_url}` | `{added: false, open_url, message}` |
+| `GET /health` | | `{status, llm_provider, llm_model}` |
 
-Identifies a product in an image and returns Amazon links.
+### Add to cart / wishlist
 
-**Request:**
-```json
-{
-  "image_url": "frame_001.jpg",
-  "user_prompt": "Find this coffee table on Amazon"
-}
-```
+Adding an item to a cart or wishlist requires the shopper's own signed-in Amazon session. The server never signs in to Amazon, so these endpoints return `open_url`, and the web UI opens that Amazon product or search page in a new tab where the viewer can add the item themselves.
 
-**Response:** JSON object with `amazon_link`, `item_description`, `is_found`.
+Amazon often answers automated browsers with HTTP 503, in which case product discovery returns the Amazon search URL for the identified product instead of individual product links.
 
-### `POST /select-similar-from-amazon`
+## GPU pipeline (optional)
 
-Searches Amazon for products matching a description.
+`ml/flux.py` is the original FLUX.1 Kontext + finegrain LoRA placement step and needs a CUDA GPU with about 24 GB VRAM, `requirements-gpu.txt` and the finegrain-toolbox. The server does not use it; the xAI image editing backend replaces it on CPU-only hosts. YOLO person-occlusion compositing is used only if `ultralytics` is installed.
 
-**Request:**
-```json
-{
-  "product_description": "wooden coffee table"
-}
-```
-
-**Response:**
-```json
-{ "amazon_links": ["https://www.amazon.ca/...", ...] }
-```
-
-### `POST /add-it-to-shopping-cart`
-
-Opens a product URL and clicks "Add to Cart".
-
-**Request:**
-```json
-{ "product_url": "https://www.amazon.ca/..." }
-```
-
-**Response:**
-```json
-{ "agent_finished": true }
-```
-
-### `POST /add-it-to-shopping-list`
-
-Opens a product URL and adds it to the wishlist.
-
-**Request:**
-```json
-{ "product_url": "https://www.amazon.ca/..." }
-```
-
-## ML Pipeline (GPU Required)
-
-The full product-placement pipeline processes a video end-to-end:
+## Tests
 
 ```bash
-pip install -r requirements-gpu.txt
-python -m ml.pipeline <video.mp4> <product.png> "Product Description"
+python -m unittest discover -s tests -v
+cd client && npm run lint && npm run build
 ```
 
-Steps:
-1. **Scene detection** — OpenCV histogram + homography analysis finds stable shots
-2. **LLM shot scoring** — Vision model rates each shot for placement suitability
-3. **Bounding box prediction** — Recursive LLM placement with evaluation model feedback
-4. **Frame compositing** — FLUX Kontext model blends the product into the first frame
-5. **Frame propagation** — Product patch is carried across frames with YOLO person masking
+GitHub Actions (`.github/workflows/ci.yml`) runs both on every push.
 
 ## Deployment
 
-### Server (Render / Railway)
-
-```dockerfile
-FROM python:3.11-slim
-RUN pip install -r requirements.txt && playwright install chromium
-COPY . .
-CMD ["python", "-m", "server.app"]
-```
-
-### Frontend (Vercel)
-
-```
-Build command: cd client/prime-video-ui && npm run build
-Output dir: client/prime-video-ui/dist
-```
-
-### ML Pipeline (GPU)
-
-The ML pipeline requires a GPU with 24 GB+ VRAM for FLUX inference. Deploy via:
-
-- [RunPod](https://runpod.io) — serverless GPU
-- [Replicate](https://replicate.com) — model hosting
-- Self-hosted with Docker + NVIDIA container toolkit
-
-## Migration from Amazon Nova
-
-This project originally used Amazon Nova models and NovaAct for browser automation. It has been migrated to:
-
-| Original | Replacement |
-|---|---|
-| `AMZN Nova 2 Lite` (vision LLM) | `google/gemini-3.1-flash-lite-preview` via OpenRouter |
-| `NovaAct` (browser agent) | Playwright (Chromium) |
-| `NOVA_API_KEY` | `OPENROUTER_API_KEY` |
-
-## Development
-
-```bash
-# Run linting
-cd client/prime-video-ui && npm run lint
-
-# Run standalone test
-python -m scripts.test_images
-```
+- **Frontend**: static build in `client/dist`, served by Flask or any static host (set `VITE_API_BASE` to the API URL).
+- **Backend**: any Python host that can run ffmpeg and background threads (Render, Railway, Fly.io, a small VPS). Use one worker process, because job state is kept in memory, e.g. `gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT server.app:app`.
+- **GPU**: not required.
 
 ## License
 
 MIT
+
+## Promo video
+
+`demo-output/fba-promo.mp4` (also served as the looping header video from `client/public/fba-promo.mp4`) is a screen recording of the real app doing a full run. Rebuild it with the server running:
+
+```bash
+python -m scripts.make_sample demo-output
+python scripts/record_promo.py     # records the UI with Playwright and writes step markers
+bash scripts/build_promo.sh        # adds title/end cards and captions, writes MP4 + poster
+```
+
+## Features ported from the original Nova version
+
+- Adjuster/critic loop: the critic's rejection reason is now fed back to the placement adjuster on the next attempt, and every attempt is shown in the UI under "How this placement was made".
+- Scene-duration product pop-up on the result video, shown only while the chosen shot plays, with a countdown bar and a link to Amazon.
+- "Find this ... on Amazon" text prompt, a voice command button (Web Speech API), similar-product search, and a similar-products wishlist helper that lists the links to save.
+- The detailed shot-evaluation prompt used for frame ranking.
+- Amazon Nova stays available as an optional provider (`NOVA_API_KEY`, `LLM_PROVIDER=nova`).

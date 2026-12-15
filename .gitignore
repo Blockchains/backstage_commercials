@@ -13,3 +13,8 @@ build/
 *.pt
 uploads/
 renders/
+.venv/
+.pytest_cache/
+!client/public/fba-promo.mp4
+!client/public/fba-promo-poster.png
+demo-output/promo-raw/
