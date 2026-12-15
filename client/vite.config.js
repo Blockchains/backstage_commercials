@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // GitHub Pages serves the project site under /backstage_commercials/
 export default defineConfig({
-  base: process.env.VITE_BASE || '/backstage_commercials/',
+  base: '/backstage_commercials/',
   plugins: [react()],
   server: {
     port: 5173,
