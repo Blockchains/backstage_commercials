@@ -86,6 +86,7 @@ def img_paths(slug):
 
 # ---------------------------------------------------------------- visuals
 GRAD = [("#8e2fe3", "#f02b9e"), ("#f02b9e", "#ffa62b"), ("#6d1fc0", "#8e2fe3"), ("#8e2fe3", "#c9f23a")]
+FGRAD = [("#8e2fe3", "#f02b9e"), ("#c41f86", "#f02b9e"), ("#6d1fc0", "#8e2fe3"), ("#a02bd8", "#d42596")]
 SOLID = ["#8e2fe3", "#f02b9e", "#e08600", "#5f8f00"]
 CHECK_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z" fill="currentColor"/></svg>'
 
@@ -173,7 +174,7 @@ def viz_html(v, srcs):
     elif t == "funnel":
         n = len(v["items"])
         inner = '<ol class="fn">' + "".join(
-            f'<li style="width:{100 - i*(40/(n-1)):.1f}%;--c1:{GRAD[i%4][0]};--c2:{GRAD[i%4][1]};--i:{i}"><strong>{e(a)}</strong><span>{e(b)}</span></li>'
+            f'<li style="width:{100 - i*(40/(n-1)):.1f}%;--c1:{FGRAD[i%4][0]};--c2:{FGRAD[i%4][1]};--i:{i}"><strong>{e(a)}</strong><span>{e(b)}</span></li>'
             for i, (a, b) in enumerate(v["items"])) + "</ol>"
     cap = src_line(srcs, v["src"]) if v.get("src") else "Diagram: Billboard Slots, based on this article"
     return (f'<figure class="viz viz-{t} reveal"><div class="viz-k">{kicker}</div><div class="viz-title">{e(v["title"])}</div>'
