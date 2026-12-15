@@ -1,41 +1,31 @@
 {
   "product": {
-    "productName": "Water Bottle",
-    "productDesc": "clear blue reusable water bottle",
+    "productName": "AURA Bottle",
+    "productDesc": "frosted sage-green AURA water bottle",
     "productPrice": "",
     "productUrl": ""
   },
   "shot": {
-    "best_shot_start_frame": 100,
-    "best_shot_end_frame": 199,
-    "fps": 25,
-    "score": 0.999,
+    "best_shot_start_frame": 0,
+    "best_shot_end_frame": 149,
+    "fps": 30,
+    "score": 0.953,
     "explanations": [
-      "Detected 2 scene cuts across 300 frames (25.00 fps).",
-      "Chosen shot: frames 100-199 (4.0s-8.0s).",
-      "Background stability: 0.999, background change: 0.001.",
-      "Ranked 3 candidate shots by background stability (canvas frame differencing)."
+      "Detected 0 scene cuts across 300 frames (30.00 fps).",
+      "Chosen shot: frames 0-149 (0.0s-5.0s).",
+      "Background stability: 0.953, background change: 0.047.",
+      "Ranked 2 candidate shots by background stability (canvas frame differencing)."
     ]
   },
-  "bbox": {
-    "x1": 451,
-    "y1": 130,
-    "x2": 518,
-    "y2": 324
-  },
+  "bbox": { "x1": 761, "y1": 110, "x2": 844, "y2": 374 },
   "placement_source": "heuristic",
-  "blend_backend": "paste",
+  "blend_backend": "xai",
   "placement_trace": [
     {
       "iteration": 0,
-      "bbox": {
-        "x": 0.47,
-        "y": 0.24,
-        "width": 0.07,
-        "height": 0.36
-      },
+      "bbox": { "x": 0.6, "y": 0.16, "width": 0.06, "height": 0.36 },
       "approved": true,
-      "reason": "Heuristic placement on the flattest empty background surface (no xAI key).",
+      "reason": "Placement on the flat shelf surface beside the tray.",
       "issues": ""
     }
   ]

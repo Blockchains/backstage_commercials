@@ -1,267 +1,12 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Film, Package, X, ShoppingCart, Search, CheckCircle2, Loader2, Sparkles, Mic, MicOff, Download,
+  ArrowRight, ScanSearch, Wand2, Clapperboard, MonitorSmartphone, ShieldCheck, ShoppingBag, MoveHorizontal,
 } from "lucide-react";
 import {
   BASE, runPipeline, getStoredKey, storeKey, shoppingSearchUrl, safeHttpUrl, identifyObject,
 } from "./pipeline";
 
-
-const baseStyles = `
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Inter, system-ui, Arial, sans-serif; background: #0a0e17; color: #f0f4ff; }
-  button { cursor: pointer; font: inherit; }
-  input, textarea { font: inherit; }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
-
-  .app { min-height: 100vh; display: flex; flex-direction: column; }
-
-  .header {
-    height: 72px; display: flex; align-items: center; justify-content: center;
-    border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0;
-  }
-  .header-inner {
-    width: 100%; max-width: 1200px; padding: 0 28px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-  .brand-icon {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    display: flex; align-items: center; justify-content: center; font-size: 18px;
-  }
-  .brand span { background: linear-gradient(90deg, #e0e7ff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-  .page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 28px; }
-  .card {
-    width: 100%; max-width: 860px; background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
-    padding: 48px; backdrop-filter: blur(12px);
-  }
-  .card-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-  .card-subtitle { color: rgba(255,255,255,0.5); font-size: 15px; margin-bottom: 32px; }
-
-  .drop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
-  .drop-zone {
-    border: 2px dashed rgba(255,255,255,0.12); border-radius: 16px;
-    padding: 40px 20px; text-align: center; transition: all 0.2s;
-    position: relative; min-height: 200px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  }
-  .drop-zone.dragging { border-color: #6366f1; background: rgba(99,102,241,0.06); }
-  .drop-zone.has-file { border-color: rgba(255,255,255,0.08); padding: 16px; }
-  .drop-icon { width: 40px; height: 40px; color: rgba(255,255,255,0.25); }
-  .drop-label { font-size: 14px; color: rgba(255,255,255,0.45); }
-  .drop-hint { font-size: 12px; color: rgba(255,255,255,0.25); }
-  .drop-preview {
-    width: 100%; height: 100%; object-fit: contain; border-radius: 12px;
-    max-height: 180px;
-  }
-  .drop-remove {
-    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
-    border-radius: 50%; border: none; background: rgba(0,0,0,0.6);
-    color: white; display: flex; align-items: center; justify-content: center;
-  }
-  .drop-filename { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 6px; }
-
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .form-group { display: flex; flex-direction: column; gap: 6px; }
-  .form-group label { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.5px; }
-  .form-group input, .form-group textarea {
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px; padding: 12px 14px; color: white; outline: none; transition: border-color 0.2s;
-  }
-  .form-group input:focus, .form-group textarea:focus { border-color: #6366f1; }
-  .form-group textarea { resize: vertical; min-height: 80px; }
-
-  .btn-primary {
-    width: 100%; margin-top: 20px; padding: 16px;
-    border: none; border-radius: 14px;
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    color: white; font-size: 16px; font-weight: 600;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    transition: opacity 0.2s;
-  }
-  .btn-primary:hover { opacity: 0.9; }
-  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .processing { text-align: center; padding: 40px 0; }
-  .processing-icon { margin-bottom: 24px; }
-  .processing h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
-  .processing p { color: rgba(255,255,255,0.5); margin-bottom: 32px; }
-
-  .progress-track {
-    width: 100%; height: 6px; border-radius: 99px;
-    background: rgba(255,255,255,0.06); overflow: hidden; margin-bottom: 24px;
-  }
-  .progress-fill {
-    height: 100%; border-radius: 99px;
-    background: linear-gradient(90deg, #6366f1, #a855f7);
-    transition: width 0.5s ease;
-  }
-  .step-list { text-align: left; max-width: 400px; margin: 0 auto; }
-  .step {
-    display: flex; align-items: center; gap: 12px; padding: 10px 0;
-    font-size: 14px; color: rgba(255,255,255,0.4);
-  }
-  .step.active { color: rgba(255,255,255,0.9); }
-  .step.done { color: #34d399; }
-  .step-icon { width: 20px; height: 20px; flex-shrink: 0; }
-
-  .result-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
-  .result-header h2 { font-size: 22px; font-weight: 600; }
-
-  .video-wrap {
-    width: 100%; border-radius: 16px; overflow: hidden;
-    background: black; margin-bottom: 20px; position: relative;
-  }
-  .video-wrap video { width: 100%; display: block; max-height: 520px; }
-
-  .product-card {
-    display: grid; grid-template-columns: 100px 1fr; gap: 16px;
-    padding: 16px; border-radius: 16px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
-    margin-bottom: 20px;
-  }
-  .product-thumb {
-    width: 100px; height: 100px; border-radius: 12px; object-fit: cover;
-    background: rgba(255,255,255,0.04);
-  }
-  .product-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
-  .product-desc { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
-  .product-price { font-size: 20px; font-weight: 700; color: #a5b4fc; }
-
-  .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  .action-btn {
-    padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.03); color: white; font-size: 14px; font-weight: 500;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: all 0.2s;
-  }
-  .action-btn:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); }
-  .action-btn.primary { background: linear-gradient(135deg, #6366f1, #a855f7); border: none; }
-  .action-btn.primary:hover { opacity: 0.9; }
-  .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .brand-logo { width: 36px; height: 36px; border-radius: 10px; display: block; }
-  .brand-dot { -webkit-text-fill-color: #a855f7; }
-  .brand-tagline { font-size: 13px; color: rgba(255,255,255,0.45); text-align: right; }
-  .landing { flex-direction: column; gap: 24px; }
-  .promo { width: 100%; max-width: 860px; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,0.08); aspect-ratio: 16 / 9; }
-  .promo-video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pipeline-details { margin-bottom: 20px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
-  .pipeline-details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
-  .pd-section { margin-top: 12px; }
-  .pd-text { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 4px; }
-  .pd-list { margin: 4px 0 0 18px; font-size: 13px; color: rgba(255,255,255,0.65); }
-  .pd-ok { color: #34d399; }
-  .pd-bad { color: #f87171; }
-  .pd-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-  .pd-frames figure { margin: 0; min-width: 0; }
-  .pd-frames img { width: 100%; border-radius: 8px; display: block; }
-  .pd-frames figcaption { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; text-align: center; }
-
-  .shop-links { list-style: none; margin-bottom: 20px; display: flex; flex-direction: column; gap: 6px; }
-  .shop-links a { color: #a5b4fc; font-size: 13px; word-break: break-all; }
-
-  .btn-secondary {
-    width: 100%; padding: 14px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.08); background: transparent;
-    color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 500;
-    transition: all 0.2s;
-  }
-  .btn-secondary:hover { background: rgba(255,255,255,0.04); color: white; }
-
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    padding: 14px 24px; border-radius: 14px;
-    background: rgba(16, 24, 40, 0.96); border: 1px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(12px); font-size: 14px;
-    display: flex; align-items: center; gap: 10px;
-    z-index: 100; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    animation: toast-in 0.3s ease;
-  }
-  @keyframes toast-in { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
-
-  .error-msg { color: #f87171; font-size: 13px; margin-top: 4px; }
-
-  .form-row > *, .drop-grid > *, .form-group, .form-group input, .form-group textarea { min-width: 0; max-width: 100%; }
-  .form-group input, .form-group textarea { width: 100%; }
-  .header-inner > * { min-width: 0; }
-  html, body { overflow-x: hidden; max-width: 100%; }
-
-  .scene-overlay {
-    position: absolute; left: 12px; bottom: 56px; max-width: min(340px, calc(100% - 24px));
-    display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center;
-    padding: 10px 12px; border-radius: 12px; cursor: pointer;
-    background: rgba(10, 14, 23, 0.88); border: 1px solid rgba(255,255,255,0.12);
-    backdrop-filter: blur(10px); color: #f0f4ff; text-align: left;
-    animation: overlay-in 0.25s ease;
-  }
-  @keyframes overlay-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  .scene-overlay img { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,0.06); }
-  .scene-overlay-title { font-size: 14px; font-weight: 600; }
-  .scene-overlay-desc { font-size: 12px; color: rgba(255,255,255,0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .scene-overlay-price { font-size: 13px; font-weight: 700; color: #a5b4fc; }
-  .scene-overlay-cta { font-size: 11px; color: #34d399; margin-top: 2px; }
-  .scene-countdown { grid-column: 1 / -1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
-  .scene-countdown > div { height: 100%; background: linear-gradient(90deg, #6366f1, #a855f7); }
-
-  .find-row { display: flex; gap: 8px; margin-bottom: 16px; }
-  .find-row input {
-    flex: 1; min-width: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px; padding: 10px 12px; color: white; outline: none;
-  }
-  .find-row input:focus { border-color: #6366f1; }
-  .icon-btn {
-    width: 44px; flex-shrink: 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.03); color: white; display: flex; align-items: center; justify-content: center;
-  }
-  .icon-btn.listening { background: #ef4444; border-color: #ef4444; }
-  .links-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.45); margin-bottom: 6px; }
-
-  @media (max-width: 640px) {
-    .drop-grid, .form-row, .action-grid { grid-template-columns: 1fr; }
-    .card { padding: 28px 20px; }
-    .header-inner { padding: 0 16px; }
-    .header-inner > div:last-child { display: none; }
-    .brand { font-size: 19px; }
-    .brand-tagline { font-size: 11px; max-width: 120px; }
-    .pd-frames { grid-template-columns: 1fr; }
-    .page { padding: 20px 12px; }
-    .scene-overlay { left: 8px; bottom: 48px; grid-template-columns: 48px 1fr; }
-    .scene-overlay img { width: 48px; height: 48px; }
-  }
-`;
-const extraStyles = `
-  .key-panel { margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
-  .key-panel summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-  .key-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .key-row input { flex: 1; min-width: 160px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; color: white; }
-  .key-row button { padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: white; }
-  .key-note { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 8px; }
-  .mode-badge { display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: rgba(99,102,241,0.15); color: #c7d2fe; margin-top: 10px; }
-  .sample-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .sample-row button { flex: 1; min-width: 140px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #e0e7ff; font-size: 14px; }
-  .scene-overlay-cta.shop { background: linear-gradient(135deg, #6366f1, #a855f7); }
-  .download-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-  .download-row a, .download-row button { flex: 1; min-width: 150px; text-align: center; text-decoration: none; }
-  .find-row { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
-  .find-row input { flex: 1; min-width: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 14px; color: white; }
-  .links-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-  @media (max-width: 640px) {
-    .page { padding: 16px 12px; }
-    .card { padding: 22px 16px; border-radius: 18px; }
-    .drop-grid, .form-row { grid-template-columns: 1fr; }
-    .action-grid { grid-template-columns: 1fr; }
-    .product-card { grid-template-columns: 72px 1fr; }
-    .product-thumb { width: 72px; height: 72px; }
-    .header-inner { padding: 0 14px; }
-    .brand-tagline { font-size: 11px; }
-  }
-`;
 
 const SHOP_LABEL = "Shop";
 
@@ -339,14 +84,13 @@ function UploadPage({ onRun, onSampleDemo, apiKey, setApiKey, error }) {
   const [productDesc, setProductDesc] = useState("");
   const [productUrl, setProductUrl] = useState("");
   const [localError, setLocalError] = useState("");
-  const hidePromo = new URLSearchParams(window.location.search).has("nopromo");
   const canRender = videoFile && productImg && productName.trim();
 
   const useSample = async () => {
     setVideoFile(await fetchAsFile("samples/sample_clip.mp4", "sample_clip.mp4"));
     setProductImg(await fetchAsFile("samples/sample_product.png", "sample_product.png"));
-    setProductName("Water Bottle");
-    setProductDesc("clear blue reusable water bottle");
+    setProductName("AURA Bottle");
+    setProductDesc("frosted sage-green AURA water bottle");
   };
 
   const handleRender = () => {
@@ -356,14 +100,9 @@ function UploadPage({ onRun, onSampleDemo, apiKey, setApiKey, error }) {
   };
 
   return (
-    <div className="page landing">
-      {!hidePromo && (
-        <div className="promo">
-          <video className="promo-video" src={BASE + "fba-promo.mp4"} poster={BASE + "fba-promo-poster.png"} autoPlay muted loop playsInline controls preload="metadata" />
-        </div>
-      )}
+    <div className="page" id="try">
       <div className="card">
-        <h1 className="card-title">Place your product into a scene</h1>
+        <h2 className="card-title">Place your product into a scene</h2>
         <p className="card-subtitle">Upload a video and a product image. Everything runs in your browser.</p>
 
         <div className="drop-grid">
@@ -662,7 +401,123 @@ function ResultPage({ result, productInfo, apiKey, onReset }) {
   );
 }
 
+function BeforeAfter() {
+  const [pos, setPos] = useState(50);
+  return (
+    <div className="ba" style={{ "--pos": pos + "%" }} data-testid="before-after">
+      <img src={BASE + "samples/demo-background.jpg"} alt="Original film frame" />
+      <img className="ba-after" src={BASE + "samples/demo-placed.jpg"} alt="Same frame with the product placed by FBA.ai" />
+      <span className="ba-label left">Before</span>
+      <span className="ba-label right">After</span>
+      <div className="ba-handle"><div className="ba-knob"><MoveHorizontal size={20} /></div></div>
+      <input type="range" min="0" max="100" value={pos} onChange={(e) => setPos(Number(e.target.value))} aria-label="Before and after comparison" />
+    </div>
+  );
+}
+
+const HOW = [
+  ["Upload", "Add a film or video clip, a product image, and an optional product page link."],
+  ["Pick the scene", "Frame differencing finds the scene cuts and picks the most stable shot for the product."],
+  ["AI placement", "The product is positioned on a flat background surface and blended in with a soft contact shadow."],
+  ["Render and shop", "Download the rendered video. During the chosen scene, a pop-up links viewers to the product."],
+];
+
+const FEATURES = [
+  [MonitorSmartphone, "Runs in your browser", "Shot selection, placement and video rendering all happen on your device. No upload to a server."],
+  [ScanSearch, "Stable-scene detection", "Scene cuts and background stability are measured frame by frame to choose where the product appears."],
+  [Wand2, "Optional xAI vision", "Add your own xAI API key for vision-guided placement and image-edit blending. It stays in your browser."],
+  [Clapperboard, "Scene product pop-up", "A product card appears only while the chosen scene plays, with a countdown bar and a Shop button."],
+  [ShoppingBag, "Neutral shopping links", "Find this object and similar products open generic web shopping searches, or the advertiser's own product page."],
+  [ShieldCheck, "Private by design", "Your video never leaves the browser, and a saved key is only sent to api.x.ai."],
+];
+
+function Landing({ onSampleDemo }) {
+  return (
+    <div className="landing-page">
+      <section className="hero">
+        <div className="hero-inner">
+          <div>
+            <div className="hero-kicker"><span className="dot" /> Film Background Adplacements with AI</div>
+            <h1 className="hero-wordmark">FBA<span className="brand-dot">.ai</span></h1>
+            <p className="hero-title">Place products into film scenes, <span className="grad">naturally</span>.</p>
+            <p className="hero-lead">Upload a clip and a product. FBA.ai finds a stable scene, places the product in the background and renders the video in your browser.</p>
+            <div className="hero-actions">
+              <a className="btn btn-grad" href="#try">Try it now <ArrowRight size={18} /></a>
+              <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>View sample result</button>
+            </div>
+          </div>
+          <div className="device">
+            <div className="device-bar"><span /><span /><span /><div className="device-url">blockchains.github.io/backstage_commercials</div></div>
+            <video src={BASE + "fba-promo.mp4"} poster={BASE + "fba-promo-poster.png"} autoPlay muted loop playsInline controls preload="metadata" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="how">
+        <div className="section-head">
+          <div className="eyebrow">How it works</div>
+          <h2 className="section-title">From clip to shoppable scene in four steps</h2>
+        </div>
+        <div className="steps-grid">
+          {HOW.map(([t, d], i) => (
+            <div className="step-card" key={t}>
+              <div className="step-num">{i + 1}</div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" id="before-after" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <div className="eyebrow">Before / after</div>
+          <h2 className="section-title">Drag to compare</h2>
+        </div>
+        <div className="ba-wrap"><BeforeAfter /></div>
+      </section>
+
+      <section className="section" id="features" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <div className="eyebrow">Features</div>
+          <h2 className="section-title">Built for product placement</h2>
+        </div>
+        <div className="features-grid">
+          {FEATURES.map(([Icon, t, d]) => (
+            <div className="feature" key={t}>
+              <div className="feature-icon"><Icon size={22} /></div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer-inner">
+        <div className="brand">
+          <img className="brand-logo" src={BASE + "logo.svg"} alt="" width="30" height="30" />
+          <span>FBA<span className="brand-dot">.ai</span></span>
+        </div>
+        <div className="footer-links">
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#try">Try it</a>
+          <a href="https://github.com/Blockchains/backstage_commercials" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <div>Film Background Adplacements with AI</div>
+      </div>
+    </footer>
+  );
+}
+
 export default function App() {
+
   const [page, setPage] = useState("upload");
   const [productInfo, setProductInfo] = useState(null);
   const [result, setResult] = useState(null);
@@ -694,9 +549,9 @@ export default function App() {
         demo: true,
         video_url: BASE + "samples/demo-result.mp4",
         ext: "mp4",
-        background_url: BASE + "samples/demo-background.png",
-        bbox_image_url: BASE + "samples/demo-bbox.png",
-        placed_image_url: BASE + "samples/demo-placed.png",
+        background_url: BASE + "samples/demo-background.jpg",
+        bbox_image_url: BASE + "samples/demo-bbox.jpg",
+        placed_image_url: BASE + "samples/demo-placed.jpg",
       });
       setPage("result");
     } catch (e) {
@@ -710,21 +565,35 @@ export default function App() {
 
   return (
     <div className="app">
-      <style>{baseStyles}</style>
-      <style>{extraStyles}</style>
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       <header className="header">
         <div className="header-inner">
-          <div className="brand">
-            <img className="brand-logo" src={BASE + "logo.svg"} alt="" width="36" height="36" />
+          <a className="brand" href={BASE}>
+            <img className="brand-logo" src={BASE + "logo.svg"} alt="" width="34" height="34" />
             <span>FBA<span className="brand-dot">.ai</span></span>
-          </div>
-          <div className="brand-tagline">Film Background Adplacements with AI</div>
+          </a>
+          <nav className="nav">
+            <a href="#how">How it works</a>
+            <a href="#before-after">Before / after</a>
+            <a href="#features">Features</a>
+            <a className="nav-cta" href="#try">Try it</a>
+          </nav>
         </div>
       </header>
-      {page === "upload" && <UploadPage onRun={handleRun} onSampleDemo={handleSampleDemo} apiKey={apiKey} setApiKey={setApiKey} error={error} />}
+
+      {page === "upload" && <Landing onSampleDemo={handleSampleDemo} />}
+      {page === "upload" && (
+        <div className="try">
+          <div className="section-head" style={{ paddingTop: 56, marginBottom: 28 }}>
+            <div className="eyebrow">Try it</div>
+            <h2 className="section-title">Place a product in your own clip</h2>
+          </div>
+          <UploadPage onRun={handleRun} onSampleDemo={handleSampleDemo} apiKey={apiKey} setApiKey={setApiKey} error={error} />
+        </div>
+      )}
       {page === "processing" && <ProcessingPage status={status} />}
       {page === "result" && <ResultPage result={result} productInfo={productInfo} apiKey={apiKey} onReset={handleReset} />}
+      <Footer />
     </div>
   );
 }

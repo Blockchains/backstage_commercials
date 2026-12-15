@@ -139,13 +139,15 @@ MIT
 
 ## Promo video
 
-`demo-output/fba-promo.mp4` (also served as the looping header video from `client/public/fba-promo.mp4`) is a screen recording of the real app doing a full run. Rebuild it with the static preview running (`cd client && npm run build && npx vite preview`):
+`demo-output/fba-promo.mp4` (also served as the looping header video from `client/public/fba-promo.mp4`) is a 34 s launch-style edit: a title open, the real light-theme UI recorded at 2x scale (3840x2160 viewport with CSS zoom) with a highlighted cursor, smooth zooms and kinetic step captions, the result and scene pop-up, a before/after wipe on the real footage, and an end card with the site URL. It is silent.
 
-```bash
-python -m scripts.make_sample demo-output
-python scripts/record_promo.py     # records the UI with Playwright and writes step markers
-bash scripts/build_promo.sh        # adds title/end cards and captions, writes MP4 + poster
-```
+Sources for the sample and promo media:
+
+- **Footage**: Pexels video 29470043, "minimalist interior decor with natural light" (https://www.pexels.com/video/minimalist-interior-decor-with-natural-light-29470043/), used under the Pexels License. `client/public/samples/sample_clip.mp4` is a 10 s, 1280x720 trim of it.
+- **Product**: the "AURA" frosted sage-green bottle (`client/public/samples/sample_product.png`) was generated for this project with an image model, and its background was removed.
+- **Sample result**: `samples/demo-result.mp4` and `samples/demo-placed.jpg` come from a real pipeline run on the sample clip. The product was placed by the heuristic, then blended with an xAI image edit that was composited back into the placement box.
+
+To rebuild the promo, record the UI with Playwright and composite it with `scripts/promo/rec.py`, `scripts/promo/render.py` and `scripts/promo/poster.py`.
 
 ## Features ported from the original Nova version
 
