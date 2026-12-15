@@ -451,9 +451,15 @@ function Landing({ onSampleDemo }) {
               <li><strong>MP4 or WebM</strong><span>Download the rendered video</span></li>
             </ul>
           </div>
-          <div className="device">
-            <div className="device-bar"><span /><span /><span /><div className="device-url">https://billboardslots.com</div></div>
-            <video src={BASE + "billboard-slots-promo.mp4"} poster={BASE + "billboard-slots-promo-poster.png"} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-label="Billboard Slots promo video" style={{ pointerEvents: "none" }} />
+          <div className="hero-media">
+            <div className="device">
+              <div className="device-bar"><span /><span /><span /><div className="device-url">https://billboardslots.com</div></div>
+              <video poster={BASE + "billboard-slots-reel-poster.jpg"} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-label="Creator videos with products placed in each scene" style={{ pointerEvents: "none" }}>
+                <source src={BASE + "billboard-slots-reel.mp4"} type="video/mp4" />
+                <source src={BASE + "billboard-slots-reel.webm"} type="video/webm" />
+              </video>
+            </div>
+            <p className="hero-note">Demo placements. Brands shown are not affiliated with Billboard Slots.</p>
           </div>
         </div>
       </section>
