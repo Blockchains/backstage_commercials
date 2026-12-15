@@ -453,7 +453,7 @@ function Landing({ onSampleDemo }) {
           </div>
           <div className="device">
             <div className="device-bar"><span /><span /><span /><div className="device-url">https://billboardslots.com</div></div>
-            <video src={BASE + "billboard-slots-promo.mp4"} poster={BASE + "billboard-slots-promo-poster.png"} autoPlay muted loop playsInline controls preload="metadata" />
+            <video src={BASE + "billboard-slots-promo.mp4"} poster={BASE + "billboard-slots-promo-poster.png"} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-label="Billboard Slots promo video" style={{ pointerEvents: "none" }} />
           </div>
         </div>
       </section>
