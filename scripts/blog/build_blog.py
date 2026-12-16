@@ -331,6 +331,11 @@ def footer():
           <a href="{BASE}#features">Features</a>
           <a href="{BASE}whitepaper/">Whitepaper</a>
           <a href="{BASE}blog/">Blog</a>
+          <a href="{BASE}for-creators/">For creators</a>
+          <a href="{BASE}for-brands/">For brands</a>
+          <a href="{BASE}platforms/">Platforms</a>
+          <a href="{BASE}glossary/">Glossary</a>
+          <a href="{BASE}tools/creator-rate-calculator/">Rate calculator</a>
           <a href="{BASE}#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>

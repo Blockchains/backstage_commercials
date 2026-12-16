@@ -1,0 +1,44 @@
+/* Billboard Slots landing pages */
+.lp-wrap { max-width: 860px; }
+.lp-head h1 { overflow-wrap: anywhere; }
+.lp-def { margin: 8px 0 28px; padding: 16px 18px; border-left: 4px solid #8e2fe3; background: #f7f1fa; border-radius: 0 12px 12px 0; font-size: 17px; }
+.lp-body h2 { margin-top: 36px; }
+.lp-steps li { margin-bottom: 10px; }
+.lp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 8px 0 20px; }
+.lp-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-decoration: none; color: inherit; }
+.lp-card:hover { border-color: #8e2fe3; }
+.lp-card strong { color: #6d1fc0; font-size: 17px; }
+.lp-card span { font-size: 15px; color: var(--ink-2, #4a3d5c); }
+.lp-faqs { margin: 40px 0 8px; }
+.lp-faqs h2, .lp-links h2 { font-size: 24px; margin: 0 0 14px; }
+.lp-faq { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 10px; padding: 0 16px; }
+.lp-faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+.lp-faq p { margin: 0 0 14px; }
+.lp-cta { margin-top: 36px; }
+.lp-links { margin: 36px 0 48px; }
+.lp-links ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.lp-links a { overflow-wrap: anywhere; }
+.lp-terms { margin: 0 0 12px; }
+.lp-term { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.lp-term dt { font-weight: 700; }
+.lp-term dd { margin: 4px 0 0; }
+.lp-calc { margin: 8px 0 24px; }
+.lp-calc h2 { font-size: 24px; margin: 0 0 14px; }
+.lp-calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.lp-fields { display: flex; flex-direction: column; gap: 12px; }
+.lp-fields label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+.lp-fields input, .lp-fields select { font: inherit; font-weight: 400; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; width: 100%; min-width: 0; box-sizing: border-box; }
+.lp-fields input::placeholder { color: #9a90a8; opacity: 1; }
+.lp-fields input:focus, .lp-fields select:focus { outline: 2px solid #8e2fe3; outline-offset: 1px; }
+.lp-reset { align-self: flex-start; font: inherit; padding: 9px 16px; border-radius: 999px; border: 1.5px solid #8e2fe3; background: #fff; color: #6d1fc0; font-weight: 600; cursor: pointer; }
+.lp-out { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 16px 18px; }
+.lp-out dl { margin: 0; }
+.lp-out dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.lp-out dt { color: var(--ink-2, #4a3d5c); }
+.lp-out dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.lp-out .lp-total dt, .lp-out .lp-total dd { font-weight: 800; color: #6d1fc0; font-size: 18px; }
+.lp-msg { margin: 12px 0 0; font-size: 14px; color: var(--ink-2, #4a3d5c); }
+.lp-msg:empty { display: none; }
+@media (max-width: 700px) {
+  .lp-cards, .lp-links ul, .lp-calc-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,51 @@
+# Billboard Slots
+
+> Billboard Slots is an AI brand placement tool for creators and influencers (YouTubers, TikTokers, Instagram creators and streamers). It places real brand products into videos creators already made, so they can pitch sponsors and land brand deals without reshoots.
+
+## Main pages
+
+- [Billboard Slots home](https://billboardslots.com/): place a brand product in your video
+- [Whitepaper](https://billboardslots.com/whitepaper/): In-Video Product Placement as Advertising's Next Inventory Class (PDF available)
+- [Product placement for creators and influencers](https://billboardslots.com/for-creators/): For YouTubers, TikTokers, Instagram creators and streamers: place brand products in videos you already made and pitch sponsors with a finished example.
+- [Product placement in creator videos, for brands](https://billboardslots.com/for-brands/): How brands can place products inside creator and influencer videos: choosing creators, reviewing placements, disclosure, usage rights and measuring results.
+- [Creator ad slots and product placement by platform](https://billboardslots.com/platforms/): Guides to product placement and brand slots in creator videos on YouTube, TikTok, Instagram and Twitch, with disclosure pointers and links to deeper articles.
+- [YouTube product placement for creators](https://billboardslots.com/platforms/youtube/): Product placement for YouTube creators: where products fit in long-form videos and Shorts, how to pitch sponsors with placed examples, and disclosure pointers.
+- [TikTok product placement for creators](https://billboardslots.com/platforms/tiktok/): Product placement for TikTok creators: placing brand products in vertical videos, picking steady scenes, pitching brand deals and disclosing commercial content.
+- [Instagram product placement for creators](https://billboardslots.com/platforms/instagram/): Product placement for Instagram creators and influencers: brand products in Reels and video posts, pitching sponsors, and labelling branded content.
+- [Product placement for Twitch streamers](https://billboardslots.com/platforms/twitch/): Product placement for streamers: brand products in recorded streams and clips, pitching sponsors with placed examples, and disclosure pointers for Twitch.
+- [Product placement ideas by creator niche](https://billboardslots.com/verticals/): Product placement ideas for beauty, gaming, tech, fitness and food creators: which products fit, which scenes work, and how to pitch brands in each niche.
+- [Beauty Product Placement for Creators and Influencers](https://billboardslots.com/verticals/beauty/): Product placement ideas for beauty creators: skincare, cosmetics and fragrance in routines and tutorials, scene tips, and how to pitch beauty brands.
+- [Gaming Product Placement for Creators and Streamers](https://billboardslots.com/verticals/gaming/): Product placement ideas for gaming creators and streamers: accessories, drinks and gear in gaming setups, scene tips, and how to pitch brands.
+- [Tech Product Placement for Creators and Influencers](https://billboardslots.com/verticals/tech/): Product placement ideas for tech creators: devices, audio and accessories on desks and workbenches, scene tips, and how to pitch tech brands.
+- [Fitness Product Placement for Creators and Influencers](https://billboardslots.com/verticals/fitness/): Product placement ideas for fitness creators: bottles, supplements, apparel and equipment in home gyms and studios, with scene tips and sponsor pitch advice.
+- [Food and Drink Product Placement for Creators](https://billboardslots.com/verticals/food/): Product placement ideas for food and drink creators: packaged food, beverages and appliances in kitchens, scene tips and advice on pitching food brands.
+- [Video advertising and product placement glossary](https://billboardslots.com/glossary/): Plain-language definitions of video advertising, product placement, creator ad slots, brand deals, disclosure and measurement terms, linked to in-depth guides.
+- [Creator rate calculator for brand deals](https://billboardslots.com/tools/creator-rate-calculator/): Free calculator for creators: work out a product placement or brand deal quote from your own base rate, videos, usage rights, exclusivity and add-ons.
+
+## Blog
+
+- [Blog index](https://billboardslots.com/blog/)
+- [Why Product Placement in Creator Content Is the Future of Advertising](https://billboardslots.com/blog/product-placement-in-creator-content-future-of-advertising/)
+- [Ad Fatigue and the Limits of Interruptive Advertising](https://billboardslots.com/blog/ad-fatigue-and-the-limits-of-interruptive-ads/)
+- [The Creator Economy Keeps Growing, and Brand Budgets Are Following](https://billboardslots.com/blog/creator-economy-growth-brand-budgets/)
+- [Trust and Authenticity in Creator Recommendations](https://billboardslots.com/blog/trust-and-authenticity-in-creator-recommendations/)
+- [Shoppable Video and Social Commerce: From Watching to Buying](https://billboardslots.com/blog/shoppable-video-and-social-commerce/)
+- [AI Virtual Product Placement Explained: Inserting Products After Production](https://billboardslots.com/blog/ai-virtual-product-placement-explained/)
+- [Measuring Product Placement in Creator Content](https://billboardslots.com/blog/measuring-product-placement-in-creator-content/)
+- [Disclosure Rules for Product Placement: FTC, ASA, CAP and Ofcom Guidance](https://billboardslots.com/blog/disclosure-rules-for-product-placement/)
+- [How to Use Product Placement in Creator Content: A Guide for Brands and Creators](https://billboardslots.com/blog/how-to-product-placement-for-brands-and-creators/)
+- [Creator Rates and Pricing for Product Placement: What Shapes the Deal](https://billboardslots.com/blog/creator-rates-pricing-product-placement/)
+- [How to Choose Creators for Product Placement](https://billboardslots.com/blog/how-to-choose-creators-for-product-placement/)
+- [Scene Selection for Product Placement: How to Find the Right Moment in a Video](https://billboardslots.com/blog/scene-selection-for-product-placement/)
+- [Brand Safety in Creator Product Placement](https://billboardslots.com/blog/brand-safety-creator-product-placement/)
+- [Product Placement on YouTube, TikTok and Instagram: What Differs by Platform](https://billboardslots.com/blog/product-placement-youtube-tiktok-instagram/)
+- [Product Placement in Gaming and Virtual Worlds](https://billboardslots.com/blog/product-placement-gaming-virtual-worlds/)
+- [Product Placement for Small Businesses: A Practical Starting Guide](https://billboardslots.com/blog/product-placement-small-businesses/)
+- [An ROI Framework for Product Placement in Creator Content](https://billboardslots.com/blog/roi-framework-product-placement/)
+- [Contracts and Usage Rights for Creator Product Placement](https://billboardslots.com/blog/contracts-usage-rights-creator-product-placement/)
+- [The Ethics of AI Product Placement](https://billboardslots.com/blog/ethics-of-ai-product-placement/)
+- [FTC, ASA and EU Disclosure Rules: How Product Placement Requirements Differ](https://billboardslots.com/blog/ftc-asa-eu-disclosure-differences/)
+- [Retail Media and Product Placement: Connecting Creator Content with the Point of Sale](https://billboardslots.com/blog/retail-media-and-product-placement/)
+- [Attribution for Product Placement in Creator Content](https://billboardslots.com/blog/attribution-for-product-placement/)
+- [Evergreen versus Campaign Content: Where Product Placement Lasts Longest](https://billboardslots.com/blog/evergreen-versus-campaign-creator-content/)
+- [Product Placement Glossary: Key Terms for Brands and Creators](https://billboardslots.com/blog/product-placement-glossary/)
