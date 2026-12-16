@@ -454,7 +454,7 @@ function Landing({ onSampleDemo }) {
           <div className="hero-media">
             <div className="device">
               <div className="device-bar"><span /><span /><span /><div className="device-url">https://billboardslots.com</div></div>
-              <video poster={BASE + "billboard-slots-reel-poster.jpg"} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-label="Creator videos with products placed in each scene" style={{ pointerEvents: "none" }}>
+              <video poster={BASE + "billboard-slots-reel-poster.jpg"} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" aria-label="Creator videos with products placed in each scene" style={{ pointerEvents: "none" }}>
                 <source src={BASE + "billboard-slots-reel.mp4"} type="video/mp4" />
                 <source src={BASE + "billboard-slots-reel.webm"} type="video/webm" />
               </video>
@@ -551,12 +551,77 @@ function Footer({ showCounter }) {
           <a href="#features">Features</a>
           <a href={BASE + "whitepaper/"}>Whitepaper</a>
           <a href={BASE + "blog/"}>Blog</a>
+          <a href={BASE + "for-creators/"}>For creators</a>
+          <a href={BASE + "for-brands/"}>For brands</a>
+          <a href={BASE + "platforms/"}>Platforms</a>
+          <a href={BASE + "glossary/"}>Glossary</a>
+          <a href={BASE + "tools/creator-rate-calculator/"}>Rate calculator</a>
           <a href="#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>
         {showCounter && <VisitCounter />}
       </div>
     </footer>
+  );
+}
+
+function GuidesLinks() {
+  return (
+    <section className="section home-links" id="guides" aria-labelledby="guides-h">
+      <div className="section-head">
+        <div className="eyebrow">Guides</div>
+        <h2 className="section-title" id="guides-h">Guides for creators and brands</h2>
+      </div>
+      <div className="home-links-grid">
+        <div>
+          <h3>Placement guides</h3>
+          <ul>
+            <li><a href={BASE + "for-creators/"}>Product placement for creators and influencers</a></li>
+            <li><a href={BASE + "for-brands/"}>Product placement in creator videos, for brands</a></li>
+            <li><a href={BASE + "platforms/"}>Creator ad slots and product placement by platform</a></li>
+            <li><a href={BASE + "platforms/youtube/"}>YouTube product placement for creators</a></li>
+            <li><a href={BASE + "platforms/tiktok/"}>TikTok product placement for creators</a></li>
+            <li><a href={BASE + "platforms/instagram/"}>Instagram product placement for creators</a></li>
+            <li><a href={BASE + "platforms/twitch/"}>Product placement for Twitch streamers</a></li>
+            <li><a href={BASE + "verticals/"}>Product placement ideas by creator niche</a></li>
+            <li><a href={BASE + "glossary/"}>Video advertising and product placement glossary</a></li>
+            <li><a href={BASE + "tools/creator-rate-calculator/"}>Creator rate calculator for brand deals</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>From the blog</h3>
+          <ul>
+            <li><a href={BASE + "blog/product-placement-in-creator-content-future-of-advertising/"}>Why Product Placement in Creator Content Is the Future of Advertising</a></li>
+            <li><a href={BASE + "blog/ad-fatigue-and-the-limits-of-interruptive-ads/"}>Ad Fatigue and the Limits of Interruptive Advertising</a></li>
+            <li><a href={BASE + "blog/creator-economy-growth-brand-budgets/"}>The Creator Economy Keeps Growing, and Brand Budgets Are Following</a></li>
+            <li><a href={BASE + "blog/trust-and-authenticity-in-creator-recommendations/"}>Trust and Authenticity in Creator Recommendations</a></li>
+            <li><a href={BASE + "blog/shoppable-video-and-social-commerce/"}>Shoppable Video and Social Commerce: From Watching to Buying</a></li>
+            <li><a href={BASE + "blog/ai-virtual-product-placement-explained/"}>AI Virtual Product Placement Explained: Inserting Products After Production</a></li>
+            <li><a href={BASE + "blog/measuring-product-placement-in-creator-content/"}>Measuring Product Placement in Creator Content</a></li>
+            <li><a href={BASE + "blog/disclosure-rules-for-product-placement/"}>Disclosure Rules for Product Placement: FTC, ASA, CAP and Ofcom Guidance</a></li>
+            <li><a href={BASE + "blog/how-to-product-placement-for-brands-and-creators/"}>How to Use Product Placement in Creator Content: A Guide for Brands and Creators</a></li>
+            <li><a href={BASE + "blog/history-of-product-placement-film-tv/"}>A Short History of Product Placement, from Early Cinema to AI Insertion</a></li>
+            <li><a href={BASE + "blog/product-placement-case-studies-film-tv/"}>Product Placement Case Studies from Film and TV, and What Creators Can Learn</a></li>
+            <li><a href={BASE + "blog/creator-rates-pricing-product-placement/"}>Creator Rates and Pricing for Product Placement: What Shapes the Deal</a></li>
+            <li><a href={BASE + "blog/how-to-choose-creators-for-product-placement/"}>How to Choose Creators for Product Placement</a></li>
+            <li><a href={BASE + "blog/scene-selection-for-product-placement/"}>Scene Selection for Product Placement: How to Find the Right Moment in a Video</a></li>
+            <li><a href={BASE + "blog/brand-safety-creator-product-placement/"}>Brand Safety in Creator Product Placement</a></li>
+            <li><a href={BASE + "blog/product-placement-youtube-tiktok-instagram/"}>Product Placement on YouTube, TikTok and Instagram: What Differs by Platform</a></li>
+            <li><a href={BASE + "blog/product-placement-connected-tv-streaming/"}>Product Placement on Connected TV and Streaming Services</a></li>
+            <li><a href={BASE + "blog/product-placement-gaming-virtual-worlds/"}>Product Placement in Gaming and Virtual Worlds</a></li>
+            <li><a href={BASE + "blog/product-placement-small-businesses/"}>Product Placement for Small Businesses: A Practical Starting Guide</a></li>
+            <li><a href={BASE + "blog/roi-framework-product-placement/"}>An ROI Framework for Product Placement in Creator Content</a></li>
+            <li><a href={BASE + "blog/contracts-usage-rights-creator-product-placement/"}>Contracts and Usage Rights for Creator Product Placement</a></li>
+            <li><a href={BASE + "blog/ethics-of-ai-product-placement/"}>The Ethics of AI Product Placement</a></li>
+            <li><a href={BASE + "blog/ftc-asa-eu-disclosure-differences/"}>FTC, ASA and EU Disclosure Rules: How Product Placement Requirements Differ</a></li>
+            <li><a href={BASE + "blog/retail-media-and-product-placement/"}>Retail Media and Product Placement: Connecting Creator Content with the Point of Sale</a></li>
+            <li><a href={BASE + "blog/attribution-for-product-placement/"}>Attribution for Product Placement in Creator Content</a></li>
+            <li><a href={BASE + "blog/evergreen-versus-campaign-creator-content/"}>Evergreen versus Campaign Content: Where Product Placement Lasts Longest</a></li>
+            <li><a href={BASE + "blog/product-placement-glossary/"}>Product Placement Glossary: Key Terms for Brands and Creators</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -638,6 +703,7 @@ export default function App() {
       )}
       {page === "processing" && <ProcessingPage status={status} />}
       {page === "result" && <ResultPage result={result} productInfo={productInfo} apiKey={apiKey} onReset={handleReset} />}
+      {page === "upload" && <GuidesLinks />}
       <Footer showCounter={page === "upload"} />
     </div>
   );

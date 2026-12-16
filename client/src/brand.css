@@ -221,3 +221,17 @@ h1, h2, h3, .card-title, .section-title { font-family: 'Inter', system-ui, -appl
   .nav a.nav-wp { padding: 5px 8px; font-size: 12px; }
   .nav .nav-cta { padding: 8px 9px; font-size: 13px; }
 }
+
+/* Homepage guides and blog links (crawlable internal links, visible to visitors) */
+.home-links { padding-top: 8px; }
+.home-links-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px 32px; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+.home-links h3 { font-size: 16px; margin: 0 0 10px; }
+.home-links ul { list-style: none; margin: 0; padding: 0; columns: 1; }
+.home-links div > ul { display: grid; gap: 8px; }
+.home-links li { line-height: 1.45; overflow-wrap: anywhere; }
+.home-links a { color: var(--purple-deep, #6d1fc0); text-decoration: none; font-size: 15px; }
+.home-links a:hover { text-decoration: underline; }
+.home-links-note { max-width: 1120px; margin: 16px auto 0; padding: 0 28px; font-size: 14px; }
+@media (min-width: 900px) { .home-links-grid > div:last-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .home-links-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .home-links-grid { padding: 0 16px; } }
