@@ -334,3 +334,13 @@ a { color: var(--purple-deep); }
   .nav a.nav-wp { padding: 5px 8px; font-size: 12px; }
   .nav .nav-cta { padding: 8px 9px; font-size: 13px; }
 }
+
+/* Post FAQ and related guides */
+.post-faq, .post-guides { margin: 40px 0 0; }
+.post-faq h2, .post-guides h2 { font-size: 22px; margin: 0 0 14px; }
+.post-faq-item { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 10px; padding: 0 16px; }
+.post-faq-item summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+.post-faq-item p { margin: 0 0 14px; color: var(--ink-2); }
+.post-guides ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.post-guides a { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .post-guides ul { grid-template-columns: minmax(0, 1fr); } }

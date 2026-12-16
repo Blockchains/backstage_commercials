@@ -18,6 +18,7 @@ import markdown
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from visuals import VIS  # noqa: E402
+from post_extras import POST_EXTRAS, LANDING  # noqa: E402
 from gen_heroes import PLAN  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -455,7 +456,13 @@ def main():
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
                 {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{SITE}/blog/"},
-                {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical}]}]}
+                {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical}]},
+            {"@type": "FAQPage", "@id": canonical + "#faq", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}}
+                for q, ans in POST_EXTRAS[p["slug"]]["faq"]]}]}
+        _x = POST_EXTRAS[p["slug"]]
+        faq_html = "".join(f'              <details class="post-faq-item"><summary>{e(q)}</summary><p>{e(ans)}</p></details>\n' for q, ans in _x["faq"])
+        guides_html = "".join(f'                <li><a href="{h}">{e(LANDING[h])}</a></li>\n' for h in _x["links"])
         toc_items = "".join(f'<li><a href="#{sid}">{e(t)}</a></li>' for sid, t in toc)
         parts = [head(p.get("seo_title") or p["title"], p["description"], canonical, "article", ld, published=True,
                       og=og, og_alt=p["alt"], preload=(s800, s1600)), header()]
@@ -479,6 +486,14 @@ def main():
             <div class="article-body">
 {body}
             </div>
+            <section class="post-faq reveal" aria-labelledby="faq-h">
+              <h2 id="faq-h">Frequently asked questions</h2>
+{faq_html}            </section>
+            <nav class="post-guides reveal" aria-labelledby="guides-h">
+              <h2 id="guides-h">Related guides</h2>
+              <ul>
+{guides_html}              </ul>
+            </nav>
             <aside class="article-cta reveal">
               <div>
                 <h2>Place a product into your own clip</h2>
