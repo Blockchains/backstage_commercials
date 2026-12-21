@@ -395,7 +395,12 @@ compare(
 
 # ------------------------------------------------------------------ tool markup
 PLATFORMS = [("youtube", "YouTube"), ("tiktok", "TikTok"), ("instagram", "Instagram Reels"),
-             ("twitch", "Twitch / Kick stream"), ("podcast", "Video podcast")]
+             ("twitch", "Twitch / Kick stream"), ("podcast", "Video podcast"), ("newsletter", "Newsletter")]
+
+CALC_NICHES = [("tech", "Tech"), ("finance", "Finance"), ("gaming", "Gaming"), ("fitness", "Fitness"), ("beauty", "Beauty"),
+               ("travel", "Travel"), ("cooking", "Cooking"), ("food", "Food"), ("education", "Education"), ("automotive", "Automotive"),
+               ("lifestyle", "Lifestyle"), ("fashion", "Fashion"), ("business", "Business"), ("health", "Health"), ("comedy", "Comedy"),
+               ("true-crime", "True crime"), ("irl", "IRL / just chatting"), ("marketing", "Marketing"), ("ai", "AI")]
 
 
 def opts(pairs, blank=None):
@@ -416,6 +421,12 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
             <div class="lp-fields tg-fields">
               <label>Platform
                 <select id="sc-platform">""" + opts(PLATFORMS) + """</select>
+              </label>
+              <label>Niche <span class="tg-note" style="font-weight:400">optional</span>
+                <select id="sc-niche">""" + opts(CALC_NICHES, "Choose a niche") + """</select>
+              </label>
+              <label>Your channel name or handle <span class="tg-note" style="font-weight:400">optional, shown on the rate card</span>
+                <input id="sc-handle" type="text" placeholder="e.g. @desksetupweekly" maxlength="60" />
               </label>
               <label>Currency
                 <select id="sc-cur"><option value="USD">USD ($)</option><option value="GBP">GBP (£)</option><option value="EUR">EUR (€)</option></select>
@@ -439,7 +450,8 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
                 <input id="sc-pkg" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 8" />
               </label>
               <div class="tg-actions tg-noprint">
-                <button type="button" class="tg-btn tg-ghost" id="sc-share-btn">Copy share link</button>
+                <button type="button" class="tg-btn" id="sc-png">Download rate card (PNG)</button>
+                <button type="button" class="tg-btn tg-ghost" id="sc-share-btn">Copy shareable rate card link</button>
                 <button type="button" class="lp-reset" id="sc-reset">Clear</button>
               </div>
               <p class="tg-status" id="sc-status" role="status"></p>
@@ -465,6 +477,7 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
               </div>
               <p class="lp-msg" id="sc-msg">Enter your average views and a CPM assumption to see estimates.</p>
               <p class="tg-note">Estimates are editable benchmarks calculated only from the views, CPM and percentages you enter. They are not market rates or quotes.</p>
+              <p class="tg-made">Made with billboardslots.com</p>
             </div>
           </div>
         </section>
@@ -484,7 +497,7 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
         <script>
         (function () {
           var $ = function (id) { return document.getElementById(id); };
-          var ids = { platform: 'sc-platform', views: 'sc-views', eng: 'sc-eng', cpm: 'sc-cpm', slots: 'sc-slots', share: 'sc-share', pkg: 'sc-pkg', cur: 'sc-cur' };
+          var ids = { platform: 'sc-platform', niche: 'sc-niche', handle: 'sc-handle', views: 'sc-views', eng: 'sc-eng', cpm: 'sc-cpm', slots: 'sc-slots', share: 'sc-share', pkg: 'sc-pkg', cur: 'sc-cur' };
           var presets = {
             tech: { platform: 'youtube', views: 15000, eng: 4.5, cpm: 22, slots: 1, share: 35, pkg: 8 },
             tiktok: { platform: 'tiktok', views: 60000, eng: 6, cpm: 10, slots: 1, share: 30, pkg: 12 },
@@ -495,8 +508,8 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
           function fmt(n) { return new Intl.NumberFormat('en-US', { style: 'currency', currency: $('sc-cur').value, maximumFractionDigits: 0 }).format(n); }
           function labels() {
             var p = $('sc-platform').value;
-            $('sc-views-label').textContent = p === 'twitch' ? 'Average concurrent viewers per stream' : (p === 'podcast' ? 'Average views per episode' : 'Average views per video');
-            $('sc-pkg-label').textContent = p === 'twitch' ? 'Streams in the recurring package' : (p === 'podcast' ? 'Episodes in the recurring package' : 'Videos in the recurring package');
+            $('sc-views-label').textContent = p === 'twitch' ? 'Average concurrent viewers per stream' : (p === 'podcast' ? 'Average views or downloads per episode' : (p === 'newsletter' ? 'Average opens per issue' : 'Average views per video'));
+            $('sc-pkg-label').textContent = p === 'twitch' ? 'Streams in the recurring package' : (p === 'podcast' ? 'Episodes in the recurring package' : (p === 'newsletter' ? 'Issues in the recurring package' : 'Videos in the recurring package'));
           }
           function band(prefix, mid) {
             $(prefix + '-low').textContent = mid === null ? '–' : fmt(mid * 0.75);
@@ -530,8 +543,54 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
           }
           function readUrl() {
             var q = new URLSearchParams(location.search);
-            Object.keys(ids).forEach(function (k) { if (q.has(k)) { var el = $(ids[k]); var v = q.get(k); if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; } else el.value = v; } });
+            Object.keys(ids).forEach(function (k) { if (q.has(k)) { var el = $(ids[k]); var v = q.get(k); if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; } else if (el.type === 'number') { if (v.trim() !== '' && isFinite(Number(v))) el.value = v; } else el.value = v; } });
           }
+          function bandText(prefix) { return ['low', 'mid', 'high'].map(function (b) { return $(prefix + '-' + b).textContent; }); }
+          function drawRateCard() {
+            var W = 1200, H = 760, c = document.createElement('canvas'); c.width = W; c.height = H;
+            var x = c.getContext('2d');
+            x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+            var g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#8e2fe3'); g.addColorStop(1, '#e0219a');
+            x.fillStyle = g; x.fillRect(0, 0, W, 190);
+            var h = $('sc-handle').value.trim(); if (h && h[0] !== '@' && h.indexOf(' ') < 0) h = '@' + h;
+            x.fillStyle = '#ffffff'; x.font = '600 58px Fredoka, Inter, sans-serif';
+            x.fillText(h || 'Sponsorship rate card', 60, 100, W - 120);
+            var ps = $('sc-platform'), ns = $('sc-niche');
+            var sub = [ps.options[ps.selectedIndex].text, ns.value ? ns.options[ns.selectedIndex].text : ''].filter(Boolean).join('  ·  ');
+            x.font = '500 30px Inter, sans-serif'; x.fillText((h ? 'Sponsorship rate card  ·  ' : '') + sub, 60, 150, W - 120);
+            var rows = [['Standard sponsor segment, per video', 'sc-m'], ['Background billboard slots, per video', 'sc-b'], ['Recurring background package', 'sc-p']];
+            var p = ps.value;
+            if (p === 'twitch') rows[0][0] = 'Standard sponsor segment, per stream';
+            if (p === 'podcast') { rows[0][0] = 'Standard sponsor read, per episode'; rows[1][0] = 'Background billboard slots, per episode'; }
+            if (p === 'newsletter') { rows[0][0] = 'Standard sponsored placement, per issue'; rows[1][0] = 'Background billboard slots, per issue'; }
+            var cols = [560, 770, 980];
+            x.fillStyle = '#4a3d5c'; x.font = '600 24px Inter, sans-serif';
+            ['Low', 'Mid', 'High'].forEach(function (t, i) { x.fillText(t, cols[i], 250); });
+            rows.forEach(function (r, i) {
+              var y = 300 + i * 130;
+              x.fillStyle = '#faf6fc'; x.fillRect(40, y - 44, W - 80, 110);
+              x.fillStyle = '#1d1428'; x.font = '600 26px Inter, sans-serif'; x.fillText(r[0], 60, y + 20, 480);
+              var vals = bandText(r[1]);
+              vals.forEach(function (v, j) { x.fillStyle = j === 1 ? '#6d1fc0' : '#1d1428'; x.font = (j === 1 ? '700 ' : '600 ') + '34px Inter, sans-serif'; x.fillText(v, cols[j], y + 22); });
+            });
+            x.fillStyle = '#4a3d5c'; x.font = '400 20px Inter, sans-serif';
+            x.fillText('Estimates calculated from the views, CPM and percentages entered. Not market rates or quotes.', 60, 690);
+            x.fillStyle = '#6d1fc0'; x.font = '600 22px Inter, sans-serif'; x.fillText('Made with billboardslots.com', 60, 728);
+            return c;
+          }
+          function download(c, name, done) {
+            c.toBlob(function (b) {
+              if (!b) { $('sc-status').textContent = 'Could not create the PNG.'; return; }
+              var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+              done();
+            }, 'image/png');
+          }
+          $('sc-png').addEventListener('click', function () {
+            var go = function () { try { download(drawRateCard(), 'sponsorship-rate-card.png', function () { $('sc-status').textContent = 'Rate card PNG downloaded.'; }); } catch (err) { $('sc-status').textContent = 'Could not create the PNG.'; } };
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); } else go();
+          });
           Object.keys(ids).forEach(function (k) { $(ids[k]).addEventListener('input', calc); $(ids[k]).addEventListener('change', calc); });
           document.querySelectorAll('.tg-preset').forEach(function (b) {
             b.addEventListener('click', function () {
@@ -543,7 +602,7 @@ SPONSOR_BODY = """        <section class="lp-calc" aria-labelledby="calc-h">
           $('sc-reset').addEventListener('click', function () { ['views', 'eng', 'cpm', 'slots', 'share', 'pkg'].forEach(function (k) { $(ids[k]).value = ''; }); calc(); });
           $('sc-share-btn').addEventListener('click', function () {
             var url = location.href;
-            var done = function () { $('sc-status').textContent = 'Share link copied.'; };
+            var done = function () { $('sc-status').textContent = 'Shareable rate card link copied.'; };
             if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); }); }
             else { window.prompt('Copy this link', url); }
           });
@@ -591,7 +650,9 @@ MEDIAKIT_BODY = """        <section class="lp-calc" aria-labelledby="mk-h">
               <div class="tg-actions">
                 <button type="button" class="tg-btn" id="mk-copy-text">Copy as text</button>
                 <button type="button" class="tg-btn tg-ghost" id="mk-copy-md">Copy as Markdown</button>
-                <button type="button" class="tg-btn tg-ghost" id="mk-print">Print / save as PDF</button>
+                <button type="button" class="tg-btn" id="mk-png">Download PNG</button>
+                <button type="button" class="tg-btn tg-ghost" id="mk-print">Print / Save PDF</button>
+                <button type="button" class="tg-btn tg-ghost" id="mk-share">Copy shareable link</button>
                 <button type="button" class="lp-reset" id="mk-reset">Clear</button>
               </div>
               <p class="tg-status" id="mk-status" role="status"></p>
@@ -612,6 +673,7 @@ MEDIAKIT_BODY = """        <section class="lp-calc" aria-labelledby="mk-h">
                   <strong>Background billboard slots available</strong>
                   <ul class="tg-slot-list" id="mk-o-slots"><li>Select your slots</li></ul>
                   <p class="tg-mk-foot">Background slots place a sponsor's product or logo in the scene of videos already filmed in this setup.</p>
+                  <p class="tg-made">Made with billboardslots.com</p>
                 </div>
               </div>
             </div>
@@ -688,6 +750,95 @@ MEDIAKIT_BODY = """        <section class="lp-calc" aria-labelledby="mk-h">
           $('mk-copy-text').addEventListener('click', function () { copy(asText(data()), 'Media kit text'); });
           $('mk-copy-md').addEventListener('click', function () { copy(asMd(data()), 'Media kit Markdown'); });
           $('mk-print').addEventListener('click', function () { window.print(); });
+          var shareKeys = { name: 'mk-name', handle: 'mk-handle', platform: 'mk-platform', views: 'mk-views', niche: 'mk-niche', region: 'mk-region' };
+          function shareUrl() {
+            var q = new URLSearchParams();
+            Object.keys(shareKeys).forEach(function (k) { var v = $(shareKeys[k]).value.trim(); if (v !== '') q.set(k, v); });
+            var sl = slots(); if (sl.length) q.set('slots', sl.join('|'));
+            var s = q.toString();
+            return location.origin + location.pathname + (s ? '?' + s : '');
+          }
+          function readUrl() {
+            var q = new URLSearchParams(location.search);
+            Object.keys(shareKeys).forEach(function (k) {
+              if (!q.has(k)) return; var el = $(shareKeys[k]), v = q.get(k);
+              if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; }
+              else if (el.type === 'number') { if (v.trim() !== '' && isFinite(Number(v))) el.value = v; }
+              else el.value = v;
+            });
+            if (q.has('slots')) { var want = q.get('slots').split('|'); document.querySelectorAll('.mk-slot').forEach(function (c) { c.checked = want.indexOf(c.value) >= 0; }); }
+          }
+          $('mk-share').addEventListener('click', function () {
+            var url = shareUrl();
+            var done = function () { $('mk-status').textContent = 'Shareable link copied.'; };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); }); }
+            else { window.prompt('Copy this link', url); }
+          });
+          function wrap(x, text, maxW) {
+            var words = String(text).split(/\s+/), lines = [], cur = '';
+            words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+            if (cur) lines.push(cur);
+            return lines;
+          }
+          function drawKit() {
+            var d = data();
+            var W = 1200, x0 = document.createElement('canvas').getContext('2d');
+            var cells = [['Average views', d.views || '–'], ['Niche', d.niche || '–'], ['Audience region', d.region || '–'], ['Brand contact', d.contact || '–']];
+            x0.font = '700 30px Inter, sans-serif';
+            var cellLines = cells.map(function (c) { return wrap(x0, c[1], 470).slice(0, 3); });
+            var rowH = [0, 1].map(function (r) { return 70 + 38 * Math.max(cellLines[r * 2].length, cellLines[r * 2 + 1].length); });
+            var sl = d.slots.length ? d.slots : ['On request'];
+            var H = 250 + rowH[0] + rowH[1] + 40 + 60 + 70 + 120;
+            var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+            x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+            var g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#8e2fe3'); g.addColorStop(1, '#e0219a');
+            x.fillStyle = g; x.fillRect(0, 0, W, 210);
+            x.fillStyle = '#ffffff'; x.font = '600 60px Fredoka, Inter, sans-serif'; x.fillText(d.name || 'Your channel name', 60, 105, W - 120);
+            x.font = '500 30px Inter, sans-serif'; x.fillText((d.handle || '@yourhandle') + '  ·  ' + (d.platform || 'Platform'), 60, 160, W - 120);
+            var y = 250;
+            for (var r = 0; r < 2; r++) {
+              for (var k = 0; k < 2; k++) {
+                var i = r * 2 + k, cx = 60 + k * 550;
+                x.strokeStyle = '#e6ddef'; x.lineWidth = 2; x.strokeRect(cx, y, 530, rowH[r] - 16);
+                x.fillStyle = '#4a3d5c'; x.font = '400 22px Inter, sans-serif'; x.fillText(cells[i][0], cx + 20, y + 34);
+                x.fillStyle = '#1d1428'; x.font = '700 30px Inter, sans-serif';
+                cellLines[i].forEach(function (ln, j) { x.fillText(ln, cx + 20, y + 74 + j * 38, 490); });
+              }
+              y += rowH[r];
+            }
+            y += 30;
+            x.fillStyle = '#1d1428'; x.font = '700 28px Inter, sans-serif'; x.fillText('Background billboard slots available', 60, y);
+            y += 26;
+            var px = 60;
+            sl.forEach(function (t) {
+              x.font = '600 24px Inter, sans-serif'; var w = x.measureText(t).width + 40;
+              if (px + w > W - 60) { px = 60; y += 60; }
+              x.fillStyle = '#f3fbd6'; x.fillRect(px, y, w, 48); x.strokeStyle = '#c9f23a'; x.lineWidth = 2; x.strokeRect(px, y, w, 48);
+              x.fillStyle = '#1d1428'; x.fillText(t, px + 20, y + 32);
+              px += w + 14;
+            });
+            y += 100;
+            x.fillStyle = '#4a3d5c'; x.font = '400 22px Inter, sans-serif';
+            x.fillText('Background slots place a sponsor\\'s product or logo in the scene of videos already filmed in this setup.', 60, y, W - 120);
+            x.fillStyle = '#6d1fc0'; x.font = '600 24px Inter, sans-serif'; x.fillText('Made with billboardslots.com', 60, H - 40);
+            x.strokeStyle = '#8e2fe3'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+            return c;
+          }
+          $('mk-png').addEventListener('click', function () {
+            var go = function () {
+              try {
+                drawKit().toBlob(function (b) {
+                  if (!b) { $('mk-status').textContent = 'Could not create the PNG.'; return; }
+                  var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'media-kit.png';
+                  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+                  $('mk-status').textContent = 'Media kit PNG downloaded.';
+                }, 'image/png');
+              } catch (err) { $('mk-status').textContent = 'Could not create the PNG.'; }
+            };
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); } else go();
+          });
+          readUrl();
           render();
         })();
         </script>
@@ -732,6 +883,11 @@ PITCH_BODY = """        <section class="lp-calc" aria-labelledby="pg-h">
           <div class="tg-pitch"><h3>1. Cold pitch</h3><pre id="pg-cold"></pre><button type="button" class="tg-btn" data-copy="pg-cold">Copy cold pitch</button></div>
           <div class="tg-pitch"><h3>2. Recurring monthly background package</h3><pre id="pg-month"></pre><button type="button" class="tg-btn" data-copy="pg-month">Copy monthly package pitch</button></div>
           <div class="tg-pitch"><h3>3. Follow-up</h3><pre id="pg-follow"></pre><button type="button" class="tg-btn" data-copy="pg-follow">Copy follow-up</button></div>
+          <div class="tg-actions tg-noprint" aria-label="Pitch actions">
+            <button type="button" class="tg-btn" id="pg-copy-pitch">Copy pitch</button>
+            <a class="tg-btn tg-ghost tg-linkbtn" id="pg-mailto" href="mailto:">Open in mail app</a>
+            <button type="button" class="tg-btn tg-ghost" id="pg-share">Copy shareable template link</button>
+          </div>
           <p class="tg-status" id="pg-status" role="status"></p>
         </section>
         <section class="article-body lp-body">
@@ -797,7 +953,38 @@ PITCH_BODY = """        <section class="lp-calc" aria-labelledby="pg-h">
               else { window.prompt('Copy', text); }
             });
           });
+          var pgIds = { platform: 'pg-platform', niche: 'pg-niche', tier: 'pg-tier', channel: 'pg-channel', brand: 'pg-brand', sender: 'pg-sender' };
+          function pgUrl() {
+            var q = new URLSearchParams();
+            Object.keys(pgIds).forEach(function (k) { var v = $(pgIds[k]).value.trim(); if (v !== '') q.set(k, v); });
+            var s = q.toString();
+            return location.origin + location.pathname + (s ? '?' + s : '');
+          }
+          function pgRead() {
+            var q = new URLSearchParams(location.search);
+            Object.keys(pgIds).forEach(function (k) {
+              if (!q.has(k)) return; var el = $(pgIds[k]), v = q.get(k);
+              if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; } else el.value = v;
+            });
+          }
+          function pgCopy(text, label) {
+            var done = function () { $('pg-status').textContent = label; };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy', text); }); }
+            else { window.prompt('Copy', text); }
+          }
+          function splitPitch() {
+            var t = $('pg-cold').textContent, i = t.indexOf('\\n\\n');
+            var subject = t.slice(0, i).replace(/^Subject:\s*/, '');
+            return { subject: subject, body: t.slice(i + 2) };
+          }
+          function setMailto() { var p = splitPitch(); $('pg-mailto').href = 'mailto:?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body); }
+          ['pg-platform', 'pg-niche', 'pg-tier', 'pg-channel', 'pg-brand', 'pg-sender'].forEach(function (id) { $(id).addEventListener('input', setMailto); $(id).addEventListener('change', setMailto); });
+          document.querySelectorAll('.tg-preset').forEach(function (b) { b.addEventListener('click', setMailto); });
+          $('pg-copy-pitch').addEventListener('click', function () { pgCopy($('pg-cold').textContent, 'Pitch copied.'); });
+          $('pg-share').addEventListener('click', function () { pgCopy(pgUrl(), 'Shareable template link copied.'); });
+          pgRead();
           gen();
+          setMailto();
         })();
         </script>
 """

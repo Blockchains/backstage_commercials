@@ -601,6 +601,10 @@ function Footer({ showCounter }) {
           <a href={BASE + "tools/"}>Free tools</a>
           <a href={BASE + "tools/sponsorship-calculator/"}>Sponsorship calculator</a>
           <a href={BASE + "tools/creator-rate-calculator/"}>Rate calculator</a>
+          <a href={BASE + "rates/"}>Sponsorship rates</a>
+          <a href={BASE + "sponsors/"}>Sponsor directory</a>
+          <a href={BASE + "niches/"}>Creator niches</a>
+          <a href={BASE + "compare/"}>Comparisons</a>
           <a href="#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>
@@ -637,6 +641,8 @@ function GuidesLinks() {
             <li><a href={BASE + "tools/pitch-email-generator/"}>Brand sponsorship pitch email generator</a></li>
             <li><a href={BASE + "niches/"}>Background billboard slots by creator niche</a></li>
             <li><a href={BASE + "compare/"}>Creator sponsorship and monetization comparisons</a></li>
+            <li><a href={BASE + "rates/"}>Creator sponsorship rates and CPM benchmarks</a></li>
+            <li><a href={BASE + "sponsors/"}>Brand sponsor directory for creators</a></li>
           </ul>
         </div>
         <div>

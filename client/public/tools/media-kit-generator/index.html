@@ -212,7 +212,7 @@
                 <input id="mk-handle" type="text" placeholder="e.g. @desksetupweekly" maxlength="60" />
               </label>
               <label>Main platform
-                <select id="mk-platform"><option value="">Choose a platform</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="twitch">Twitch / Kick stream</option><option value="podcast">Video podcast</option><option value="other">Other</option></select>
+                <select id="mk-platform"><option value="">Choose a platform</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="twitch">Twitch / Kick stream</option><option value="podcast">Video podcast</option><option value="newsletter">Newsletter</option><option value="other">Other</option></select>
               </label>
               <label>Average views per video
                 <input id="mk-views" type="number" inputmode="numeric" min="0" step="any" placeholder="e.g. 18000" />
@@ -236,7 +236,9 @@
               <div class="tg-actions">
                 <button type="button" class="tg-btn" id="mk-copy-text">Copy as text</button>
                 <button type="button" class="tg-btn tg-ghost" id="mk-copy-md">Copy as Markdown</button>
-                <button type="button" class="tg-btn tg-ghost" id="mk-print">Print / save as PDF</button>
+                <button type="button" class="tg-btn" id="mk-png">Download PNG</button>
+                <button type="button" class="tg-btn tg-ghost" id="mk-print">Print / Save PDF</button>
+                <button type="button" class="tg-btn tg-ghost" id="mk-share">Copy shareable link</button>
                 <button type="button" class="lp-reset" id="mk-reset">Clear</button>
               </div>
               <p class="tg-status" id="mk-status" role="status"></p>
@@ -257,6 +259,7 @@
                   <strong>Background billboard slots available</strong>
                   <ul class="tg-slot-list" id="mk-o-slots"><li>Select your slots</li></ul>
                   <p class="tg-mk-foot">Background slots place a sponsor's product or logo in the scene of videos already filmed in this setup.</p>
+                  <p class="tg-made">Made with billboardslots.com</p>
                 </div>
               </div>
             </div>
@@ -333,6 +336,95 @@
           $('mk-copy-text').addEventListener('click', function () { copy(asText(data()), 'Media kit text'); });
           $('mk-copy-md').addEventListener('click', function () { copy(asMd(data()), 'Media kit Markdown'); });
           $('mk-print').addEventListener('click', function () { window.print(); });
+          var shareKeys = { name: 'mk-name', handle: 'mk-handle', platform: 'mk-platform', views: 'mk-views', niche: 'mk-niche', region: 'mk-region' };
+          function shareUrl() {
+            var q = new URLSearchParams();
+            Object.keys(shareKeys).forEach(function (k) { var v = $(shareKeys[k]).value.trim(); if (v !== '') q.set(k, v); });
+            var sl = slots(); if (sl.length) q.set('slots', sl.join('|'));
+            var s = q.toString();
+            return location.origin + location.pathname + (s ? '?' + s : '');
+          }
+          function readUrl() {
+            var q = new URLSearchParams(location.search);
+            Object.keys(shareKeys).forEach(function (k) {
+              if (!q.has(k)) return; var el = $(shareKeys[k]), v = q.get(k);
+              if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; }
+              else if (el.type === 'number') { if (v.trim() !== '' && isFinite(Number(v))) el.value = v; }
+              else el.value = v;
+            });
+            if (q.has('slots')) { var want = q.get('slots').split('|'); document.querySelectorAll('.mk-slot').forEach(function (c) { c.checked = want.indexOf(c.value) >= 0; }); }
+          }
+          $('mk-share').addEventListener('click', function () {
+            var url = shareUrl();
+            var done = function () { $('mk-status').textContent = 'Shareable link copied.'; };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); }); }
+            else { window.prompt('Copy this link', url); }
+          });
+          function wrap(x, text, maxW) {
+            var words = String(text).split(/\s+/), lines = [], cur = '';
+            words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+            if (cur) lines.push(cur);
+            return lines;
+          }
+          function drawKit() {
+            var d = data();
+            var W = 1200, x0 = document.createElement('canvas').getContext('2d');
+            var cells = [['Average views', d.views || '–'], ['Niche', d.niche || '–'], ['Audience region', d.region || '–'], ['Brand contact', d.contact || '–']];
+            x0.font = '700 30px Inter, sans-serif';
+            var cellLines = cells.map(function (c) { return wrap(x0, c[1], 470).slice(0, 3); });
+            var rowH = [0, 1].map(function (r) { return 70 + 38 * Math.max(cellLines[r * 2].length, cellLines[r * 2 + 1].length); });
+            var sl = d.slots.length ? d.slots : ['On request'];
+            var H = 250 + rowH[0] + rowH[1] + 40 + 60 + 70 + 120;
+            var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+            x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+            var g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#8e2fe3'); g.addColorStop(1, '#e0219a');
+            x.fillStyle = g; x.fillRect(0, 0, W, 210);
+            x.fillStyle = '#ffffff'; x.font = '600 60px Fredoka, Inter, sans-serif'; x.fillText(d.name || 'Your channel name', 60, 105, W - 120);
+            x.font = '500 30px Inter, sans-serif'; x.fillText((d.handle || '@yourhandle') + '  ·  ' + (d.platform || 'Platform'), 60, 160, W - 120);
+            var y = 250;
+            for (var r = 0; r < 2; r++) {
+              for (var k = 0; k < 2; k++) {
+                var i = r * 2 + k, cx = 60 + k * 550;
+                x.strokeStyle = '#e6ddef'; x.lineWidth = 2; x.strokeRect(cx, y, 530, rowH[r] - 16);
+                x.fillStyle = '#4a3d5c'; x.font = '400 22px Inter, sans-serif'; x.fillText(cells[i][0], cx + 20, y + 34);
+                x.fillStyle = '#1d1428'; x.font = '700 30px Inter, sans-serif';
+                cellLines[i].forEach(function (ln, j) { x.fillText(ln, cx + 20, y + 74 + j * 38, 490); });
+              }
+              y += rowH[r];
+            }
+            y += 30;
+            x.fillStyle = '#1d1428'; x.font = '700 28px Inter, sans-serif'; x.fillText('Background billboard slots available', 60, y);
+            y += 26;
+            var px = 60;
+            sl.forEach(function (t) {
+              x.font = '600 24px Inter, sans-serif'; var w = x.measureText(t).width + 40;
+              if (px + w > W - 60) { px = 60; y += 60; }
+              x.fillStyle = '#f3fbd6'; x.fillRect(px, y, w, 48); x.strokeStyle = '#c9f23a'; x.lineWidth = 2; x.strokeRect(px, y, w, 48);
+              x.fillStyle = '#1d1428'; x.fillText(t, px + 20, y + 32);
+              px += w + 14;
+            });
+            y += 100;
+            x.fillStyle = '#4a3d5c'; x.font = '400 22px Inter, sans-serif';
+            x.fillText('Background slots place a sponsor\'s product or logo in the scene of videos already filmed in this setup.', 60, y, W - 120);
+            x.fillStyle = '#6d1fc0'; x.font = '600 24px Inter, sans-serif'; x.fillText('Made with billboardslots.com', 60, H - 40);
+            x.strokeStyle = '#8e2fe3'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+            return c;
+          }
+          $('mk-png').addEventListener('click', function () {
+            var go = function () {
+              try {
+                drawKit().toBlob(function (b) {
+                  if (!b) { $('mk-status').textContent = 'Could not create the PNG.'; return; }
+                  var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'media-kit.png';
+                  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+                  $('mk-status').textContent = 'Media kit PNG downloaded.';
+                }, 'image/png');
+              } catch (err) { $('mk-status').textContent = 'Could not create the PNG.'; }
+            };
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); } else go();
+          });
+          readUrl();
           render();
         })();
         </script>
@@ -379,6 +471,10 @@
           <a href="/tools/">Free tools</a>
           <a href="/tools/sponsorship-calculator/">Sponsorship calculator</a>
           <a href="/tools/creator-rate-calculator/">Rate calculator</a>
+          <a href="/rates/">Sponsorship rates</a>
+          <a href="/sponsors/">Sponsor directory</a>
+          <a href="/niches/">Creator niches</a>
+          <a href="/compare/">Comparisons</a>
           <a href="/#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>

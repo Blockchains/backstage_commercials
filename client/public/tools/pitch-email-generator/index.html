@@ -208,7 +208,7 @@
           </div>
           <div class="lp-fields tg-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">
             <label>Platform
-              <select id="pg-platform"><option value="">Choose a platform</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="twitch">Twitch / Kick stream</option><option value="podcast">Video podcast</option></select>
+              <select id="pg-platform"><option value="">Choose a platform</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option><option value="twitch">Twitch / Kick stream</option><option value="podcast">Video podcast</option><option value="newsletter">Newsletter</option></select>
             </label>
             <label>Niche
               <select id="pg-niche"><option value="">Choose a niche</option><option value="tech">Tech</option><option value="gaming">Gaming</option><option value="lifestyle">Lifestyle</option><option value="beauty">Beauty</option><option value="fitness">Fitness</option><option value="food">Food and cooking</option><option value="finance">Finance</option><option value="education">Education</option><option value="podcast">Podcast / interviews</option></select>
@@ -231,6 +231,11 @@
           <div class="tg-pitch"><h3>1. Cold pitch</h3><pre id="pg-cold"></pre><button type="button" class="tg-btn" data-copy="pg-cold">Copy cold pitch</button></div>
           <div class="tg-pitch"><h3>2. Recurring monthly background package</h3><pre id="pg-month"></pre><button type="button" class="tg-btn" data-copy="pg-month">Copy monthly package pitch</button></div>
           <div class="tg-pitch"><h3>3. Follow-up</h3><pre id="pg-follow"></pre><button type="button" class="tg-btn" data-copy="pg-follow">Copy follow-up</button></div>
+          <div class="tg-actions tg-noprint" aria-label="Pitch actions">
+            <button type="button" class="tg-btn" id="pg-copy-pitch">Copy pitch</button>
+            <a class="tg-btn tg-ghost tg-linkbtn" id="pg-mailto" href="mailto:">Open in mail app</a>
+            <button type="button" class="tg-btn tg-ghost" id="pg-share">Copy shareable template link</button>
+          </div>
           <p class="tg-status" id="pg-status" role="status"></p>
         </section>
         <section class="article-body lp-body">
@@ -296,7 +301,38 @@
               else { window.prompt('Copy', text); }
             });
           });
+          var pgIds = { platform: 'pg-platform', niche: 'pg-niche', tier: 'pg-tier', channel: 'pg-channel', brand: 'pg-brand', sender: 'pg-sender' };
+          function pgUrl() {
+            var q = new URLSearchParams();
+            Object.keys(pgIds).forEach(function (k) { var v = $(pgIds[k]).value.trim(); if (v !== '') q.set(k, v); });
+            var s = q.toString();
+            return location.origin + location.pathname + (s ? '?' + s : '');
+          }
+          function pgRead() {
+            var q = new URLSearchParams(location.search);
+            Object.keys(pgIds).forEach(function (k) {
+              if (!q.has(k)) return; var el = $(pgIds[k]), v = q.get(k);
+              if (el.tagName === 'SELECT') { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; } else el.value = v;
+            });
+          }
+          function pgCopy(text, label) {
+            var done = function () { $('pg-status').textContent = label; };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy', text); }); }
+            else { window.prompt('Copy', text); }
+          }
+          function splitPitch() {
+            var t = $('pg-cold').textContent, i = t.indexOf('\n\n');
+            var subject = t.slice(0, i).replace(/^Subject:\s*/, '');
+            return { subject: subject, body: t.slice(i + 2) };
+          }
+          function setMailto() { var p = splitPitch(); $('pg-mailto').href = 'mailto:?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body); }
+          ['pg-platform', 'pg-niche', 'pg-tier', 'pg-channel', 'pg-brand', 'pg-sender'].forEach(function (id) { $(id).addEventListener('input', setMailto); $(id).addEventListener('change', setMailto); });
+          document.querySelectorAll('.tg-preset').forEach(function (b) { b.addEventListener('click', setMailto); });
+          $('pg-copy-pitch').addEventListener('click', function () { pgCopy($('pg-cold').textContent, 'Pitch copied.'); });
+          $('pg-share').addEventListener('click', function () { pgCopy(pgUrl(), 'Shareable template link copied.'); });
+          pgRead();
           gen();
+          setMailto();
         })();
         </script>
         <section class="lp-faqs" aria-labelledby="faq-h">
@@ -342,6 +378,10 @@
           <a href="/tools/">Free tools</a>
           <a href="/tools/sponsorship-calculator/">Sponsorship calculator</a>
           <a href="/tools/creator-rate-calculator/">Rate calculator</a>
+          <a href="/rates/">Sponsorship rates</a>
+          <a href="/sponsors/">Sponsor directory</a>
+          <a href="/niches/">Creator niches</a>
+          <a href="/compare/">Comparisons</a>
           <a href="/#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>
