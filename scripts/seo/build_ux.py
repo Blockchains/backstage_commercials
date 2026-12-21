@@ -19,9 +19,9 @@ PUB = ROOT / "client" / "public"
 SKIP = {PUB / "whitepaper" / "index.html"}
 EMBEDS = {PUB / "embed" / n / "index.html" for n in ("rate-calculator", "sponsor-badge", "dooh-compare")}
 
-NAV = [("/for-creators/", "Creators"), ("/for-agencies/", "Agencies"), ("/digital-billboards/", "Digital Billboards"),
-       ("/tools/", "Tools"), ("/rates/", "Rates")]
-CTA = ("/tools/slot-preview-mockup/", "Preview a Slot")
+NAV = [("/for-creators/", "Creators"), ("/for-agencies/", "Agencies"), ("/tools/", "Tools"),
+       ("/pricing/", "Pricing"), ("/win-a-slot/", "Win a Slot")]
+CTA = ("/book/", "Book Slots")
 
 FOOTER_COLS = [
     ("Interactive Tools", [
@@ -53,6 +53,10 @@ FOOTER_COLS = [
         ("/blog/", "Blog"),
         ("/glossary/", "Glossary"),
         ("/whitepaper/", "Whitepaper"),
+        ("/pricing/", "Pricing"),
+        ("/book/", "Book Slots"),
+        ("/list-your-slot/", "List Your Slot"),
+        ("/win-a-slot/", "Win a Slot"),
     ]),
 ]
 
@@ -128,42 +132,39 @@ def footer():
     </footer>"""
 
 
-AGENCY = ("Ready to pitch or compare a Creator Billboard campaign?",
-          "See how a street digital billboard budget compares with creator background slots, then plan the campaign.",
-          ("/tools/dooh-vs-creator-calculator/", "Compare DOOH vs. Creator ROI"),
-          ("/tools/agency-campaign-planner/", "Open Agency Campaign Planner"))
-CREATOR = ("Turn this into your next paid brand deal",
-           "Preview the brand in your background, then build a media kit that shows sponsors exactly what they get.",
-           ("/tools/slot-preview-mockup/", "Preview a Billboard Slot"),
-           ("/tools/media-kit-generator/", "Build Free Media Kit (PNG/PDF)"))
-DEFAULT = ("See your brand in a creator video background",
-           "Preview a background billboard slot in seconds, then compare it with other ad channels.",
-           ("/tools/slot-preview-mockup/", "Preview a Billboard Slot"),
-           ("/tools/dooh-vs-creator-calculator/", "Compare DOOH vs. Creator ROI"))
-
-TOOL_NEXT = {
-    "/tools/": [("Preview a Billboard Slot", "/tools/slot-preview-mockup/"), ("Open the Sponsorship Calculator", "/tools/sponsorship-calculator/")],
-    "/tools/slot-preview-mockup/": [("Calculate your sponsorship rate", "/tools/sponsorship-calculator/"), ("Compare DOOH vs. Creator ROI", "/tools/dooh-vs-creator-calculator/")],
-    "/tools/sponsorship-calculator/": [("Build your media kit (PNG/PDF)", "/tools/media-kit-generator/"), ("Preview a Billboard Slot", "/tools/slot-preview-mockup/")],
-    "/tools/creator-rate-calculator/": [("Open the Sponsorship Calculator", "/tools/sponsorship-calculator/"), ("Build your media kit (PNG/PDF)", "/tools/media-kit-generator/")],
-    "/tools/media-kit-generator/": [("Write your pitch email", "/tools/pitch-email-generator/"), ("Preview a Billboard Slot", "/tools/slot-preview-mockup/")],
-    "/tools/pitch-email-generator/": [("Build your media kit (PNG/PDF)", "/tools/media-kit-generator/"), ("Preview a Billboard Slot", "/tools/slot-preview-mockup/")],
-    "/tools/dooh-vs-creator-calculator/": [("Open the Agency Campaign Planner", "/tools/agency-campaign-planner/"), ("Preview a Billboard Slot", "/tools/slot-preview-mockup/")],
-    "/tools/agency-campaign-planner/": [("Generate a brief and IO", "/tools/agency-brief-generator/"), ("Compare DOOH vs. Creator ROI", "/tools/dooh-vs-creator-calculator/")],
-    "/tools/agency-brief-generator/": [("Open the Agency Campaign Planner", "/tools/agency-campaign-planner/"), ("Preview a Billboard Slot", "/tools/slot-preview-mockup/")],
-}
+AGENCY = ("Ready to book creator billboard slots for your campaign?",
+          "Build a campaign brief with a transparent 15% platform fee, or compare pricing for brands and agencies.",
+          ("/book/", "Book Slots"),
+          ("/pricing/", "See Pricing"))
+BRAND = ("Put your brand in creator video backgrounds",
+         "Send a campaign brief to book creator background slots, or spin for a chance to win a free slot.",
+         ("/book/", "Book Slots"),
+         ("/win-a-slot/", "Spin to Win a Slot"))
+CREATOR = ("Turn your background into a paid brand slot",
+           "List your background slot for free and get a suggested rate range. A 15% marketplace fee applies only when a slot is booked.",
+           ("/list-your-slot/", "List Your Slot"),
+           ("/pricing/", "See Pricing"))
+TOOL_CREATOR = ("Ready to offer this slot to brands?",
+                "List your background slot for free, then share your listing card with sponsors.",
+                ("/list-your-slot/", "List Your Slot"),
+                ("/pricing/", "See Pricing"))
+DEFAULT = ("Book a creator billboard slot or list your own",
+           "Brands and agencies can book creator background slots. Creators can list their slots for free.",
+           ("/book/", "Book Slots"),
+           ("/list-your-slot/", "List Your Slot"))
 
 
 def strip(path):
-    if path.startswith("/tools/"):
-        nxt = TOOL_NEXT.get(path, TOOL_NEXT["/tools/"])
-        title = "Next step: keep building your pitch" if path != "/tools/" else "Start with a preview"
-        text = "Chain the free tools: preview the slot, price it, then package it in a media kit or brief."
-        (p_label, p_href), (s_label, s_href) = nxt
-        primary, secondary = (p_href, p_label), (s_href, s_label)
-    elif path.startswith(("/digital-billboards/", "/for-agencies/", "/industries/")):
+    if path in ("/pricing/", "/book/", "/list-your-slot/", "/win-a-slot/"):
+        return ""
+    if path.startswith(("/for-agencies/", "/digital-billboards/", "/industries/")) or path in (
+            "/tools/dooh-vs-creator-calculator/", "/tools/agency-campaign-planner/", "/tools/agency-brief-generator/"):
         title, text, primary, secondary = AGENCY
-    elif path.startswith(("/rates/", "/sponsors/", "/niches/", "/templates/")):
+    elif path.startswith(("/for-brands/", "/compare/")):
+        title, text, primary, secondary = BRAND
+    elif path.startswith("/tools/"):
+        title, text, primary, secondary = TOOL_CREATOR
+    elif path.startswith(("/rates/", "/sponsors/", "/niches/", "/templates/", "/for-creators/", "/platforms/", "/verticals/")):
         title, text, primary, secondary = CREATOR
     else:
         title, text, primary, secondary = DEFAULT

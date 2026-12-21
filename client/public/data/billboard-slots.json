@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updated": "2026-12-21",
+  "note": "Showcase slots. Each slot links to a real Billboard Slots page or guide. Open slots link to the spin game and the booking brief.",
+  "slots": [
+    { "id": "showcase-preview", "kind": "showcase", "badge": "Showcase", "brand": "Slot Preview Mockup", "pitch": "See a brand logo or product inside a creator video background.", "url": "https://billboardslots.com/tools/slot-preview-mockup/", "domain": "billboardslots.com", "accent": "#8E2FE3" },
+    { "id": "showcase-rates", "kind": "showcase", "badge": "Showcase", "brand": "Sponsorship Rate Benchmarks", "pitch": "Planning ranges for creator sponsorship rates by platform and niche.", "url": "https://billboardslots.com/rates/", "domain": "billboardslots.com", "accent": "#F02B9E" },
+    { "id": "showcase-agencies", "kind": "showcase", "badge": "Showcase", "brand": "Billboard Slots for Agencies", "pitch": "Plan and brief creator billboard campaigns for multiple clients.", "url": "https://billboardslots.com/for-agencies/", "domain": "billboardslots.com", "accent": "#FFA62B" },
+    { "id": "showcase-dooh", "kind": "showcase", "badge": "Showcase", "brand": "Digital Billboard City Guides", "pitch": "Compare street digital billboard costs across 50 cities.", "url": "https://billboardslots.com/digital-billboards/", "domain": "billboardslots.com", "accent": "#8E2FE3" },
+    { "id": "showcase-mediakit", "kind": "showcase", "badge": "Showcase", "brand": "Media Kit Generator", "pitch": "Build a one-page creator media kit with background slots.", "url": "https://billboardslots.com/tools/media-kit-generator/", "domain": "billboardslots.com", "accent": "#F02B9E" },
+    { "id": "showcase-creators", "kind": "showcase", "badge": "Showcase", "brand": "Creator Billboard Slots", "pitch": "How creators turn video backgrounds into brand slots.", "url": "https://billboardslots.com/creator-billboard-slots/", "domain": "billboardslots.com", "accent": "#FFA62B" },
+    { "id": "open-spin", "kind": "open", "badge": "Open Slot", "brand": "Spin to Win This Slot", "pitch": "Play the free daily spin for a chance to put your brand here.", "url": "https://billboardslots.com/win-a-slot/", "domain": "billboardslots.com", "accent": "#C9F23A" },
+    { "id": "open-book", "kind": "open", "badge": "Open Slot", "brand": "Book Guaranteed Slot", "pitch": "Skip the spin and book a guaranteed creator background slot.", "url": "https://billboardslots.com/book/", "domain": "billboardslots.com", "accent": "#C9F23A" }
+  ]
+}

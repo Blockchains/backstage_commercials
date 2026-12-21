@@ -430,7 +430,26 @@ const FEATURES = [
   [ShieldCheck, "Before and after review", "Compare the original frame with the placed result, and see the chosen scene and placement box."],
 ];
 
+function useArcadeAssets() {
+  useEffect(() => {
+    if (!document.querySelector("link[data-bs-arcade]")) {
+      const l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = BASE + "assets/billboard-arcade.css"; l.setAttribute("data-bs-arcade", "1");
+      document.head.appendChild(l);
+    }
+    if (!document.querySelector("script[data-bs-arcade]")) {
+      const a = document.createElement("script");
+      a.src = BASE + "assets/monetization-config.js";
+      const b = document.createElement("script");
+      b.src = BASE + "assets/billboard-arcade.js"; b.setAttribute("data-bs-arcade", "1");
+      a.onload = () => document.body.appendChild(b); a.onerror = () => document.body.appendChild(b);
+      document.body.appendChild(a);
+    }
+  }, []);
+}
+
 function Landing() {
+  useArcadeAssets();
   return (
     <div className="landing-page">
       <section className="hero">
@@ -466,6 +485,10 @@ function Landing() {
       </section>
 
       <RoleSwitcher />
+
+      <section className="section bs-arcade-home" id="billboard-wall" aria-label="Live billboard wall and spin to win">
+        <div id="bs-arcade" data-mode="home" />
+      </section>
 
       <section className="section" id="how">
         <div className="section-head">
@@ -513,9 +536,9 @@ function Landing() {
 const NAV_LINKS = [
   ["for-creators/", "Creators"],
   ["for-agencies/", "Agencies"],
-  ["digital-billboards/", "Digital Billboards"],
   ["tools/", "Tools"],
-  ["rates/", "Rates"],
+  ["pricing/", "Pricing"],
+  ["win-a-slot/", "Win a Slot"],
 ];
 
 const FOOTER_COLS = [
@@ -548,6 +571,10 @@ const FOOTER_COLS = [
     ["blog/", "Blog"],
     ["glossary/", "Glossary"],
     ["whitepaper/", "Whitepaper"],
+    ["pricing/", "Pricing"],
+    ["book/", "Book Slots"],
+    ["list-your-slot/", "List Your Slot"],
+    ["win-a-slot/", "Win a Slot"],
   ]],
 ];
 
@@ -560,14 +587,14 @@ function SiteHeader() {
         </a>
         <nav className="nav ux-nav" aria-label="Main">
           {NAV_LINKS.map(([h, t]) => <a key={h} href={BASE + h}>{t}</a>)}
-          <a className="nav-cta ux-cta" href={BASE + "tools/slot-preview-mockup/"}>Preview a Slot</a>
+          <a className="nav-cta ux-cta" href={BASE + "book/"}>Book Slots</a>
         </nav>
-        <a className="ux-head-cta" href={BASE + "tools/slot-preview-mockup/"}>Preview a Slot</a>
+        <a className="ux-head-cta" href={BASE + "book/"}>Book Slots</a>
         <details className="ux-menu" data-testid="mobile-menu">
           <summary aria-label="Open menu"><span className="ux-menu-bars" aria-hidden="true" /><span className="ux-menu-text">Menu</span></summary>
           <nav className="ux-menu-panel" aria-label="Mobile">
             {NAV_LINKS.map(([h, t]) => <a key={h} href={BASE + h}>{t}</a>)}
-            <a className="ux-menu-cta" href={BASE + "tools/slot-preview-mockup/"}>Preview a Slot</a>
+            <a className="ux-menu-cta" href={BASE + "book/"}>Book Slots</a>
           </nav>
         </details>
       </div>
