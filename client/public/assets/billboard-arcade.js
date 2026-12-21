@@ -56,11 +56,11 @@
       (MODE === "home" ? '<a class="bsa-top-link bsa-top-full" href="/win-a-slot/">Full-Screen Arcade</a>' : '') + '</div>' +
     '</div>' +
     '<section class="bsa-board bsa-v3" id="bsa-board" data-testid="streaming-billboard" aria-label="Live digital billboard showing one ad at a time">' +
-      '<div class="bsa-board-bar"><span class="bsa-live" id="bsa-live" data-testid="live-pill">LIVE · AD 1 / 100</span>' +
-        '<span class="bsa-board-tools"><span class="bsa-board-hint">Tap the ad to visit · Hover to pause</span>' +
-        '<button type="button" class="bsa-nav" id="bsa-prev" aria-label="Previous ad">‹</button><button type="button" class="bsa-nav" id="bsa-next" aria-label="Next ad">›</button></span></div>' +
-      '<div class="bsa-stage" id="bsa-stage" data-testid="ad-stage">' + seedAdHtml() + '</div>' +
-      '<div class="bsa-progress" aria-hidden="true"><span id="bsa-progress-bar"></span></div>' +
+      '<div class="bsa-stage bsa-stage-v4" id="bsa-stage" data-testid="ad-stage">' + seedAdHtml() +
+        '<span class="bsa-count-badge" id="bsa-live" data-testid="live-pill">1/100</span>' +
+        '<button type="button" class="bsa-nav bsa-nav-prev" id="bsa-prev" aria-label="Previous ad">‹</button><button type="button" class="bsa-nav bsa-nav-next" id="bsa-next" aria-label="Next ad">›</button>' +
+        '<div class="bsa-progress" aria-hidden="true"><span id="bsa-progress-bar"></span></div>' +
+      '</div>' +
     '</section>' +
     '<p class="bsa-note">Demo placements. Brands shown are not affiliated with Billboard Slots.</p>' +
     '<section class="bsa-machine" id="bsa-machine" data-testid="spin-machine" aria-label="3-reel slot machine">' +
@@ -155,8 +155,9 @@
 
   /* ---------------- billboard (v3: one full-bleed rotating ad) ---------------- */
   var brands = [SEED];
-  var pool = [], idx = 0, currentId = null, winnersTotal = 0;
-  var ROTATE_MS = 4500;
+  var pool = [], idx = 0, currentId = null;
+  var ROTATE_MS = 5000;
+  var spotStart = 0;
   var timer = null, hoverPause = false, touchPause = false, holdUntil = 0;
   var stage = $("bsa-stage");
   function clicks() { return lsGet("bs-wall-clicks", {}) || {}; }
@@ -208,6 +209,7 @@
     var img = safeImg(slot.img);
     var stock = !img;
     if (winner && stock) a.classList.add("is-stock");
+    if (winner && img) a.classList.add("has-upload");
     a.setAttribute("aria-label", (winner ? "Winner ad: " : "") + slot.brand + " — visit " + domainOf(url));
 
     var visual = el("span", "bsa-ad-visual" + (img ? " has-img" : " is-stock"));
@@ -220,20 +222,12 @@
     if (!img) visual.appendChild(el("span", "bsa-ad-letter", (slot.brand || "?").trim().charAt(0).toUpperCase()));
     a.appendChild(visual);
 
+    a.appendChild(el("span", "bsa-ad-shade"));
     var body = el("span", "bsa-ad-body");
-    var top = el("span", "bsa-ad-top");
-    top.appendChild(el("span", "bsa-ad-cat", winner ? "Winner Ad" : (slot.category || "Brand")));
-    if (winner && stock) top.appendChild(el("span", "bsa-ad-stocktag", "Stock Creative"));
-    body.appendChild(top);
     body.appendChild(el("span", "bsa-ad-brand", slot.brand));
     body.appendChild(el("span", "bsa-ad-head", slot.tagline || slot.pitch || ""));
-    var foot = el("span", "bsa-ad-foot");
-    foot.appendChild(el("span", "bsa-ad-domain", domainOf(url)));
-    foot.appendChild(el("span", "bsa-ad-cta", "Visit Site ↗"));
-    var c = el("span", "bsa-ad-clicks"); c.setAttribute("data-clicks-for", slot.id); foot.appendChild(c);
-    body.appendChild(foot);
     a.appendChild(body);
-    if (winner) a.appendChild(el("span", "bsa-winner-badge", "LIVE WINNER"));
+    if (winner) a.appendChild(el("span", "bsa-winner-badge", "WINNER"));
     a.addEventListener("click", function () {
       var cc = clicks(); cc[slot.id] = (cc[slot.id] || 0) + 1; lsSet("bs-wall-clicks", cc); renderClicks();
       try { fetch("https://abacus.jasoncameron.dev/hit/billboardslots.com/wall-" + encodeURIComponent(slot.id), { method: "GET", keepalive: true }).catch(function () {}); } catch { /* optional */ }
@@ -251,14 +245,13 @@
       n.textContent = v + (v === 1 ? " click" : " clicks");
     });
   }
-  function liveText() { return "LIVE · AD " + (idx + 1) + " / " + pool.length + (winnersTotal ? " · " + winnersTotal + " WINNER" + (winnersTotal > 1 ? "S" : "") : ""); }
+  function liveText() { return (idx + 1) + "/" + pool.length; }
   function buildPool() {
     var winners = [];
     var pv = previewFromUrl();
     if (pv) winners.push(pv);
     myAds().forEach(function (m) { if (!pv || m.id !== pv.id) winners.push(m); });
     // FIFO rolling 100: newest winners first, oldest base companies evicted from the back; pool stays exactly 100.
-    winnersTotal = winners.length;
     pool = winners.concat(brands).filter(function (s) { return safeUrl(s.url); }).slice(0, 100);
   }
   function restartProgress() {
@@ -274,9 +267,11 @@
     var card = adCard(slot);
     if (!card) return;
     currentId = slot.id;
+    setMotionScene(slot);
+    spotStart = performance.now();
     var old = stage.querySelectorAll(".bsa-ad");
     card.classList.add(dir < 0 ? "in-prev" : "in-next");
-    stage.appendChild(card);
+    stage.insertBefore(card, stage.querySelector(".bsa-count-badge"));
     void card.offsetWidth;
     card.classList.remove("in-prev", "in-next");
     old.forEach(function (o) {
@@ -335,12 +330,197 @@
   });
   renderBoard();
   startRotation();
+  setInterval(updateCountdown, 200);
   fetch("/data/billboard-slots.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     var list = (Array.isArray(d.slots) ? d.slots : []).filter(function (s) { return safeUrl(s.url); });
     if (list.length) brands = list;
     renderBoard();
   }).catch(function () { renderBoard(); });
 
+  /* ---------------- v4: 60fps canvas motion-video backdrop ---------------- */
+  var motion = { canvas: null, ctx: null, w: 0, h: 0, dpr: 1, theme: "tech", accent: "#4285F4", t0: 0, start: 0, frames: 0, raf: 0, reduce: false, visible: true, parts: [] };
+  function themeFor(slot) {
+    if (slot.kind === "winner") return "winner";
+    var c = String(slot.category || "").toLowerCase();
+    if (/fintech|crypto|pay|bank/.test(c)) return "fintech";
+    if (/gam|hardware/.test(c)) return "grid";
+    if (/apparel|fashion|lifestyle|sport/.test(c)) return "studio";
+    if (/travel|auto|car/.test(c)) return "trails";
+    if (/food|beverage|drink/.test(c)) return "bokeh";
+    return "tech";
+  }
+  function hexRgb(h) { h = safeAccent(h).slice(1); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function lighten(c, k) { return c.map(function (v) { return Math.round(v + (255 - v) * k); }); }
+  function motionSize() {
+    var m = motion, r = stage.getBoundingClientRect();
+    m.dpr = Math.min(2, window.devicePixelRatio || 1);
+    m.w = Math.max(1, Math.round(r.width)); m.h = Math.max(1, Math.round(r.height));
+    m.canvas.width = Math.round(m.w * m.dpr); m.canvas.height = Math.round(m.h * m.dpr);
+  }
+  function seedParts() {
+    var p = [];
+    for (var i = 0; i < 70; i++) p.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, s: Math.random() * Math.PI * 2, v: 0.3 + Math.random() * 0.9 });
+    motion.parts = p;
+  }
+  function drawMotion(now) {
+    var m = motion, ctx = m.ctx, W = m.w, H = m.h;
+    var t = m.reduce ? 1.2 : (now - m.start) / 1000;
+    var spot = m.reduce ? 1.5 : Math.min(9, (now - m.t0) / 1000);
+    var A = hexRgb(m.accent), L = lighten(A, 0.55), D = A.map(function (v) { return Math.round(v * 0.18); });
+    ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, rgba(D, 1)); bg.addColorStop(0.55, "#07040d"); bg.addColorStop(1, rgba(A.map(function (v) { return Math.round(v * 0.35); }), 1));
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W * (0.25 + 0.1 * Math.sin(t * 0.4)), H * 0.45, 0, W * 0.3, H * 0.5, Math.max(W, H) * 0.7);
+    glow.addColorStop(0, rgba(A, 0.55)); glow.addColorStop(1, rgba(A, 0));
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    var i, p, x, y;
+    if (m.theme === "tech" || m.theme === "winner") {
+      // neural-light particles + links + sweeping laser beams
+      var pts = [];
+      for (i = 0; i < 46; i++) {
+        p = m.parts[i];
+        x = ((p.x + t * 0.025 * p.v) % 1) * W; y = (p.y + 0.04 * Math.sin(t * p.v + p.s)) * H;
+        pts.push([x, y, p.z]);
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+        var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d2 = dx * dx + dy * dy;
+        if (d2 < 110 * 110) { ctx.strokeStyle = rgba(L, 0.22 * (1 - Math.sqrt(d2) / 110)); ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke(); }
+      }
+      pts.forEach(function (q) { ctx.fillStyle = rgba(L, 0.55 + 0.4 * q[2]); ctx.beginPath(); ctx.arc(q[0], q[1], 1.2 + 2.2 * q[2], 0, 6.2832); ctx.fill(); });
+      for (i = 0; i < 3; i++) {
+        var bx = ((t * 0.22 + i / 3) % 1.3 - 0.15) * W;
+        var lg = ctx.createLinearGradient(bx - 60, 0, bx + 60, 0);
+        lg.addColorStop(0, rgba(A, 0)); lg.addColorStop(0.5, rgba(i === 1 ? [255, 255, 255] : L, 0.35)); lg.addColorStop(1, rgba(A, 0));
+        ctx.save(); ctx.translate(bx, 0); ctx.transform(1, 0, -0.35, 1, 0, 0); ctx.fillStyle = lg; ctx.fillRect(-60, -20, 120, H + 40); ctx.restore();
+      }
+    } else if (m.theme === "fintech") {
+      // holographic prism light-waves
+      var hues = [A, [240, 43, 158], [201, 242, 58], L];
+      for (i = 0; i < 7; i++) {
+        ctx.beginPath();
+        for (x = 0; x <= W; x += 8) {
+          y = H * (0.25 + i * 0.08) + Math.sin(x * 0.008 + t * (0.8 + i * 0.12) + i) * H * 0.09 + Math.sin(x * 0.02 - t * 1.3) * 6;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = rgba(hues[i % hues.length], 0.28); ctx.lineWidth = 2 + (i % 3); ctx.stroke();
+      }
+      var px = ((t * 0.12) % 1.2 - 0.1) * W;
+      var pg = ctx.createLinearGradient(px, 0, px + W * 0.25, H);
+      pg.addColorStop(0, "rgba(255,80,200,0)"); pg.addColorStop(0.3, "rgba(120,220,255,0.18)"); pg.addColorStop(0.6, "rgba(201,242,58,0.16)"); pg.addColorStop(1, rgba(A, 0));
+      ctx.fillStyle = pg; ctx.fillRect(px, 0, W * 0.25, H);
+    } else if (m.theme === "grid") {
+      // 3D perspective synth grid pulse
+      var hz = H * 0.52, vx = W * 0.5;
+      var pulse = 0.6 + 0.4 * Math.sin(t * 3.2);
+      ctx.strokeStyle = rgba(L, 0.35 + 0.3 * pulse); ctx.lineWidth = 1.5;
+      for (i = -14; i <= 14; i++) { ctx.beginPath(); ctx.moveTo(vx + i * W * 0.03, hz); ctx.lineTo(vx + i * W * 0.16, H); ctx.stroke(); }
+      var off = (t * 0.6) % 1;
+      for (i = 0; i < 12; i++) {
+        var f = (i + off) / 12; var yy = hz + (H - hz) * f * f;
+        ctx.strokeStyle = rgba(i % 2 ? [240, 43, 158] : L, 0.25 + 0.5 * f); ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+      }
+      var sun = ctx.createRadialGradient(vx, hz, 0, vx, hz, H * 0.42);
+      sun.addColorStop(0, rgba(L, 0.55 * pulse + 0.2)); sun.addColorStop(1, rgba(A, 0));
+      ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = rgba(L, 0.8); ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(W, hz); ctx.stroke();
+    } else if (m.theme === "studio") {
+      // dramatic studio spotlight strobes + kinetic ribbons
+      for (i = 0; i < 3; i++) {
+        var sx = W * (0.2 + 0.3 * i) + Math.sin(t * 0.7 + i * 2) * W * 0.12;
+        var strobe = 0.35 + 0.35 * Math.max(0, Math.sin(t * 5 + i * 1.7));
+        ctx.save(); ctx.beginPath(); ctx.moveTo(sx, -10); ctx.lineTo(sx - W * 0.18, H + 10); ctx.lineTo(sx + W * 0.18, H + 10); ctx.closePath();
+        var sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, rgba(i === 1 ? [255, 255, 255] : L, strobe)); sg.addColorStop(1, rgba(A, 0));
+        ctx.fillStyle = sg; ctx.fill(); ctx.restore();
+      }
+      for (i = 0; i < 4; i++) {
+        ctx.beginPath();
+        for (x = 0; x <= W; x += 10) { y = H * (0.3 + i * 0.15) + Math.sin(x * 0.006 + t * 1.6 + i * 1.3) * H * 0.14; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.strokeStyle = rgba(i % 2 ? [255, 166, 43] : L, 0.45); ctx.lineWidth = 3 + i; ctx.stroke();
+      }
+    } else if (m.theme === "trails") {
+      // high-speed horizon light-trails
+      var hy = H * 0.58;
+      for (i = 0; i < 34; i++) {
+        p = m.parts[i];
+        var prog = (p.x + t * 0.35 * p.v) % 1;
+        var dir = p.y > 0.5 ? 1 : -1;
+        x = W * 0.5 + dir * prog * prog * W * 0.7; y = hy + prog * prog * (H - hy) * (0.3 + p.y);
+        var len = 10 + prog * prog * 120 * p.v;
+        ctx.strokeStyle = rgba(i % 3 === 0 ? [255, 255, 255] : L, 0.25 + 0.6 * prog); ctx.lineWidth = 1 + prog * 3;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * len, y - prog * 6); ctx.stroke();
+      }
+      var hg = ctx.createLinearGradient(0, hy - 30, 0, hy + 30); hg.addColorStop(0, rgba(A, 0)); hg.addColorStop(0.5, rgba(L, 0.6)); hg.addColorStop(1, rgba(A, 0));
+      ctx.fillStyle = hg; ctx.fillRect(0, hy - 30, W, 60);
+    } else {
+      // food & beverage: vibrant liquid-glow bokeh waves
+      for (i = 0; i < 26; i++) {
+        p = m.parts[i];
+        x = ((p.x + t * 0.02 * p.v) % 1) * W; y = ((p.y - t * 0.05 * p.v) % 1 + 1) % 1 * H;
+        var rr = 8 + p.z * 34;
+        var bgl = ctx.createRadialGradient(x, y, 0, x, y, rr);
+        bgl.addColorStop(0, rgba(i % 3 === 0 ? [255, 166, 43] : L, 0.45)); bgl.addColorStop(1, rgba(A, 0));
+        ctx.fillStyle = bgl; ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.2832); ctx.fill();
+      }
+      for (i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(0, H);
+        for (x = 0; x <= W; x += 10) { y = H * (0.62 + i * 0.1) + Math.sin(x * 0.01 + t * (1 + i * 0.3) + i) * 16; ctx.lineTo(x, y); }
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = rgba(i % 2 ? [240, 43, 158] : A, 0.22); ctx.fill();
+      }
+    }
+    // specular light sweep across the frame once per spot
+    if (!m.reduce && spot < 1.6) {
+      var sw = (spot / 1.6) * (W * 1.4) - W * 0.2;
+      ctx.save(); ctx.translate(sw, 0); ctx.transform(1, 0, -0.3, 1, 0, 0);
+      var sg2 = ctx.createLinearGradient(-90, 0, 90, 0);
+      sg2.addColorStop(0, "rgba(255,255,255,0)"); sg2.addColorStop(0.5, "rgba(255,255,255,0.38)"); sg2.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sg2; ctx.fillRect(-90, -20, 180, H + 40); ctx.restore();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    // LED pixel grid sheen
+    ctx.fillStyle = "rgba(0,0,0,0.10)";
+    for (y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+    m.frames++;
+    m.canvas.setAttribute("data-frames", String(m.frames));
+  }
+  function motionLoop(now) {
+    motion.raf = 0;
+    if (!motion.visible || document.hidden) return;
+    drawMotion(now);
+    if (!motion.reduce) motion.raf = requestAnimationFrame(motionLoop);
+  }
+  function motionKick() { if (!motion.raf) motion.raf = requestAnimationFrame(motionLoop); }
+  function setMotionScene(slot) {
+    motion.theme = themeFor(slot); motion.accent = safeAccent(slot.accent); motion.t0 = performance.now();
+    motion.canvas.setAttribute("data-theme", motion.theme);
+    motionKick();
+    if (motion.reduce) drawMotion(performance.now());
+  }
+  function initMotion() {
+    var c = document.createElement("canvas");
+    c.className = "bsa-motion"; c.id = "bsa-motion"; c.setAttribute("aria-hidden", "true"); c.setAttribute("data-testid", "motion-canvas");
+    stage.insertBefore(c, stage.firstChild);
+    motion.canvas = c; motion.ctx = c.getContext("2d");
+    motion.reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    motion.start = performance.now(); motion.t0 = motion.start;
+    seedParts(); motionSize();
+    if (window.ResizeObserver) new ResizeObserver(function () { motionSize(); if (motion.reduce) drawMotion(performance.now()); }).observe(stage);
+    else window.addEventListener("resize", motionSize);
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { motion.visible = es[0].isIntersecting; if (motion.visible) motionKick(); }).observe(stage);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) motionKick(); });
+    setMotionScene(SEED);
+  }
+
+  /* commercial countdown synced with the rotation progress bar */
+  function updateCountdown() {
+    var cd = $("bsa-countdown"); if (!cd) return;
+    if (paused()) { return; }
+    var left = Math.max(0, ROTATE_MS - (performance.now() - spotStart));
+    cd.textContent = "0:0" + Math.min(5, Math.ceil(left / 1000));
+  }
   /* ---------------- sound ---------------- */
   var actx = null;
   function tone(freq, dur, type, when, vol) {
@@ -373,6 +553,8 @@
   }
   function result(msg, kind) { var r = $("bsa-result"); r.textContent = msg; r.classList.toggle("is-win", kind === "win"); r.classList.toggle("is-hot", kind === "hot"); }
 
+  initMotion();
+
   /* ---------------- spinning (unlimited) ---------------- */
   var spinning = false;
   var reels = wrap.querySelectorAll(".bsa-reel");
@@ -380,40 +562,55 @@
     if (window.crypto && crypto.getRandomValues) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
     return Math.random();
   }
-  function shuffle(arr) { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+  /* v4: authentic independent 3-reel math. 6 equally weighted symbols -> jackpot 1/36 = 2.78%; reels 1 & 2 match on 1/6 = 16.7% of spins. */
+  var REEL_STRIP = SYMBOLS.slice(0, 6);
+  function spinReel() { return REEL_STRIP[Math.floor(rand() * REEL_STRIP.length)]; }
   function pickOutcome() {
-    var r = rand(), n = SYMBOLS.length;
-    if (r < JACKPOT_ODDS) { var s = SYMBOLS[Math.floor(rand() * n)]; return { kind: "jackpot", reels: [s, s, s] }; }
-    if (r < JACKPOT_ODDS + 0.38) {
-      var a = Math.floor(rand() * n), b;
-      do { b = Math.floor(rand() * n); } while (b === a);
-      return { kind: "hot", reels: shuffle([SYMBOLS[a], SYMBOLS[a], SYMBOLS[b]]) };
-    }
-    var x, y, z;
-    do { x = Math.floor(rand() * n); y = Math.floor(rand() * n); z = Math.floor(rand() * n); } while (x === y || y === z || x === z);
-    return { kind: "none", reels: [SYMBOLS[x], SYMBOLS[y], SYMBOLS[z]] };
+    var reelsOut = [spinReel(), spinReel(), spinReel()];
+    var kind = reelsOut[0] === reelsOut[1] && reelsOut[1] === reelsOut[2] ? "jackpot"
+      : (reelsOut[0] === reelsOut[1] || reelsOut[1] === reelsOut[2] || reelsOut[0] === reelsOut[2]) ? "hot" : "none";
+    return { kind: kind, reels: reelsOut, anticipate: reelsOut[0] === reelsOut[1] };
   }
+  function simulateOdds(n) {
+    n = n || 2000; var jack = 0, antic = 0, two = 0;
+    for (var i = 0; i < n; i++) { var o = pickOutcome(); if (o.kind === "jackpot") jack++; if (o.anticipate) antic++; if (o.kind === "hot") two++; }
+    return { spins: n, jackpots: jack, jackpotRate: jack / n, anticipation: antic, anticipationRate: antic / n, anyTwoOfAKind: two };
+  }
+  window.BSArcadeOdds = { simulate: simulateOdds, symbols: REEL_STRIP.slice(), theoreticalJackpot: 1 / Math.pow(REEL_STRIP.length, 2) };
   function spin() {
     if (spinning) return;
     spinning = true;
     S.spins += 1; save(); renderHud();
     result("Spinning…");
-    $("bsa-machine").classList.remove("is-jackpot");
+    var machine = $("bsa-machine");
+    machine.classList.remove("is-jackpot"); machine.classList.remove("is-anticipate");
+    reels[2].classList.remove("is-anticipate");
     var outcome = pickOutcome();
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var base = reduce ? 150 : turbo ? 260 : 800;
     var step = reduce ? 80 : turbo ? 130 : 480;
+    var extra = outcome.anticipate ? (reduce ? 200 : turbo ? 400 : 550) : 0;
+    var intervals = [];
     reels.forEach(function (reel, i) {
       reel.classList.add("is-spinning"); reel.classList.remove("is-stop");
       var span = reel.firstChild;
-      var iv = setInterval(function () { span.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; tone(380 + i * 70, 0.025, "square", 0, 0.05); }, turbo ? 55 : 80);
+      intervals[i] = setInterval(function () { span.textContent = REEL_STRIP[Math.floor(Math.random() * REEL_STRIP.length)]; if (!(i === 2 && reel.classList.contains("is-anticipate"))) tone(380 + i * 70, 0.025, "square", 0, 0.05); }, turbo ? 55 : 80);
+      var stopAt = base + i * step + (i === 2 ? extra : 0);
+      if (i === 2 && outcome.anticipate) {
+        setTimeout(function () {
+          reel.classList.add("is-anticipate"); machine.classList.add("is-anticipate");
+          result("Reel 3… hold on!", "hot");
+          var ticks = Math.max(3, Math.round(extra / 110));
+          for (var k = 0; k < ticks; k++) tone(520 + k * (420 / ticks), 0.07, "square", k * (extra / 1000) / ticks, 0.08);
+        }, base + step);
+      }
       setTimeout(function () {
-        clearInterval(iv);
+        clearInterval(intervals[i]);
         reel.classList.remove("is-spinning"); reel.classList.add("is-stop");
         span.textContent = outcome.reels[i];
         tone(180, 0.08, "triangle", 0, 0.14);
-        if (i === 2) finish(outcome);
-      }, base + i * step);
+        if (i === 2) { reel.classList.remove("is-anticipate"); machine.classList.remove("is-anticipate"); finish(outcome); }
+      }, stopAt);
     });
   }
   function finish(outcome) {
@@ -422,11 +619,16 @@
       S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak); S.unclaimed += 1; save();
       $("bsa-machine").classList.add("is-jackpot");
       result("JACKPOT! Three matching symbols. You won a billboard slot!", "win");
-      [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, 0.2, "triangle", i * 0.11, 0.14); });
-      confetti(180);
+      [523, 659, 784, 1046, 1318, 1568].forEach(function (f, i) { tone(f, 0.22, "triangle", i * 0.1, 0.15); });
+      confetti(220);
       openModal("launch", false);
+    } else if (outcome.anticipate) {
+      S.streak = 0; save();
+      result("SO CLOSE! 2/3 MATCH — SPIN AGAIN", "hot");
+      var res = $("bsa-result"); res.classList.remove("is-nearmiss"); void res.offsetWidth; res.classList.add("is-nearmiss");
+      tone(420, 0.12, "sawtooth"); tone(300, 0.18, "sawtooth", 0.12);
     } else if (outcome.kind === "hot") {
-      result("Almost! Hot Streak: two matching symbols. Spin again!", "hot");
+      result("Two matching symbols. Spin again!", "hot");
       tone(700, 0.1, "triangle");
     } else {
       S.streak = 0; save();

@@ -243,3 +243,96 @@ button.bsa-pill b { color: var(--l); }
 @media (prefers-reduced-motion: reduce) {
   .bsa-ad { transition: opacity .2s linear; transform: none !important; }
 }
+
+/* ---------- v4: cinematic motion-video commercial stage + reel-3 anticipation ---------- */
+.bsa-stage-v4 { isolation: isolate; background: #07040d; }
+.bsa-motion { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.bsa-stage-v4 .bsa-ad { z-index: 1; background: linear-gradient(90deg, rgba(7,4,13,.08) 0%, rgba(7,4,13,.18) 42%, rgba(7,4,13,.62) 100%); }
+.bsa-stage-v4 .bsa-ad::after { opacity: .45; }
+.bsa-stage-v4 .bsa-ad-visual { background: transparent; border-right-color: rgba(255,255,255,.06); }
+.bsa-stage-v4 .bsa-ad-visual.is-stock img { opacity: .0; }
+.bsa-stage-v4 .bsa-ad-visual.has-img { background: rgba(255,255,255,.92); }
+.bsa-stage-v4 .bsa-ad-letter { animation: bsa-emblem-zoom 5s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes bsa-emblem-zoom { 0% { transform: scale(.35) rotate(-8deg); opacity: 0; filter: blur(6px); } 14% { transform: scale(1.12) rotate(1deg); opacity: 1; filter: blur(0); } 22% { transform: scale(1) rotate(0); } 100% { transform: scale(1.08); opacity: 1; } }
+.bsa-stage-v4 .bsa-ad.is-winner .bsa-ad-visual img { animation: bsa-kenburns 5.5s ease-out both; }
+@keyframes bsa-kenburns { 0% { transform: scale(1.02) translate(0, 0); } 100% { transform: scale(1.16) translate(-2.5%, -1.5%); } }
+.bsa-stage-v4 .bsa-ad-visual::after { content: ""; position: absolute; inset: -20% -60%; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%); transform: translateX(-70%); animation: bsa-spec 1.5s ease-in-out .35s both; }
+@keyframes bsa-spec { to { transform: translateX(70%); } }
+.bsa-stage-v4 .bsa-ad-cat, .bsa-stage-v4 .bsa-ad-stocktag { animation: bsa-kin-tag .45s cubic-bezier(.2,.9,.3,1.3) .05s both; }
+.bsa-stage-v4 .bsa-ad-brand { animation: bsa-kin-brand .55s cubic-bezier(.2,.9,.25,1.15) .3s both; }
+.bsa-stage-v4 .bsa-ad-head { animation: bsa-kin-up .5s ease-out .55s both; }
+.bsa-stage-v4 .bsa-ad-foot { animation: bsa-kin-up .5s ease-out .8s both; }
+@keyframes bsa-kin-tag { from { opacity: 0; transform: translateX(-30px) scale(.8); letter-spacing: .3em; } to { opacity: 1; transform: none; } }
+@keyframes bsa-kin-brand { from { opacity: 0; transform: translateY(26px) scaleX(1.25); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes bsa-kin-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.bsa-stage-v4 .bsa-ad-cta { background: linear-gradient(90deg, #C9F23A, #e4ff7a); box-shadow: 0 0 18px rgba(201,242,58,.55), 0 4px 16px rgba(0,0,0,.35); animation: bsa-cta-glow 1.8s ease-in-out 1.3s infinite; }
+@keyframes bsa-cta-glow { 50% { box-shadow: 0 0 30px rgba(201,242,58,.95), 0 4px 16px rgba(0,0,0,.35); transform: scale(1.04); } }
+.bsa-stage-v4 .bsa-ad-brand, .bsa-stage-v4 .bsa-ad-head { text-shadow: 0 2px 14px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9); }
+
+.bsa-chrome { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  padding: 8px 10px; pointer-events: none; font-size: 10.5px; font-weight: 800; letter-spacing: .09em; }
+.bsa-onair { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; color: #fff; background: rgba(224,33,42,.88); box-shadow: 0 0 12px rgba(255,59,69,.6); }
+.bsa-chrome-r { display: inline-flex; gap: 6px; }
+.bsa-4k, .bsa-countdown { padding: 3px 8px; border-radius: 6px; color: #fff; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.22); }
+.bsa-countdown { font-variant-numeric: tabular-nums; color: var(--l); min-width: 38px; text-align: center; }
+.bsa-stage-v4 .bsa-ad-body { padding-top: 34px; }
+.bsa-stage-v4 .bsa-ad .bsa-winner-badge { top: 9px; right: auto; left: 50%; transform: translateX(-50%); }
+.bsa-ledbar { height: 5px; margin: 5px 4px 0; border-radius: 3px; opacity: .8;
+  background: repeating-linear-gradient(90deg, #C9F23A 0 4px, transparent 4px 7px, #F02B9E 7px 11px, transparent 11px 14px, #8E2FE3 14px 18px, transparent 18px 21px);
+  animation: bsa-led 1.2s linear infinite; }
+@keyframes bsa-led { to { background-position: 21px 0; } }
+.bsa-progress span { animation-duration: 5s; }
+
+/* Reel-3 anticipation */
+.bsa-reel.is-anticipate { box-shadow: 0 0 0 3px #FFA62B, 0 0 26px #F02B9E, inset 0 0 18px rgba(255,166,43,.6); animation: bsa-tension .28s ease-in-out infinite alternate; }
+.bsa-machine.is-anticipate .bsa-reels { border-color: #FFA62B; box-shadow: inset 0 0 34px rgba(240,43,158,.5), 0 0 30px rgba(255,166,43,.7); }
+@keyframes bsa-tension { from { box-shadow: 0 0 0 3px #FFA62B, 0 0 18px #F02B9E; } to { box-shadow: 0 0 0 4px #F02B9E, 0 0 36px #FFA62B; } }
+.bsa-result.is-nearmiss { animation: bsa-nearmiss .45s ease 2; color: var(--o); }
+@keyframes bsa-nearmiss { 50% { transform: scale(1.05); text-shadow: 0 0 14px #FFA62B; } }
+
+@media (max-width: 640px) {
+  .bsa-stage-v4 .bsa-ad-body { padding-top: 8px; }
+  .bsa-chrome { padding: 6px 8px; font-size: 9.5px; }
+  .bsa-stage-v4 .bsa-ad .bsa-winner-badge { left: auto; right: 8px; transform: none; top: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bsa-stage-v4 .bsa-ad-letter, .bsa-stage-v4 .bsa-ad-cat, .bsa-stage-v4 .bsa-ad-stocktag, .bsa-stage-v4 .bsa-ad-brand, .bsa-stage-v4 .bsa-ad-head,
+  .bsa-stage-v4 .bsa-ad-foot, .bsa-stage-v4 .bsa-ad-cta, .bsa-stage-v4 .bsa-ad-visual::after, .bsa-stage-v4 .bsa-ad.is-winner .bsa-ad-visual img, .bsa-ledbar,
+  .bsa-reel.is-anticipate, .bsa-result.is-nearmiss { animation: none !important; }
+  .bsa-stage-v4 .bsa-ad-visual::after { display: none; }
+}
+
+/* ---------- v4b: edge-to-edge full-bleed billboard (no top bar, no bottom metadata clutter) ---------- */
+.bsa-board.bsa-v3 { padding: 0; border-radius: 16px; overflow: hidden; }
+.bsa-board.bsa-v3::before { display: none; }
+.bsa-stage-v4 { border-radius: 15px; height: clamp(230px, 27vw, 320px); box-shadow: none; }
+.bsa-stage-v4 .bsa-ad { display: block; background: transparent; }
+.bsa-stage-v4 .bsa-ad::after { display: none; }
+.bsa-stage-v4 .bsa-ad-visual { position: absolute; inset: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; }
+.bsa-stage-v4 .bsa-ad-visual.is-stock img { display: none; }
+.bsa-stage-v4 .bsa-ad-visual.has-img { background: #07040d; }
+.bsa-stage-v4 .bsa-ad-visual.has-img img { object-fit: cover; padding: 0; width: 100%; height: 100%; }
+.bsa-stage-v4 .bsa-ad-letter { width: clamp(84px, 12vw, 140px); height: clamp(84px, 12vw, 140px); font-size: clamp(44px, 6.5vw, 76px); margin-bottom: 12%; z-index: 1; }
+.bsa-ad-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4,2,8,0) 0%, rgba(4,2,8,.55) 55%, rgba(4,2,8,.88) 100%); }
+.bsa-stage-v4 .bsa-ad-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 2px; padding: 0 48px 16px; }
+.bsa-stage-v4 .bsa-ad-brand { font-size: clamp(26px, 4vw, 52px); max-width: 100%; }
+.bsa-stage-v4 .bsa-ad-head { font-size: clamp(13px, 1.6vw, 20px); color: #f3ecfd; -webkit-line-clamp: 1; }
+.bsa-stage-v4 .bsa-ad.has-upload .bsa-ad-body { align-items: flex-start; text-align: left; }
+.bsa-count-badge { position: absolute; top: 10px; left: 10px; z-index: 5; pointer-events: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  letter-spacing: .06em; color: #fff; background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(4px); font-variant-numeric: tabular-nums; }
+.bsa-stage-v4 .bsa-nav { position: absolute; top: 50%; z-index: 5; transform: translateY(-50%); width: 30px; height: 30px; opacity: .55;
+  background: rgba(0,0,0,.32); border-color: rgba(255,255,255,.22); backdrop-filter: blur(4px); transition: opacity .2s; }
+.bsa-stage-v4 .bsa-nav:hover, .bsa-stage-v4 .bsa-nav:focus-visible { opacity: 1; }
+.bsa-nav-prev { left: 8px; }
+.bsa-nav-next { right: 8px; }
+.bsa-stage-v4 .bsa-progress { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; height: 3px; margin: 0; border-radius: 0; background: rgba(255,255,255,.12); }
+.bsa-stage-v4 .bsa-ad .bsa-winner-badge { top: 10px; right: 10px; left: auto; transform: none; z-index: 5; font-size: 10px; padding: 3px 9px; }
+@media (max-width: 640px) {
+  .bsa-stage-v4 { height: 260px; }
+  .bsa-stage-v4 .bsa-ad-letter { width: 78px; height: 78px; font-size: 40px; margin-bottom: 16%; }
+  .bsa-stage-v4 .bsa-ad-body { padding: 0 40px 14px; }
+  .bsa-stage-v4 .bsa-nav { width: 26px; height: 26px; font-size: 16px; }
+}
