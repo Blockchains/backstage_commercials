@@ -118,41 +118,31 @@ LLMS_ITEMS = [
     ("/list-your-slot/", "List your slot: creator listing builder", "Creators list a background slot for free, get a suggested rate range from average views and build a shareable listing card."),
     ("/win-a-slot/", "Spin to Win a Billboard Slot", "Free daily 3-reel promotional spin game with a live clickable billboard wall; jackpot winners can claim a free slot on the wall."),
 ]
-MARK_A, MARK_B = "<!-- monetization:start -->", "<!-- monetization:end -->"
+SECTIONS = {
+    "llms.txt": ("## Pricing, booking and creator listings", "\n## Blog\n", "\n".join(
+        f"- [{n}]({SITE}{p}): {d}" for p, n, d in LLMS_ITEMS)),
+    "llms-full.txt": ("## Pricing, booking, creator listings and spin game", "\n## Cities covered", "\n".join(
+        f"- {n}: {SITE}{p} — {d}" for p, n, d in LLMS_ITEMS)),
+}
 
 
 def llms():
-    f = PUB / "llms.txt"
-    txt = f.read_text(encoding="utf-8")
-    block = MARK_A + "\n## Pricing, booking and creator listings\n\n" + "\n".join(
-        f"- [{n}]({SITE}{p}): {d}" for p, n, d in LLMS_ITEMS) + "\n\n" + MARK_B + "\n\n"
-    if MARK_A in txt:
-        txt2 = txt[: txt.index(MARK_A)] + block + txt[txt.index(MARK_B) + len(MARK_B):].lstrip("\n")
-    else:
-        anchor = "\n## Blog\n"
-        txt2 = txt.replace(anchor, "\n" + block.rstrip("\n") + "\n" + anchor, 1) if anchor in txt else txt.rstrip("\n") + "\n\n" + block
-    if txt2 != txt:
-        f.write_text(txt2, encoding="utf-8")
-
-    f = PUB / "llms-full.txt"
-    txt = f.read_text(encoding="utf-8")
-    block = MARK_A + "\n## Pricing, booking, creator listings and spin game\n\n" + "\n".join(
-        f"- {n}: {SITE}{p} — {d}" for p, n, d in LLMS_ITEMS) + "\n\n" + MARK_B + "\n\n"
-    if MARK_A in txt:
-        txt2 = txt[: txt.index(MARK_A)] + block + txt[txt.index(MARK_B) + len(MARK_B):].lstrip("\n")
-    else:
-        anchor = "\n## Cities covered"
-        txt2 = txt.replace(anchor, "\n" + block.rstrip("\n") + "\n" + anchor, 1) if anchor in txt else txt.rstrip("\n") + "\n\n" + block
-    # HTML comments are harmless in plain text but keep llms files comment-free
-    txt2 = txt2.replace(MARK_A + "\n", "").replace(MARK_B + "\n\n", "").replace(MARK_B + "\n", "")
-    if txt2 != txt:
-        f.write_text(txt2, encoding="utf-8")
-    # same for llms.txt
-    f = PUB / "llms.txt"
-    txt = f.read_text(encoding="utf-8")
-    txt2 = txt.replace(MARK_A + "\n", "").replace(MARK_B + "\n\n", "").replace(MARK_B + "\n", "")
-    if txt2 != txt:
-        f.write_text(txt2, encoding="utf-8")
+    """Replace the monetization section (idempotent, also removes accidental duplicates)."""
+    for name, (heading, anchor, body) in SECTIONS.items():
+        f = PUB / name
+        txt = f.read_text(encoding="utf-8")
+        pattern = re.compile(r"\n*" + re.escape(heading) + r"\n.*?(?=\n## |\Z)", re.S)
+        base = pattern.sub("", txt)
+        block = "\n\n" + heading + "\n\n" + body + "\n"
+        if anchor in base:
+            i = base.index(anchor)
+            txt2 = base[:i].rstrip("\n") + block + base[i:]
+        else:
+            txt2 = base.rstrip("\n") + block
+        if not txt2.endswith("\n"):
+            txt2 += "\n"
+        if txt2 != txt:
+            f.write_text(txt2, encoding="utf-8")
 
 
 def audit():
@@ -188,6 +178,10 @@ def audit():
                 if re.search(r'type="(number|url)"', inp):
                     if "placeholder=" not in inp or re.search(r'\svalue=', inp):
                         errors.append(f"{p} numeric/url input lacks empty placeholder: {inp[:80]}")
+    for name, (heading, _, _) in SECTIONS.items():
+        c = (PUB / name).read_text(encoding="utf-8").count(heading)
+        if c != 1:
+            errors.append(f"{name} has {c} copies of '{heading}'")
     # config valid JS
     cfg = PUB / "assets" / "monetization-config.js"
     r = subprocess.run(["node", "-e", "const fs=require('fs'),vm=require('vm');const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),ctx);const c=ctx.window.BS_MONETIZATION;if(!c||!c.contactEmail||typeof c.marketplaceFeePct!=='number'||!c.stripeLinks||typeof c.webhookUrl!=='string')process.exit(2);console.log('config ok')", str(cfg)],
