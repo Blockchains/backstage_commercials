@@ -691,3 +691,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import build_ux  # unified UX shell: header, mobile menu, 4-column footer, conversion strips
+    build_ux.main()

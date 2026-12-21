@@ -416,10 +416,9 @@ function BeforeAfter() {
 }
 
 const HOW = [
-  ["Upload your video", "Add a video you have already made, the brand's product image, and an optional link to the product page."],
-  ["Pick the scene", "Frame differencing finds the scene cuts and picks the most stable shot for the product."],
-  ["AI placement", "The product is positioned on a flat background surface and blended in with a soft contact shadow."],
-  ["Publish and pitch", "Download your video with the brand in place, ready to post or send to a sponsor. During the chosen scene, a pop-up links viewers to the product."],
+  ["Pick a creator background surface", "Choose where the brand sits: a studio wall, desk setup, shelf, podcast backdrop or gaming frame."],
+  ["Preview your brand placement", "Use the slot preview mockup to see the brand in the scene before anything is agreed."],
+  ["Launch across creators and track reach", "Place the brand in creator videos, publish, and measure views with your campaign links."],
 ];
 
 const FEATURES = [
@@ -431,24 +430,26 @@ const FEATURES = [
   [ShieldCheck, "Before and after review", "Compare the original frame with the placed result, and see the chosen scene and placement box."],
 ];
 
-function Landing({ onSampleDemo }) {
+function Landing() {
   return (
     <div className="landing-page">
       <section className="hero">
         <div className="hero-inner">
           <div>
-            <div className="hero-kicker"><span className="dot" /> For YouTubers, TikTokers, Instagram creators and streamers</div>
-            <h1 className="hero-wordmark"><img className="hero-logo" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" /></h1>
-            <p className="hero-title">Put brand products in the videos you <span className="grad">already make</span>.</p>
-            <p className="hero-lead">Billboard Slots places real brand products into your existing creator videos, so you can pitch sponsors and land brand deals without reshoots. Brands get natural placements in the content your audience already watches.</p>
+            <div className="hero-kicker"><span className="dot" /> For creators, influencers, agencies and brands</div>
+            <h1 className="hero-title ux-hero-title">Digital Creator Content <span className="grad">Billboard Slots</span></h1>
+            <p className="hero-lead">Place your brand cleanly inside creator video backgrounds: no awkward ad reads, no street billboard minimums.</p>
             <div className="hero-actions">
-              <a className="btn btn-grad" href="#try">Try it on your video <ArrowRight size={18} /></a>
-              <button type="button" className="btn btn-ghost" onClick={onSampleDemo}>See a creator example</button>
+              <a className="btn btn-grad" href={BASE + "tools/slot-preview-mockup/"}>Preview a Billboard Slot <ArrowRight size={18} /></a>
+              <a className="btn btn-ghost" href={BASE + "tools/sponsorship-calculator/"}>Calculate Your Rate / ROI</a>
             </div>
+            <p className="ux-role-jump">
+              <a href={BASE + "for-creators/"}>For Creators</a><span aria-hidden="true"> · </span><a href={BASE + "for-agencies/"}>For Agencies</a><span aria-hidden="true"> · </span><a href={BASE + "for-brands/"}>For Brands</a>
+            </p>
             <ul className="hero-facts">
-              <li><strong>No reshoots</strong><span>Use videos you have already filmed</span></li>
-              <li><strong>Pitch-ready</strong><span>Show sponsors the brand in your content</span></li>
-              <li><strong>Natural placements</strong><span>Brands sit in the scene, not over it</span></li>
+              <li><strong>In the background</strong><span>Brands sit in the scene, not over it</span></li>
+              <li><strong>No ad reads</strong><span>No script changes or interruptions</span></li>
+              <li><strong>Preview first</strong><span>See the placement before you pitch</span></li>
             </ul>
           </div>
           <div className="hero-media">
@@ -464,10 +465,12 @@ function Landing({ onSampleDemo }) {
         </div>
       </section>
 
+      <RoleSwitcher />
+
       <section className="section" id="how">
         <div className="section-head">
           <div className="eyebrow">How it works</div>
-          <h2 className="section-title">From your video to a brand deal in four steps</h2>
+          <h2 className="section-title">How Billboard Slots works in three steps</h2>
         </div>
         <div className="steps-grid">
           {HOW.map(([t, d], i) => (
@@ -506,6 +509,145 @@ function Landing({ onSampleDemo }) {
     </div>
   );
 }
+
+const NAV_LINKS = [
+  ["for-creators/", "Creators"],
+  ["for-agencies/", "Agencies"],
+  ["digital-billboards/", "Digital Billboards"],
+  ["tools/", "Tools"],
+  ["rates/", "Rates"],
+];
+
+const FOOTER_COLS = [
+  ["Interactive Tools", [
+    ["tools/slot-preview-mockup/", "Slot Preview Mockup"],
+    ["tools/sponsorship-calculator/", "Sponsorship Calculator"],
+    ["tools/media-kit-generator/", "Media Kit Generator"],
+    ["tools/dooh-vs-creator-calculator/", "DOOH vs. Creator Calculator"],
+    ["tools/agency-campaign-planner/", "Agency Campaign Planner"],
+    ["embed/", "Embeddable Widgets"],
+  ]],
+  ["For Creators", [
+    ["for-creators/", "Creators Guide"],
+    ["rates/", "Rate Benchmarks (36)"],
+    ["sponsors/", "Sponsor Directory (46)"],
+    ["templates/", "Free Templates (16)"],
+    ["tools/pitch-email-generator/", "Pitch Email Generator"],
+    ["niches/", "Niches"],
+  ]],
+  ["For Agencies & Brands", [
+    ["for-agencies/", "Agency Hub"],
+    ["for-agencies/#ag-pb-h", "Agency Playbooks"],
+    ["digital-billboards/", "Digital Billboard Funnel (50 Cities)"],
+    ["industries/", "Industry Buying Guides (18)"],
+    ["compare/", "Ad Comparisons (19)"],
+    ["for-brands/", "Brands Guide"],
+  ]],
+  ["Resources", [
+    ["creator-billboard-slots/", "Digital Creator Content Billboard Slots"],
+    ["blog/", "Blog"],
+    ["glossary/", "Glossary"],
+    ["whitepaper/", "Whitepaper"],
+  ]],
+];
+
+function SiteHeader() {
+  return (
+    <header className="header ux-header">
+      <div className="header-inner">
+        <a className="brand" href={BASE}>
+          <img className="brand-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" />
+        </a>
+        <nav className="nav ux-nav" aria-label="Main">
+          {NAV_LINKS.map(([h, t]) => <a key={h} href={BASE + h}>{t}</a>)}
+          <a className="nav-cta ux-cta" href={BASE + "tools/slot-preview-mockup/"}>Preview a Slot</a>
+        </nav>
+        <a className="ux-head-cta" href={BASE + "tools/slot-preview-mockup/"}>Preview a Slot</a>
+        <details className="ux-menu" data-testid="mobile-menu">
+          <summary aria-label="Open menu"><span className="ux-menu-bars" aria-hidden="true" /><span className="ux-menu-text">Menu</span></summary>
+          <nav className="ux-menu-panel" aria-label="Mobile">
+            {NAV_LINKS.map(([h, t]) => <a key={h} href={BASE + h}>{t}</a>)}
+            <a className="ux-menu-cta" href={BASE + "tools/slot-preview-mockup/"}>Preview a Slot</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+  );
+}
+
+function RoleSwitcher() {
+  const [role, setRole] = useState("creator");
+  const tabs = useRef([]);
+  const onKey = (e, i) => {
+    const keys = { ArrowRight: 1, ArrowLeft: -1, Home: "home", End: "end" };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    const n = ROLES.length;
+    const next = keys[e.key] === "home" ? 0 : keys[e.key] === "end" ? n - 1 : (i + keys[e.key] + n) % n;
+    setRole(ROLES[next].id);
+    tabs.current[next]?.focus();
+  };
+  const active = ROLES.find((r) => r.id === role) || ROLES[0];
+  return (
+    <section className="section ux-roles" id="paths" aria-labelledby="paths-h">
+      <div className="section-head">
+        <div className="eyebrow">Choose your path</div>
+        <h2 className="section-title" id="paths-h">Start with the tool built for you</h2>
+      </div>
+      <div className="ux-tabs" role="tablist" aria-label="Choose your path">
+        {ROLES.map((r, i) => (
+          <button
+            key={r.id}
+            ref={(el) => { tabs.current[i] = el; }}
+            type="button"
+            role="tab"
+            id={"tab-" + r.id}
+            aria-selected={role === r.id}
+            aria-controls={"panel-" + r.id}
+            tabIndex={role === r.id ? 0 : -1}
+            className={"ux-tab" + (role === r.id ? " is-active" : "")}
+            onClick={() => setRole(r.id)}
+            onKeyDown={(e) => onKey(e, i)}
+            data-testid={"role-tab-" + r.id}
+          >{r.tab}</button>
+        ))}
+      </div>
+      <div className="ux-panel" role="tabpanel" id={"panel-" + active.id} aria-labelledby={"tab-" + active.id} data-testid={"role-panel-" + active.id}>
+        <p className="ux-panel-lead">{active.lead}</p>
+        <div className="ux-cards">
+          {active.cards.map(([h, t, d]) => (
+            <a className="ux-card" key={h + t} href={BASE + h}>
+              <span className="ux-card-title">{t}</span>
+              <span className="ux-card-desc">{d}</span>
+              <span className="ux-card-go">Open <ArrowRight size={16} aria-hidden="true" /></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const ROLES = [
+  { id: "creator", tab: "I'm a Creator", lead: "Price your background slots, present them professionally and pitch brands that sponsor creators.", cards: [
+    ["tools/sponsorship-calculator/", "Sponsorship Calculator", "Estimate your fee for a sponsored segment or background billboard slot."],
+    ["tools/media-kit-generator/", "Media Kit Generator", "Build a one-page media kit with your background slots, as PNG or PDF."],
+    ["tools/slot-preview-mockup/", "Slot Preview Mockup", "Show a brand how its logo or product looks in your background."],
+    ["sponsors/", "Sponsor Directory", "Browse 46 brands that sponsor creators, by platform and category."],
+  ] },
+  { id: "agency", tab: "I'm an Agency", lead: "Compare, plan and brief creator billboard campaigns for multiple clients.", cards: [
+    ["tools/dooh-vs-creator-calculator/", "DOOH vs. Creator ROI Calculator", "Compare a street digital billboard budget with creator billboard slots."],
+    ["tools/agency-campaign-planner/", "Agency Campaign Planner", "Split a client budget into media spend and agency fee, with a media plan export."],
+    ["tools/agency-brief-generator/", "Brief & IO Generator", "Draft a campaign brief and insertion order for creator billboard slots."],
+    ["for-agencies/", "Agency Hub", "Agency-type pages, playbooks, margins and approval workflows."],
+  ] },
+  { id: "brand", tab: "I'm a Brand", lead: "See your brand in a creator background, then plan where and how to buy.", cards: [
+    ["tools/slot-preview-mockup/", "Slot Preview Mockup", "Preview your brand as a background billboard slot in a creator scene."],
+    ["digital-billboards/", "Digital Billboard Guide & 50 Cities", "Street digital billboard costs by city, compared with creator slots."],
+    ["industries/", "18 Industry Buying Guides", "Planning guides for creator billboard slots by industry."],
+    ["compare/", "Ad-Channel Comparisons", "See how background slots compare with other ad channels."],
+  ] },
+];
 
 // Visitor counter: Abacus first, then a public backup counter, then a local per-browser count.
 // The displayed number never drops below the baseline or below the highest count this browser has seen.
@@ -584,38 +726,30 @@ function VisitCounter() {
 
 function Footer({ showCounter }) {
   return (
-    <footer className="footer">
-      <div className="footer-inner">
-        <div className="brand">
-          <img className="brand-wordmark footer-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" loading="lazy" />
+    <footer className="footer ux-footer">
+      <div className="footer-inner ux-footer-inner">
+        <div className="ux-footer-top">
+        <div className="ux-footer-brand">
+          <a className="brand" href={BASE}>
+            <img className="brand-wordmark footer-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" loading="lazy" />
+          </a>
+          <p>Digital Creator Content Billboard Slots for creators, influencers, agencies and brands.</p>
         </div>
-        <div className="footer-links">
-          <a href="#how">How it works</a>
-          <a href="#features">Features</a>
-          <a href={BASE + "whitepaper/"}>Whitepaper</a>
-          <a href={BASE + "blog/"}>Blog</a>
-          <a href={BASE + "for-creators/"}>For creators</a>
-          <a href={BASE + "for-brands/"}>For brands</a>
-          <a href={BASE + "platforms/"}>Platforms</a>
-          <a href={BASE + "glossary/"}>Glossary</a>
-          <a href={BASE + "tools/"}>Free tools</a>
-          <a href={BASE + "tools/sponsorship-calculator/"}>Sponsorship calculator</a>
-          <a href={BASE + "tools/creator-rate-calculator/"}>Rate calculator</a>
-          <a href={BASE + "rates/"}>Sponsorship rates</a>
-          <a href={BASE + "sponsors/"}>Sponsor directory</a>
-          <a href={BASE + "niches/"}>Creator niches</a>
-          <a href={BASE + "compare/"}>Comparisons</a>
-          <a href={BASE + "for-agencies/"}>For agencies</a>
-          <a href={BASE + "digital-billboards/"}>Digital billboards</a>
-          <a href={BASE + "creator-billboard-slots/"}>Creator billboard slots</a>
-          <a href={BASE + "templates/"}>Templates</a>
-          <a href={BASE + "industries/"}>Industries</a>
-          <a href={BASE + "embed/"}>Embed widgets</a>
-          <a href={BASE + "tools/slot-preview-mockup/"}>Slot mockup generator</a>
-          <a href="#try">Try it</a>
+        <nav className="ux-footer-cols" aria-label="Footer">
+          {FOOTER_COLS.map(([title, links]) => (
+            <div className="ux-footer-col" key={title}>
+              <h2>{title}</h2>
+              <ul>
+                {links.map(([h, t]) => <li key={h + t}><a href={h.startsWith("#") ? h : BASE + h}>{t}</a></li>)}
+              </ul>
+            </div>
+          ))}
+        </nav>
         </div>
-        <div>AI brand placement for creators and influencers</div>
-        {showCounter && <VisitCounter />}
+        <div className="ux-footer-bottom">
+          <div>AI brand placement for creators and influencers</div>
+          {showCounter && <VisitCounter />}
+        </div>
       </div>
     </footer>
   );
@@ -623,75 +757,85 @@ function Footer({ showCounter }) {
 
 function GuidesLinks() {
   return (
-    <section className="section home-links" id="guides" aria-labelledby="guides-h">
+    <section className="section home-links ux-guides" id="guides" aria-labelledby="guides-h">
       <div className="section-head">
         <div className="eyebrow">Guides</div>
-        <h2 className="section-title" id="guides-h">Guides for creators and brands</h2>
+        <h2 className="section-title" id="guides-h">Guides for creators, agencies and brands</h2>
       </div>
-      <div className="home-links-grid">
-        <div>
-          <h3>Placement guides</h3>
-          <ul>
-            <li><a href={BASE + "for-creators/"}>Product placement for creators and influencers</a></li>
-            <li><a href={BASE + "for-brands/"}>Product placement in creator videos, for brands</a></li>
-            <li><a href={BASE + "platforms/"}>Creator ad slots and product placement by platform</a></li>
-            <li><a href={BASE + "platforms/youtube/"}>YouTube product placement for creators</a></li>
-            <li><a href={BASE + "platforms/tiktok/"}>TikTok product placement for creators</a></li>
-            <li><a href={BASE + "platforms/instagram/"}>Instagram product placement for creators</a></li>
-            <li><a href={BASE + "platforms/twitch/"}>Product placement for Twitch streamers</a></li>
-            <li><a href={BASE + "verticals/"}>Product placement ideas by creator niche</a></li>
-            <li><a href={BASE + "glossary/"}>Video advertising and product placement glossary</a></li>
-            <li><a href={BASE + "tools/creator-rate-calculator/"}>Creator rate calculator for brand deals</a></li>
-            <li><a href={BASE + "tools/"}>Free creator tools</a></li>
-            <li><a href={BASE + "tools/sponsorship-calculator/"}>Sponsorship and background placement rate calculator</a></li>
-            <li><a href={BASE + "tools/media-kit-generator/"}>Creator media kit and background slot card generator</a></li>
-            <li><a href={BASE + "tools/pitch-email-generator/"}>Brand sponsorship pitch email generator</a></li>
-            <li><a href={BASE + "niches/"}>Background billboard slots by creator niche</a></li>
-            <li><a href={BASE + "compare/"}>Creator sponsorship and monetization comparisons</a></li>
-            <li><a href={BASE + "rates/"}>Creator sponsorship rates and CPM benchmarks</a></li>
-            <li><a href={BASE + "sponsors/"}>Brand sponsor directory for creators</a></li>
-            <li><a href={BASE + "for-agencies/"}>Billboard Slots for agencies</a></li>
-            <li><a href={BASE + "digital-billboards/"}>Digital billboard slots: costs, cities and buying guide</a></li>
-            <li><a href={BASE + "creator-billboard-slots/"}>Digital Creator Content Billboard Slots guide</a></li>
-            <li><a href={BASE + "templates/"}>Free creator and agency sponsorship templates</a></li>
-            <li><a href={BASE + "industries/"}>Industry buying guides for creator billboard slots</a></li>
-            <li><a href={BASE + "embed/"}>Free embeddable widgets and sponsor badges</a></li>
-            <li><a href={BASE + "tools/slot-preview-mockup/"}>Creator background billboard mockup generator</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>From the blog</h3>
-          <ul>
-            <li><a href={BASE + "blog/product-placement-in-creator-content-future-of-advertising/"}>Why Product Placement in Creator Content Is the Future of Advertising</a></li>
-            <li><a href={BASE + "blog/ad-fatigue-and-the-limits-of-interruptive-ads/"}>Ad Fatigue and the Limits of Interruptive Advertising</a></li>
-            <li><a href={BASE + "blog/creator-economy-growth-brand-budgets/"}>The Creator Economy Keeps Growing, and Brand Budgets Are Following</a></li>
-            <li><a href={BASE + "blog/trust-and-authenticity-in-creator-recommendations/"}>Trust and Authenticity in Creator Recommendations</a></li>
-            <li><a href={BASE + "blog/shoppable-video-and-social-commerce/"}>Shoppable Video and Social Commerce: From Watching to Buying</a></li>
-            <li><a href={BASE + "blog/ai-virtual-product-placement-explained/"}>AI Virtual Product Placement Explained: Inserting Products After Production</a></li>
-            <li><a href={BASE + "blog/measuring-product-placement-in-creator-content/"}>Measuring Product Placement in Creator Content</a></li>
-            <li><a href={BASE + "blog/disclosure-rules-for-product-placement/"}>Disclosure Rules for Product Placement: FTC, ASA, CAP and Ofcom Guidance</a></li>
-            <li><a href={BASE + "blog/how-to-product-placement-for-brands-and-creators/"}>How to Use Product Placement in Creator Content: A Guide for Brands and Creators</a></li>
-            <li><a href={BASE + "blog/history-of-product-placement-film-tv/"}>A Short History of Product Placement, from Early Cinema to AI Insertion</a></li>
-            <li><a href={BASE + "blog/product-placement-case-studies-film-tv/"}>Product Placement Case Studies from Film and TV, and What Creators Can Learn</a></li>
-            <li><a href={BASE + "blog/creator-rates-pricing-product-placement/"}>Creator Rates and Pricing for Product Placement: What Shapes the Deal</a></li>
-            <li><a href={BASE + "blog/how-to-choose-creators-for-product-placement/"}>How to Choose Creators for Product Placement</a></li>
-            <li><a href={BASE + "blog/scene-selection-for-product-placement/"}>Scene Selection for Product Placement: How to Find the Right Moment in a Video</a></li>
-            <li><a href={BASE + "blog/brand-safety-creator-product-placement/"}>Brand Safety in Creator Product Placement</a></li>
-            <li><a href={BASE + "blog/product-placement-youtube-tiktok-instagram/"}>Product Placement on YouTube, TikTok and Instagram: What Differs by Platform</a></li>
-            <li><a href={BASE + "blog/product-placement-connected-tv-streaming/"}>Product Placement on Connected TV and Streaming Services</a></li>
-            <li><a href={BASE + "blog/product-placement-gaming-virtual-worlds/"}>Product Placement in Gaming and Virtual Worlds</a></li>
-            <li><a href={BASE + "blog/product-placement-small-businesses/"}>Product Placement for Small Businesses: A Practical Starting Guide</a></li>
-            <li><a href={BASE + "blog/roi-framework-product-placement/"}>An ROI Framework for Product Placement in Creator Content</a></li>
-            <li><a href={BASE + "blog/contracts-usage-rights-creator-product-placement/"}>Contracts and Usage Rights for Creator Product Placement</a></li>
-            <li><a href={BASE + "blog/ethics-of-ai-product-placement/"}>The Ethics of AI Product Placement</a></li>
-            <li><a href={BASE + "blog/ftc-asa-eu-disclosure-differences/"}>FTC, ASA and EU Disclosure Rules: How Product Placement Requirements Differ</a></li>
-            <li><a href={BASE + "blog/retail-media-and-product-placement/"}>Retail Media and Product Placement: Connecting Creator Content with the Point of Sale</a></li>
-            <li><a href={BASE + "blog/attribution-for-product-placement/"}>Attribution for Product Placement in Creator Content</a></li>
-            <li><a href={BASE + "blog/evergreen-versus-campaign-creator-content/"}>Evergreen versus Campaign Content: Where Product Placement Lasts Longest</a></li>
-            <li><a href={BASE + "blog/product-placement-glossary/"}>Product Placement Glossary: Key Terms for Brands and Creators</a></li>
-          </ul>
-        </div>
+      <div className="ux-guides-grid">
+          <div className="ux-guide-col">
+            <h3>Creators</h3>
+            <ul>
+              <li><a href={BASE + "for-creators/"}>Product placement for creators and influencers</a></li>
+              <li><a href={BASE + "platforms/"}>Creator ad slots and product placement by platform</a></li>
+              <li><a href={BASE + "platforms/youtube/"}>YouTube product placement for creators</a></li>
+              <li><a href={BASE + "platforms/tiktok/"}>TikTok product placement for creators</a></li>
+              <li><a href={BASE + "platforms/instagram/"}>Instagram product placement for creators</a></li>
+              <li><a href={BASE + "platforms/twitch/"}>Product placement for Twitch streamers</a></li>
+              <li><a href={BASE + "verticals/"}>Product placement ideas by creator niche</a></li>
+              <li><a href={BASE + "niches/"}>Background billboard slots by creator niche</a></li>
+              <li><a href={BASE + "rates/"}>Creator sponsorship rates and CPM benchmarks</a></li>
+              <li><a href={BASE + "sponsors/"}>Brand sponsor directory for creators</a></li>
+              <li><a href={BASE + "templates/"}>Free creator and agency sponsorship templates</a></li>
+            </ul>
+          </div>
+          <div className="ux-guide-col">
+            <h3>Tools</h3>
+            <ul>
+              <li><a href={BASE + "tools/"}>Free creator tools</a></li>
+              <li><a href={BASE + "tools/slot-preview-mockup/"}>Creator background billboard mockup generator</a></li>
+              <li><a href={BASE + "tools/sponsorship-calculator/"}>Sponsorship and background placement rate calculator</a></li>
+              <li><a href={BASE + "tools/creator-rate-calculator/"}>Creator rate calculator for brand deals</a></li>
+              <li><a href={BASE + "tools/media-kit-generator/"}>Creator media kit and background slot card generator</a></li>
+              <li><a href={BASE + "tools/pitch-email-generator/"}>Brand sponsorship pitch email generator</a></li>
+              <li><a href={BASE + "embed/"}>Free embeddable widgets and sponsor badges</a></li>
+            </ul>
+          </div>
+          <div className="ux-guide-col">
+            <h3>Agencies &amp; Brands</h3>
+            <ul>
+              <li><a href={BASE + "for-agencies/"}>Billboard Slots for agencies</a></li>
+              <li><a href={BASE + "for-brands/"}>Product placement in creator videos, for brands</a></li>
+              <li><a href={BASE + "digital-billboards/"}>Digital billboard slots: costs, cities and buying guide</a></li>
+              <li><a href={BASE + "industries/"}>Industry buying guides for creator billboard slots</a></li>
+              <li><a href={BASE + "compare/"}>Creator sponsorship and monetization comparisons</a></li>
+              <li><a href={BASE + "creator-billboard-slots/"}>Digital Creator Content Billboard Slots guide</a></li>
+              <li><a href={BASE + "glossary/"}>Video advertising and product placement glossary</a></li>
+            </ul>
+          </div>
       </div>
+      <details className="ux-blog-list">
+        <summary>All 27 blog articles</summary>
+        <ul>
+              <li><a href={BASE + "blog/product-placement-in-creator-content-future-of-advertising/"}>Why Product Placement in Creator Content Is the Future of Advertising</a></li>
+              <li><a href={BASE + "blog/ad-fatigue-and-the-limits-of-interruptive-ads/"}>Ad Fatigue and the Limits of Interruptive Advertising</a></li>
+              <li><a href={BASE + "blog/creator-economy-growth-brand-budgets/"}>The Creator Economy Keeps Growing, and Brand Budgets Are Following</a></li>
+              <li><a href={BASE + "blog/trust-and-authenticity-in-creator-recommendations/"}>Trust and Authenticity in Creator Recommendations</a></li>
+              <li><a href={BASE + "blog/shoppable-video-and-social-commerce/"}>Shoppable Video and Social Commerce: From Watching to Buying</a></li>
+              <li><a href={BASE + "blog/ai-virtual-product-placement-explained/"}>AI Virtual Product Placement Explained: Inserting Products After Production</a></li>
+              <li><a href={BASE + "blog/measuring-product-placement-in-creator-content/"}>Measuring Product Placement in Creator Content</a></li>
+              <li><a href={BASE + "blog/disclosure-rules-for-product-placement/"}>Disclosure Rules for Product Placement: FTC, ASA, CAP and Ofcom Guidance</a></li>
+              <li><a href={BASE + "blog/how-to-product-placement-for-brands-and-creators/"}>How to Use Product Placement in Creator Content: A Guide for Brands and Creators</a></li>
+              <li><a href={BASE + "blog/history-of-product-placement-film-tv/"}>A Short History of Product Placement, from Early Cinema to AI Insertion</a></li>
+              <li><a href={BASE + "blog/product-placement-case-studies-film-tv/"}>Product Placement Case Studies from Film and TV, and What Creators Can Learn</a></li>
+              <li><a href={BASE + "blog/creator-rates-pricing-product-placement/"}>Creator Rates and Pricing for Product Placement: What Shapes the Deal</a></li>
+              <li><a href={BASE + "blog/how-to-choose-creators-for-product-placement/"}>How to Choose Creators for Product Placement</a></li>
+              <li><a href={BASE + "blog/scene-selection-for-product-placement/"}>Scene Selection for Product Placement: How to Find the Right Moment in a Video</a></li>
+              <li><a href={BASE + "blog/brand-safety-creator-product-placement/"}>Brand Safety in Creator Product Placement</a></li>
+              <li><a href={BASE + "blog/product-placement-youtube-tiktok-instagram/"}>Product Placement on YouTube, TikTok and Instagram: What Differs by Platform</a></li>
+              <li><a href={BASE + "blog/product-placement-connected-tv-streaming/"}>Product Placement on Connected TV and Streaming Services</a></li>
+              <li><a href={BASE + "blog/product-placement-gaming-virtual-worlds/"}>Product Placement in Gaming and Virtual Worlds</a></li>
+              <li><a href={BASE + "blog/product-placement-small-businesses/"}>Product Placement for Small Businesses: A Practical Starting Guide</a></li>
+              <li><a href={BASE + "blog/roi-framework-product-placement/"}>An ROI Framework for Product Placement in Creator Content</a></li>
+              <li><a href={BASE + "blog/contracts-usage-rights-creator-product-placement/"}>Contracts and Usage Rights for Creator Product Placement</a></li>
+              <li><a href={BASE + "blog/ethics-of-ai-product-placement/"}>The Ethics of AI Product Placement</a></li>
+              <li><a href={BASE + "blog/ftc-asa-eu-disclosure-differences/"}>FTC, ASA and EU Disclosure Rules: How Product Placement Requirements Differ</a></li>
+              <li><a href={BASE + "blog/retail-media-and-product-placement/"}>Retail Media and Product Placement: Connecting Creator Content with the Point of Sale</a></li>
+              <li><a href={BASE + "blog/attribution-for-product-placement/"}>Attribution for Product Placement in Creator Content</a></li>
+              <li><a href={BASE + "blog/evergreen-versus-campaign-creator-content/"}>Evergreen versus Campaign Content: Where Product Placement Lasts Longest</a></li>
+              <li><a href={BASE + "blog/product-placement-glossary/"}>Product Placement Glossary: Key Terms for Brands and Creators</a></li>
+        </ul>
+      </details>
     </section>
   );
 }
@@ -746,28 +890,14 @@ export default function App() {
   return (
     <div className="app">
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-      <header className="header">
-        <div className="header-inner">
-          <a className="brand" href={BASE}>
-            <img className="brand-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" />
-          </a>
-          <nav className="nav">
-            <a href="#how">How it works</a>
-            <a href="#before-after">Before / after</a>
-            <a href="#features">Features</a>
-            <a className="nav-wp" href={BASE + "whitepaper/"}>Whitepaper</a>
-            <a className="nav-blog" href={BASE + "blog/"}>Blog</a>
-            <a className="nav-cta" href="#try">Try it</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       {page === "upload" && <Landing onSampleDemo={handleSampleDemo} />}
       {page === "upload" && (
         <div className="try">
           <div className="section-head" style={{ paddingTop: 56, marginBottom: 28 }}>
             <div className="eyebrow">Try it</div>
-            <h2 className="section-title">Try it on one of your own videos</h2>
+            <h2 className="section-title">Place a brand product in one of your own videos</h2>
           </div>
           <UploadPage onRun={handleRun} onSampleDemo={handleSampleDemo} apiKey={apiKey} setApiKey={setApiKey} error={error} />
         </div>
