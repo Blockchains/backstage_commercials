@@ -349,3 +349,27 @@ button.bsa-pill b { color: var(--l); }
   .bsa-page { margin-top: 2px; }
   .bsa-machine { margin-top: 10px; }
 }
+
+/* ---------- v6: sleek 6-box (2x3) shorter-reel slot grid ---------- */
+.bsa-reels-6 { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); gap: 6px 8px;
+  padding: 8px 22px; border-radius: 16px; background: linear-gradient(180deg, #0b0712, #050308);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 34px rgba(142,47,227,.45), 0 0 18px rgba(201,242,58,.18); }
+.bsa-reels-6::before { content: ""; position: absolute; left: 18px; right: 18px; top: 50%; height: 1px; transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); pointer-events: none; }
+.bsa-reels-6 .bsa-reel { height: 62px; border-radius: 9px; font-size: 34px; border: 1px solid rgba(255,255,255,.35); }
+.bsa-line { position: absolute; z-index: 2; font-size: 8.5px; font-weight: 800; letter-spacing: .04em; color: #cfc2e0; opacity: .8;
+  width: 16px; text-align: center; line-height: 14px; border-radius: 4px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.bsa-line-l { left: 3px; }
+.bsa-line-r { right: 3px; }
+.bsa-line-1 { top: calc(25% + 1px); transform: translateY(-50%); }
+.bsa-line-2 { top: calc(75% - 1px); transform: translateY(-50%); }
+.bsa-reels-6 .bsa-reel.is-win { box-shadow: 0 0 0 3px var(--l), 0 0 24px #F02B9E, inset 0 0 14px rgba(201,242,58,.55); animation: bsa-winpulse .6s ease-in-out 3 alternate; }
+.bsa-machine.win-row-0 .bsa-line-1, .bsa-machine.win-row-1 .bsa-line-2 { color: #221533; background: var(--l); border-color: var(--l); box-shadow: 0 0 12px var(--l), 0 0 20px #F02B9E; opacity: 1; }
+.bsa-machine.win-row-0 .bsa-reels-6, .bsa-machine.win-row-1 .bsa-reels-6 { border-color: var(--l); }
+@keyframes bsa-winpulse { to { box-shadow: 0 0 0 3px #F02B9E, 0 0 34px var(--l), inset 0 0 18px rgba(240,43,158,.5); } }
+.bsa-reels-6 .bsa-reel.is-anticipate { z-index: 1; }
+@media (max-width: 560px) {
+  .bsa-reels-6 { padding: 7px 20px; gap: 6px; }
+  .bsa-reels-6 .bsa-reel { height: 56px; font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .bsa-reels-6 .bsa-reel.is-win { animation: none; } }
