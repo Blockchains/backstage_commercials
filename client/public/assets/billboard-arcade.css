@@ -336,3 +336,16 @@ button.bsa-pill b { color: var(--l); }
   .bsa-stage-v4 .bsa-ad-body { padding: 0 40px 14px; }
   .bsa-stage-v4 .bsa-nav { width: 26px; height: 26px; font-size: 16px; }
 }
+
+/* ---------- v5: tight first screen ---------- */
+.bs-arcade-home { padding: 10px 16px 6px; }
+.bsa { padding-top: 10px; padding-bottom: 8px; }
+.bsa-page { margin-top: 4px; }
+.bsa-machine { margin-top: 11px; }
+.bsa-note { margin: 8px 4px 0; font-size: 11px; color: #8f82a6; }
+@media (max-width: 560px) {
+  .bs-arcade-home { padding: 8px 8px 4px; }
+  .bsa { padding: 8px 8px 6px; }
+  .bsa-page { margin-top: 2px; }
+  .bsa-machine { margin-top: 10px; }
+}

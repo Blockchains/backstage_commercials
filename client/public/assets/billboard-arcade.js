@@ -50,11 +50,6 @@
   /* ---------------- markup ---------------- */
   var wrap = el("div", "bsa bsa-v2");
   wrap.innerHTML =
-    '<div class="bsa-top">' +
-      '<h2 class="bsa-title">Spin to Win a <span class="g">Billboard Slot</span></h2>' +
-      '<div class="bsa-top-actions"><a class="bsa-top-link bsa-top-book" href="/book/">Book Guaranteed Slot</a>' +
-      (MODE === "home" ? '<a class="bsa-top-link bsa-top-full" href="/win-a-slot/">Full-Screen Arcade</a>' : '') + '</div>' +
-    '</div>' +
     '<section class="bsa-board bsa-v3" id="bsa-board" data-testid="streaming-billboard" aria-label="Live digital billboard showing one ad at a time">' +
       '<div class="bsa-stage bsa-stage-v4" id="bsa-stage" data-testid="ad-stage">' + seedAdHtml() +
         '<span class="bsa-count-badge" id="bsa-live" data-testid="live-pill">1/100</span>' +
@@ -62,7 +57,6 @@
         '<div class="bsa-progress" aria-hidden="true"><span id="bsa-progress-bar"></span></div>' +
       '</div>' +
     '</section>' +
-    '<p class="bsa-note">Demo placements. Brands shown are not affiliated with Billboard Slots.</p>' +
     '<section class="bsa-machine" id="bsa-machine" data-testid="spin-machine" aria-label="3-reel slot machine">' +
       '<div class="bsa-console-left">' +
         '<div class="bsa-reels" aria-hidden="true"><div class="bsa-reel"><span>🎬</span></div><div class="bsa-reel"><span>📣</span></div><div class="bsa-reel"><span>⭐</span></div></div>' +
@@ -84,7 +78,8 @@
           '<span class="bsa-kbd">Press Space to spin</span>' +
         '</div>' +
       '</div>' +
-    '</section>';
+    '</section>' +
+    '<p class="bsa-note">Demo placements. Brands shown are not affiliated with Billboard Slots.</p>';
   root.appendChild(wrap);
 
   var modal = el("div", "bsa-modal");
