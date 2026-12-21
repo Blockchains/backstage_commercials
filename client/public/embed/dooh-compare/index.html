@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Digital Billboard vs Creator Billboard Slots Widget | Billboard Slots</title>
+    <meta name="description" content="Embeddable comparison of street digital billboards and creator billboard slots." />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="https://billboardslots.com/embed/dooh-compare/" />
+    <link rel="preload" href="/fonts/inter-latin.ttf" as="font" type="font/ttf" crossorigin />
+    <style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1430;background:#fff;font-size:15px;line-height:1.45}
+.w{padding:14px;max-width:100%}
+h1{font-family:Fredoka,Inter,sans-serif;font-weight:600;font-size:20px;margin:0 0 10px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;min-width:0}
+input,select{font:inherit;font-weight:400;padding:9px 10px;border:1.5px solid #e4dced;border-radius:9px;background:#fff;width:100%;min-width:0;color:#1d1430}
+input::placeholder{color:#9a90a8;opacity:1}
+input:focus,select:focus{outline:2px solid #8e2fe3;outline-offset:1px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.out{margin-top:12px;border:1px solid #e4dced;border-radius:12px;background:#faf6fc;padding:10px 12px}
+.out div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #ece4f3}
+.out div:last-child{border-bottom:none}
+.out strong{color:#6d1fc0;text-align:right;overflow-wrap:anywhere}
+.note{font-size:12px;color:#5b4f6b;margin:8px 0 0}
+.pw{display:block;margin-top:10px;font-size:13px;font-weight:600;color:#6d1fc0;text-decoration:none}
+.pw:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #ece4f3;vertical-align:top;overflow-wrap:anywhere}
+th{background:#faf6fc}
+@media (max-width:420px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Digital Billboard vs Creator Billboard Slots</h1>
+      <div class="g">
+        <label>Campaign budget ($)
+          <input id="d-budget" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 10000" />
+        </label>
+        <label>Street billboard CPM ($)
+          <input id="d-dooh" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 8" />
+        </label>
+        <label>Creator slot CPM ($)
+          <input id="d-cr" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20" />
+        </label>
+      </div>
+      <div class="out" aria-live="polite">
+        <div><span>Street digital billboard impressions</span><strong id="d-o1">–</strong></div>
+        <div><span>Creator billboard slot views</span><strong id="d-o2">–</strong></div>
+      </div>
+      <table>
+        <thead><tr><th>Factor</th><th>Street DOOH</th><th>Creator slots</th></tr></thead>
+        <tbody>
+          <tr><td>Audience</td><td>People passing a screen</td><td>A creator's niche audience</td></tr>
+          <tr><td>Lifetime</td><td>Ends with the flight</td><td>Videos keep being watched</td></tr>
+          <tr><td>Tracking</td><td>Estimated impressions</td><td>Views, links and codes</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Estimates use your own budget and CPM assumptions. Illustrative planning only.</p>
+      <a class="pw" href="https://billboardslots.com/" target="_blank" rel="noopener">Powered by billboardslots.com</a>
+    </div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function n(id) { var v = $(id).value.trim(); if (v === '') return null; var x = Number(v); return isFinite(x) && x > 0 ? x : null; }
+  function f(v) { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(v); }
+  function calc() {
+    var b = n('d-budget'), d = n('d-dooh'), c = n('d-cr');
+    $('d-o1').textContent = (b !== null && d !== null) ? f(b / d * 1000) : '–';
+    $('d-o2').textContent = (b !== null && c !== null) ? f(b / c * 1000) : '–';
+  }
+  ['d-budget', 'd-dooh', 'd-cr'].forEach(function (id) { $(id).addEventListener('input', calc); });
+  calc();
+})();
+</script>
+  </body>
+</html>

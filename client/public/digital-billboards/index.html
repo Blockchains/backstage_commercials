@@ -250,13 +250,13 @@
         <section aria-labelledby="cities-h">
           <h2 id="cities-h">Digital billboard costs by city and landmark</h2>
           <div class="sp-filters" id="db-filters" aria-label="Filter cities by region">
-<div class="sp-filter-row"><span class="sp-filter-label">Region</span><button type="button" class="sp-pill is-on" data-region="">All regions</button><button type="button" class="sp-pill" data-region="UK and Ireland">UK and Ireland</button><button type="button" class="sp-pill" data-region="North America">North America</button><button type="button" class="sp-pill" data-region="Europe">Europe</button><button type="button" class="sp-pill" data-region="Middle East, Asia and Pacific">Middle East, Asia and Pacific</button></div>
+<div class="sp-filter-row"><span class="sp-filter-label">Region</span><button type="button" class="sp-pill is-on" data-region="">All regions</button><button type="button" class="sp-pill" data-region="North America">North America</button><button type="button" class="sp-pill" data-region="UK">UK</button><button type="button" class="sp-pill" data-region="Europe">Europe</button><button type="button" class="sp-pill" data-region="APAC &amp; LATAM">APAC &amp; LATAM</button></div>
 </div>
 <div class="sp-search"><label class="ad-search-label" for="db-search">Search cities and landmarks</label><input id="db-search" type="search" placeholder="e.g. London or Times Square" autocomplete="off" /></div>
 <p class="sp-count-row" id="db-count" role="status"></p>
 <div class="tg-hub-tools" id="db-grid">
-  <a class="tg-tool-card db-card" data-region="UK and Ireland" data-name="london united kingdom" href="/digital-billboards/cities/london/"><strong>London digital billboards</strong><span>UK and Ireland · United Kingdom</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="UK and Ireland" data-name="piccadilly circus united kingdom" href="/digital-billboards/cities/piccadilly-circus/"><strong>Piccadilly Circus digital billboards</strong><span>UK and Ireland · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="london united kingdom" href="/digital-billboards/cities/london/"><strong>London digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="piccadilly circus united kingdom" href="/digital-billboards/cities/piccadilly-circus/"><strong>Piccadilly Circus digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="North America" data-name="new york united states" href="/digital-billboards/cities/new-york/"><strong>New York digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="North America" data-name="times square united states" href="/digital-billboards/cities/times-square/"><strong>Times Square digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="North America" data-name="los angeles united states" href="/digital-billboards/cities/los-angeles/"><strong>Los Angeles digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
@@ -272,15 +272,39 @@
   <a class="tg-tool-card db-card" data-region="North America" data-name="seattle united states" href="/digital-billboards/cities/seattle/"><strong>Seattle digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="North America" data-name="toronto canada" href="/digital-billboards/cities/toronto/"><strong>Toronto digital billboards</strong><span>North America · Canada</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="North America" data-name="vancouver canada" href="/digital-billboards/cities/vancouver/"><strong>Vancouver digital billboards</strong><span>North America · Canada</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="UK and Ireland" data-name="manchester united kingdom" href="/digital-billboards/cities/manchester/"><strong>Manchester digital billboards</strong><span>UK and Ireland · United Kingdom</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="UK and Ireland" data-name="birmingham united kingdom" href="/digital-billboards/cities/birmingham/"><strong>Birmingham digital billboards</strong><span>UK and Ireland · United Kingdom</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="UK and Ireland" data-name="edinburgh united kingdom" href="/digital-billboards/cities/edinburgh/"><strong>Edinburgh digital billboards</strong><span>UK and Ireland · United Kingdom</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="Middle East, Asia and Pacific" data-name="dubai united arab emirates" href="/digital-billboards/cities/dubai/"><strong>Dubai digital billboards</strong><span>Middle East, Asia and Pacific · United Arab Emirates</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="Middle East, Asia and Pacific" data-name="sydney australia" href="/digital-billboards/cities/sydney/"><strong>Sydney digital billboards</strong><span>Middle East, Asia and Pacific · Australia</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="Middle East, Asia and Pacific" data-name="melbourne australia" href="/digital-billboards/cities/melbourne/"><strong>Melbourne digital billboards</strong><span>Middle East, Asia and Pacific · Australia</span><em>Open →</em></a>
-  <a class="tg-tool-card db-card" data-region="Middle East, Asia and Pacific" data-name="singapore singapore" href="/digital-billboards/cities/singapore/"><strong>Singapore digital billboards</strong><span>Middle East, Asia and Pacific · Singapore</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="manchester united kingdom" href="/digital-billboards/cities/manchester/"><strong>Manchester digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="birmingham united kingdom" href="/digital-billboards/cities/birmingham/"><strong>Birmingham digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="edinburgh united kingdom" href="/digital-billboards/cities/edinburgh/"><strong>Edinburgh digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="dubai united arab emirates" href="/digital-billboards/cities/dubai/"><strong>Dubai digital billboards</strong><span>APAC &amp; LATAM · United Arab Emirates</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="sydney australia" href="/digital-billboards/cities/sydney/"><strong>Sydney digital billboards</strong><span>APAC &amp; LATAM · Australia</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="melbourne australia" href="/digital-billboards/cities/melbourne/"><strong>Melbourne digital billboards</strong><span>APAC &amp; LATAM · Australia</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="singapore singapore" href="/digital-billboards/cities/singapore/"><strong>Singapore digital billboards</strong><span>APAC &amp; LATAM · Singapore</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="Europe" data-name="berlin germany" href="/digital-billboards/cities/berlin/"><strong>Berlin digital billboards</strong><span>Europe · Germany</span><em>Open →</em></a>
   <a class="tg-tool-card db-card" data-region="Europe" data-name="paris france" href="/digital-billboards/cities/paris/"><strong>Paris digital billboards</strong><span>Europe · France</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="houston united states" href="/digital-billboards/cities/houston/"><strong>Houston digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="phoenix united states" href="/digital-billboards/cities/phoenix/"><strong>Phoenix digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="philadelphia united states" href="/digital-billboards/cities/philadelphia/"><strong>Philadelphia digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="denver united states" href="/digital-billboards/cities/denver/"><strong>Denver digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="nashville united states" href="/digital-billboards/cities/nashville/"><strong>Nashville digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="orlando united states" href="/digital-billboards/cities/orlando/"><strong>Orlando digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="san diego united states" href="/digital-billboards/cities/san-diego/"><strong>San Diego digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="washington dc united states" href="/digital-billboards/cities/washington-dc/"><strong>Washington DC digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="detroit united states" href="/digital-billboards/cities/detroit/"><strong>Detroit digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="minneapolis united states" href="/digital-billboards/cities/minneapolis/"><strong>Minneapolis digital billboards</strong><span>North America · United States</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="North America" data-name="montreal canada" href="/digital-billboards/cities/montreal/"><strong>Montreal digital billboards</strong><span>North America · Canada</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="glasgow united kingdom" href="/digital-billboards/cities/glasgow/"><strong>Glasgow digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="leeds united kingdom" href="/digital-billboards/cities/leeds/"><strong>Leeds digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="bristol united kingdom" href="/digital-billboards/cities/bristol/"><strong>Bristol digital billboards</strong><span>UK · United Kingdom</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="UK" data-name="dublin ireland" href="/digital-billboards/cities/dublin/"><strong>Dublin digital billboards</strong><span>UK · Ireland</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="Europe" data-name="amsterdam netherlands" href="/digital-billboards/cities/amsterdam/"><strong>Amsterdam digital billboards</strong><span>Europe · Netherlands</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="Europe" data-name="madrid spain" href="/digital-billboards/cities/madrid/"><strong>Madrid digital billboards</strong><span>Europe · Spain</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="Europe" data-name="milan italy" href="/digital-billboards/cities/milan/"><strong>Milan digital billboards</strong><span>Europe · Italy</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="tokyo japan" href="/digital-billboards/cities/tokyo/"><strong>Tokyo digital billboards</strong><span>APAC &amp; LATAM · Japan</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="seoul south korea" href="/digital-billboards/cities/seoul/"><strong>Seoul digital billboards</strong><span>APAC &amp; LATAM · South Korea</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="mumbai india" href="/digital-billboards/cities/mumbai/"><strong>Mumbai digital billboards</strong><span>APAC &amp; LATAM · India</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="sao paulo brazil" href="/digital-billboards/cities/sao-paulo/"><strong>Sao Paulo digital billboards</strong><span>APAC &amp; LATAM · Brazil</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="mexico city mexico" href="/digital-billboards/cities/mexico-city/"><strong>Mexico City digital billboards</strong><span>APAC &amp; LATAM · Mexico</span><em>Open →</em></a>
+  <a class="tg-tool-card db-card" data-region="APAC &amp; LATAM" data-name="auckland new zealand" href="/digital-billboards/cities/auckland/"><strong>Auckland digital billboards</strong><span>APAC &amp; LATAM · New Zealand</span><em>Open →</em></a>
 </div>
 <p class="sp-empty" id="db-empty" hidden>No cities match. Try another region or search term.</p>
 <script>
@@ -376,6 +400,10 @@
           <a href="/for-agencies/">For agencies</a>
           <a href="/digital-billboards/">Digital billboards</a>
           <a href="/creator-billboard-slots/">Creator billboard slots</a>
+          <a href="/templates/">Templates</a>
+          <a href="/industries/">Industries</a>
+          <a href="/embed/">Embed widgets</a>
+          <a href="/tools/slot-preview-mockup/">Slot mockup generator</a>
           <a href="/#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>

@@ -608,6 +608,10 @@ function Footer({ showCounter }) {
           <a href={BASE + "for-agencies/"}>For agencies</a>
           <a href={BASE + "digital-billboards/"}>Digital billboards</a>
           <a href={BASE + "creator-billboard-slots/"}>Creator billboard slots</a>
+          <a href={BASE + "templates/"}>Templates</a>
+          <a href={BASE + "industries/"}>Industries</a>
+          <a href={BASE + "embed/"}>Embed widgets</a>
+          <a href={BASE + "tools/slot-preview-mockup/"}>Slot mockup generator</a>
           <a href="#try">Try it</a>
         </div>
         <div>AI brand placement for creators and influencers</div>
@@ -649,6 +653,10 @@ function GuidesLinks() {
             <li><a href={BASE + "for-agencies/"}>Billboard Slots for agencies</a></li>
             <li><a href={BASE + "digital-billboards/"}>Digital billboard slots: costs, cities and buying guide</a></li>
             <li><a href={BASE + "creator-billboard-slots/"}>Digital Creator Content Billboard Slots guide</a></li>
+            <li><a href={BASE + "templates/"}>Free creator and agency sponsorship templates</a></li>
+            <li><a href={BASE + "industries/"}>Industry buying guides for creator billboard slots</a></li>
+            <li><a href={BASE + "embed/"}>Free embeddable widgets and sponsor badges</a></li>
+            <li><a href={BASE + "tools/slot-preview-mockup/"}>Creator background billboard mockup generator</a></li>
           </ul>
         </div>
         <div>
