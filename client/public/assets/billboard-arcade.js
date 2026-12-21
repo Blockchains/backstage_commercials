@@ -42,6 +42,7 @@
   var S = lsGet("bs-arcade-v2", null) || {};
   S.spins = S.spins || 0; S.wins = S.wins || 0; S.streak = S.streak || 0; S.best = S.best || 0;
   S.unclaimed = S.unclaimed || 0; S.banked = S.banked || 0;
+  if (S.unclaimed > 0) { S.banked += S.unclaimed; S.unclaimed = 0; } // v7: wins auto-bank
   function save() { lsSet("bs-arcade-v2", S); }
   var turbo = lsGet("bs-arcade-turbo", false) === true;
   var DROP_TEXT = "<b>Upload ad image or logo (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG";
@@ -67,14 +68,14 @@
           '<div class="bsa-pill"><b id="bsa-spins" data-testid="spin-count">0</b><span>Spins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-wins" data-testid="win-count">0</b><span>Wins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Win Streak</span></div>' +
-          '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Redeem a banked ad"><b id="bsa-banked-n">0</b><span>Banked</span></button>' +
+          '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Launch or manage banked ads"><b id="bsa-banked-n">0</b><span>Banked</span><span class="bsa-plus" id="bsa-plus" aria-hidden="true">+1 BANKED!</span></button>' +
         '</div>' +
         '<p class="bsa-result" id="bsa-result" role="status" aria-live="polite">Unlimited spins, 24/7. Match 3 symbols to win a billboard slot.</p>' +
         '<div class="bsa-controls">' +
-          '<button type="button" class="bsa-chip" id="bsa-turbo" aria-pressed="false">Turbo: Off</button>' +
-          '<button type="button" class="bsa-chip" id="bsa-sound" aria-pressed="false">Sound: Off</button>' +
-          '<button type="button" class="bsa-chip" id="bsa-share">Share</button>' +
-          '<button type="button" class="bsa-chip" id="bsa-claim-open" hidden>Claim Your Win</button>' +
+          '<button type="button" class="bsa-chip" id="bsa-turbo" aria-pressed="false"><span aria-hidden="true">⚡</span> Turbo<span class="bsa-chip-state">: Off</span></button>' +
+          '<button type="button" class="bsa-chip" id="bsa-sound" aria-pressed="false"><span aria-hidden="true">🔊</span> Sound<span class="bsa-chip-state">: Off</span></button>' +
+          '<button type="button" class="bsa-chip" id="bsa-share"><span aria-hidden="true">↗</span> Share</button>' +
+          '<button type="button" class="bsa-chip bsa-claim" id="bsa-claim-open" data-testid="claim-button"><span aria-hidden="true">★</span> Claim<span class="bsa-claim-n" id="bsa-claim-n"></span></button>' +
         '</div>' +
       '</div>' +
     '</section>' +
@@ -93,7 +94,7 @@
       '<h3 id="bsa-modal-h">JACKPOT! <span class="g">YOU WON A BILLBOARD SLOT</span></h3>' +
       '<div class="bsa-tabs" role="tablist">' +
         '<button type="button" class="bsa-tab" role="tab" id="bsa-tab-launch" aria-selected="true" aria-controls="bsa-pane-launch">Launch Live Now</button>' +
-        '<button type="button" class="bsa-tab" role="tab" id="bsa-tab-bank" aria-selected="false" aria-controls="bsa-pane-bank">Bank for Later</button>' +
+        '<button type="button" class="bsa-tab" role="tab" id="bsa-tab-bank" aria-selected="false" aria-controls="bsa-pane-bank">Save Banked Credits</button>' +
       '</div>' +
       '<div id="bsa-pane-launch" role="tabpanel">' +
         '<div id="bsa-launch-form">' +
@@ -127,14 +128,14 @@
         '</div>' +
       '</div>' +
       '<div id="bsa-pane-bank" role="tabpanel" hidden>' +
-        '<p>Save this win as an ad credit and launch it whenever you like. Keep spinning 24/7 to stack more Banked Ads.</p>' +
+        '<p>Every jackpot is banked automatically. Register once to save your name and email with your stacked Banked Ads, then launch them whenever you like.</p>' +
         '<form class="bsa-form" id="bsa-reg-form" novalidate>' +
           '<label>Name or handle<input id="bsa-r-name" type="text" maxlength="40" placeholder="e.g. @yourhandle" autocomplete="nickname" /></label>' +
           '<label>Email<input id="bsa-r-email" type="email" inputmode="email" maxlength="120" placeholder="e.g. you@example.com" autocomplete="email" /></label>' +
           '<p class="bsa-err" id="bsa-r-err" role="alert"></p>' +
         '</form>' +
         '<p id="bsa-reg-known" hidden></p>' +
-        '<button type="button" class="bsa-btn bsa-btn-lime" id="bsa-bank-btn" data-testid="bank-credit">Bank This Ad Credit (+1)</button>' +
+        '<button type="button" class="bsa-btn bsa-btn-lime" id="bsa-bank-btn" data-testid="bank-credit">Save / Register Banked Credits</button>' +
         '<p style="margin-top:12px">Banked Ads: <span class="bsa-bank-count" id="bsa-bank-total">0</span></p>' +
         '<div class="bsa-done-actions">' +
           '<button type="button" class="bsa-btn bsa-btn-ghost" id="bsa-receipt">Download Credit Receipt (JSON)</button>' +
@@ -332,6 +333,7 @@
   }).catch(function () { renderBoard(); });
 
   /* ---------------- v4: 60fps canvas motion-video backdrop ---------------- */
+  var pendingScene = null;
   var motion = { canvas: null, ctx: null, w: 0, h: 0, dpr: 1, theme: "tech", accent: "#4285F4", t0: 0, start: 0, frames: 0, raf: 0, reduce: false, visible: true, parts: [] };
   function themeFor(slot) {
     if (slot.kind === "winner") return "winner";
@@ -488,6 +490,7 @@
   }
   function motionKick() { if (!motion.raf) motion.raf = requestAnimationFrame(motionLoop); }
   function setMotionScene(slot) {
+    if (!motion || !motion.canvas) { pendingScene = slot; return; } // called before the canvas engine is initialised
     motion.theme = themeFor(slot); motion.accent = safeAccent(slot.accent); motion.t0 = performance.now();
     motion.canvas.setAttribute("data-theme", motion.theme);
     motionKick();
@@ -505,7 +508,7 @@
     else window.addEventListener("resize", motionSize);
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { motion.visible = es[0].isIntersecting; if (motion.visible) motionKick(); }).observe(stage);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) motionKick(); });
-    setMotionScene(SEED);
+    setMotionScene(pendingScene || (pool[idx]) || SEED);
   }
 
   /* commercial countdown synced with the rotation progress bar */
@@ -529,8 +532,8 @@
     } catch { /* audio unavailable */ }
   }
   function labels() {
-    $("bsa-sound").textContent = soundOn ? "Sound: On" : "Sound: Off"; $("bsa-sound").setAttribute("aria-pressed", String(soundOn));
-    $("bsa-turbo").textContent = turbo ? "Turbo: On" : "Turbo: Off"; $("bsa-turbo").setAttribute("aria-pressed", String(turbo));
+    $("bsa-sound").innerHTML = '<span aria-hidden="true">' + (soundOn ? "🔊" : "🔇") + '</span> Sound<span class="bsa-chip-state">' + (soundOn ? ": On" : ": Off") + '</span>'; $("bsa-sound").setAttribute("aria-pressed", String(soundOn));
+    $("bsa-turbo").innerHTML = '<span aria-hidden="true">⚡</span> Turbo<span class="bsa-chip-state">' + (turbo ? ": On" : ": Off") + '</span>'; $("bsa-turbo").setAttribute("aria-pressed", String(turbo));
   }
   labels();
   $("bsa-sound").addEventListener("click", function () { soundOn = !soundOn; lsSet("bs-spin-sound", soundOn); labels(); tone(660, 0.08); });
@@ -543,7 +546,17 @@
     $("bsa-streak").textContent = String(S.streak);
     $("bsa-banked-n").textContent = String(S.banked);
     $("bsa-bank-total").textContent = String(S.banked);
-    $("bsa-claim-open").hidden = !(S.unclaimed > 0);
+    var claim = $("bsa-claim-open");
+    $("bsa-claim-n").textContent = S.banked > 0 ? " (" + S.banked + ")" : "";
+    claim.classList.toggle("has-banked", S.banked > 0);
+    claim.disabled = !(S.banked > 0);
+    claim.setAttribute("aria-label", S.banked > 0 ? "Claim " + S.banked + " banked ad" + (S.banked > 1 ? "s" : "") : "Claim: no banked ads yet");
+  }
+  function flashBanked() {
+    var pill = $("bsa-banked"); var plus = $("bsa-plus");
+    pill.classList.remove("is-flash"); plus.classList.remove("is-on"); void pill.offsetWidth;
+    pill.classList.add("is-flash"); plus.classList.add("is-on");
+    clearTimeout(flashBanked.t); flashBanked.t = setTimeout(function () { pill.classList.remove("is-flash"); plus.classList.remove("is-on"); }, 1800);
   }
   function result(msg, kind) { var r = $("bsa-result"); r.textContent = msg; r.classList.toggle("is-win", kind === "win"); r.classList.toggle("is-hot", kind === "hot"); }
 
@@ -633,17 +646,17 @@
   function finish(outcome) {
     spinning = false;
     if (outcome.kind === "jackpot") {
-      S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak); S.unclaimed += 1; save();
+      S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak); S.banked += 1; save();
       var machine = $("bsa-machine");
       machine.classList.add("is-jackpot");
       outcome.winRows.forEach(function (row) {
         machine.classList.add("win-row-" + row);
         for (var c = 0; c < 3; c++) reels[row * 3 + c].classList.add("is-win");
       });
-      result(outcome.winRows.length > 1 ? "DOUBLE JACKPOT! Both paylines hit. You won a billboard slot!" : "JACKPOT! " + (outcome.winRows[0] === 0 ? "Top" : "Bottom") + " line: three matching symbols. You won a billboard slot!", "win");
+      result("JACKPOT! +1 BANKED · Banked: " + S.banked + " · Keep spinning!", "win");
+      flashBanked();
       [523, 659, 784, 1046, 1318, 1568].forEach(function (f, i) { tone(f, 0.22, "triangle", i * 0.1, 0.15); });
       confetti(220);
-      openModal("launch", false);
     } else if (outcome.nearMiss) {
       S.streak = 0; save();
       result("SO CLOSE! 2/3 MATCH — SPIN AGAIN", "hot");
@@ -701,12 +714,12 @@
     $("bsa-pane-launch").hidden = !launch;
     $("bsa-pane-bank").hidden = launch;
   }
-  function openModal(tab, redeem) {
-    launchMode = redeem ? "redeem" : "win";
+  function openModal(tab, _redeem) {
+    launchMode = "redeem";
     modal.hidden = false;
     $("bsa-launch-form").hidden = false; $("bsa-launch-done").hidden = true;
-    $("bsa-modal-h").innerHTML = redeem ? 'REDEEM <span class="g">YOUR BANKED AD</span>' : 'JACKPOT! <span class="g">YOU WON A BILLBOARD SLOT</span>';
-    $("bsa-tab-bank").hidden = !!redeem;
+    $("bsa-modal-h").innerHTML = 'YOUR <span class="g">BANKED ADS: ' + S.banked + '</span>';
+    $("bsa-tab-bank").hidden = false;
     setTab(tab || "launch");
     refreshBankPane();
     renderHud();
@@ -719,7 +732,10 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
   $("bsa-tab-launch").addEventListener("click", function () { setTab("launch"); });
   $("bsa-tab-bank").addEventListener("click", function () { setTab("bank"); });
-  $("bsa-claim-open").addEventListener("click", function () { openModal("launch", false); });
+  $("bsa-claim-open").addEventListener("click", function () {
+    if (S.banked > 0) openModal("launch", true);
+    else result("No banked ads yet. Hit a jackpot to bank one.", "hot");
+  });
   $("bsa-banked").addEventListener("click", function () {
     if (S.banked > 0) openModal("launch", true);
     else if (S.unclaimed > 0) openModal("bank", false);
@@ -790,7 +806,7 @@
     e.preventDefault();
     var brand = clean($("bsa-c-brand").value, 40), headline = clean($("bsa-c-headline").value, 55), url = safeUrl($("bsa-c-url").value);
     var err = "";
-    if (launchMode === "redeem" ? S.banked <= 0 : S.unclaimed <= 0) err = "No win or banked ad available. Spin to win a slot.";
+    if (S.banked <= 0) err = "No win or banked ad available. Spin to win a slot.";
     else if (!brand) err = "Enter your brand or project name.";
     else if (!headline) err = "Enter a short ad headline.";
     else if (!url) err = "Enter a full destination URL starting with https://";
@@ -852,13 +868,14 @@
     var p = profile();
     $("bsa-reg-form").hidden = !!p;
     $("bsa-reg-known").hidden = !p;
-    if (p) $("bsa-reg-known").textContent = "Registered as " + p.name + ". One click banks this credit.";
+    if (p) $("bsa-reg-known").textContent = "Registered as " + p.name + ". Your banked credits are saved to this registration.";
     $("bsa-bank-total").textContent = String(S.banked);
-    $("bsa-bank-btn").disabled = !(S.unclaimed > 0);
-    $("bsa-bank-status").textContent = S.unclaimed > 0 ? "" : (S.banked > 0 ? "No unclaimed win right now. Redeem a banked ad from the Banked Ads pill." : "Spin to hit a jackpot, then bank it here.");
+    $("bsa-bank-btn").disabled = !(S.banked > 0) || !!p;
+    $("bsa-bank-btn").textContent = p ? "Banked Credits Registered" : "Save / Register Banked Credits";
+    $("bsa-bank-status").textContent = S.banked > 0 ? "" : "No banked ads yet. Every jackpot is banked automatically.";
   }
   $("bsa-bank-btn").addEventListener("click", function () {
-    if (!(S.unclaimed > 0)) { refreshBankPane(); return; }
+    if (!(S.banked > 0) || profile()) { refreshBankPane(); return; }
     var p = profile();
     if (!p) {
       var name = clean($("bsa-r-name").value, 40), email = String($("bsa-r-email").value || "").trim();
@@ -870,11 +887,10 @@
       p = { name: name, email: email, registeredAt: new Date().toISOString() };
       lsSet("bs-arcade-profile", p);
     }
-    S.unclaimed -= 1; S.banked += 1; save(); renderHud();
     refreshBankPane();
-    $("bsa-bank-status").textContent = "Ad credit banked. Banked Ads: " + S.banked + ". Keep spinning to stack more!";
+    $("bsa-bank-status").textContent = "Registered. Banked Ads saved: " + S.banked + ". Keep spinning to stack more!";
     confetti(80);
-    postWebhook({ type: "banked_ad_credit", source: SITE + "/win-a-slot/", submittedAt: new Date().toISOString(), profile: p, banked: S.banked });
+    postWebhook({ type: "banked_ad_credit_registration", source: SITE + "/win-a-slot/", submittedAt: new Date().toISOString(), profile: p, banked: S.banked });
   });
   $("bsa-receipt").addEventListener("click", function () {
     downloadJson("billboard-slots-credit-receipt.json", { type: "banked_ad_credit_receipt", issuedAt: new Date().toISOString(), profile: profile(), banked: S.banked, wins: S.wins, spins: S.spins });

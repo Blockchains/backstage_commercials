@@ -373,3 +373,29 @@ button.bsa-pill b { color: var(--l); }
   .bsa-reels-6 .bsa-reel { height: 56px; font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .bsa-reels-6 .bsa-reel.is-win { animation: none; } }
+
+/* ---------- v7: single-row control bar, compact result, +1 BANKED flash ---------- */
+.bsa-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-wrap: nowrap; align-items: stretch; }
+.bsa-controls .bsa-chip { width: 100%; min-width: 0; padding: 5px 6px; gap: 4px; white-space: nowrap; overflow: hidden; font-size: 12.5px; }
+.bsa-controls .bsa-chip:disabled { opacity: .55; cursor: default; }
+.bsa-claim.has-banked { color: #fff; border-color: #F02B9E; background: linear-gradient(90deg, rgba(142,47,227,.85), rgba(240,43,158,.85));
+  box-shadow: 0 0 14px rgba(240,43,158,.65), 0 0 22px rgba(201,242,58,.25); animation: bsa-claimglow 1.8s ease-in-out infinite; }
+@keyframes bsa-claimglow { 50% { box-shadow: 0 0 22px rgba(201,242,58,.75), 0 0 30px rgba(240,43,158,.7); } }
+.bsa-result { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; min-height: 18px; line-height: 18px; }
+.bsa-pill { position: relative; }
+.bsa-plus { position: absolute; left: 50%; top: -10px; transform: translate(-50%, 6px) scale(.8); opacity: 0; pointer-events: none; white-space: nowrap;
+  font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #221533; background: var(--l); padding: 2px 7px; border-radius: 999px; box-shadow: 0 0 14px rgba(201,242,58,.9); z-index: 3; }
+.bsa-plus.is-on { animation: bsa-plus 1.8s ease-out both; }
+@keyframes bsa-plus { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -4px) scale(1.08); } 75% { opacity: 1; transform: translate(-50%, -10px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -22px) scale(.95); } }
+#bsa-banked.is-flash { animation: bsa-bankflash .45s ease 3 alternate; }
+@keyframes bsa-bankflash { to { box-shadow: 0 0 0 2px var(--l), 0 0 26px rgba(201,242,58,.9); } }
+@media (max-width: 480px) {
+  .bsa-controls { gap: 4px; }
+  .bsa-controls .bsa-chip { font-size: 11.5px; padding: 5px 3px; gap: 3px; }
+  .bsa-chip-state { display: none; }
+}
+@media (max-width: 340px) {
+  .bsa-controls .bsa-chip { font-size: 11px; }
+  .bsa-controls .bsa-chip > span[aria-hidden] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bsa-claim.has-banked, .bsa-plus.is-on, #bsa-banked.is-flash { animation: none; } .bsa-plus.is-on { opacity: 1; transform: translate(-50%, -6px); } }
