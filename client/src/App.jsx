@@ -555,6 +555,8 @@ function Footer({ showCounter }) {
           <a href={BASE + "for-brands/"}>For brands</a>
           <a href={BASE + "platforms/"}>Platforms</a>
           <a href={BASE + "glossary/"}>Glossary</a>
+          <a href={BASE + "tools/"}>Free tools</a>
+          <a href={BASE + "tools/sponsorship-calculator/"}>Sponsorship calculator</a>
           <a href={BASE + "tools/creator-rate-calculator/"}>Rate calculator</a>
           <a href="#try">Try it</a>
         </div>
@@ -586,6 +588,12 @@ function GuidesLinks() {
             <li><a href={BASE + "verticals/"}>Product placement ideas by creator niche</a></li>
             <li><a href={BASE + "glossary/"}>Video advertising and product placement glossary</a></li>
             <li><a href={BASE + "tools/creator-rate-calculator/"}>Creator rate calculator for brand deals</a></li>
+            <li><a href={BASE + "tools/"}>Free creator tools</a></li>
+            <li><a href={BASE + "tools/sponsorship-calculator/"}>Sponsorship and background placement rate calculator</a></li>
+            <li><a href={BASE + "tools/media-kit-generator/"}>Creator media kit and background slot card generator</a></li>
+            <li><a href={BASE + "tools/pitch-email-generator/"}>Brand sponsorship pitch email generator</a></li>
+            <li><a href={BASE + "niches/"}>Background billboard slots by creator niche</a></li>
+            <li><a href={BASE + "compare/"}>Creator sponsorship and monetization comparisons</a></li>
           </ul>
         </div>
         <div>

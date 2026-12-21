@@ -262,9 +262,10 @@ def head(title, desc, canonical, og_type, jsonld, published=False, og=None, og_a
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="{BASE}favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="16x16" href="{BASE}favicon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="{BASE}favicon-32.png" />
+    <link rel="icon" href="{BASE}favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="{BASE}icon-48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="{BASE}favicon-16.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="{BASE}favicon-32.png?v=2" />
     <link rel="icon" type="image/png" sizes="192x192" href="{BASE}icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="{BASE}apple-touch-icon.png" />
     <link rel="manifest" href="{BASE}site.webmanifest" />
@@ -336,6 +337,8 @@ def footer():
           <a href="{BASE}for-brands/">For brands</a>
           <a href="{BASE}platforms/">Platforms</a>
           <a href="{BASE}glossary/">Glossary</a>
+          <a href="{BASE}tools/">Free tools</a>
+          <a href="{BASE}tools/sponsorship-calculator/">Sponsorship calculator</a>
           <a href="{BASE}tools/creator-rate-calculator/">Rate calculator</a>
           <a href="{BASE}#try">Try it</a>
         </div>

@@ -452,7 +452,7 @@ def header():
 
 FOOTER_LINKS = [("/#how", "How it works"), ("/#features", "Features"), ("/whitepaper/", "Whitepaper"), ("/blog/", "Blog"),
                 ("/for-creators/", "For creators"), ("/for-brands/", "For brands"), ("/platforms/", "Platforms"),
-                ("/verticals/", "Niches"), ("/glossary/", "Glossary"), ("/tools/creator-rate-calculator/", "Rate calculator"),
+                ("/verticals/", "Niches"), ("/glossary/", "Glossary"), ("/tools/", "Free tools"), ("/tools/sponsorship-calculator/", "Sponsorship calculator"), ("/tools/creator-rate-calculator/", "Rate calculator"),
                 ("/#try", "Try it")]
 
 
@@ -604,9 +604,10 @@ def render(p):
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
