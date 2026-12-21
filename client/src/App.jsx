@@ -507,6 +507,35 @@ function Landing({ onSampleDemo }) {
   );
 }
 
+// Visitor counter: Abacus first, then a public backup counter, then a local per-browser count.
+// The displayed number never drops below the baseline or below the highest count this browser has seen.
+const VISIT_BASELINE = 110;
+const VISIT_TIMEOUT_MS = 3500;
+const VISIT_MAX_KEY = "bs-visit-max";
+const VISIT_LOCAL_KEY = "bs-visit-local";
+const BACKUP_COUNTER = "https://countapi.mileshilliard.com/api/v1/";
+
+function readStoredCount(key) {
+  try { const n = Number(localStorage.getItem(key)); return Number.isFinite(n) && n > 0 ? n : 0; } catch { return 0; }
+}
+function writeStoredCount(key, n) {
+  try { localStorage.setItem(key, String(n)); } catch { /* storage unavailable */ }
+}
+
+async function fetchCount(url, pick) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), VISIT_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error("counter unavailable");
+    const value = pick(await res.json());
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new Error("counter unavailable");
+    return value;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 let visitRequest = null;
 function loadVisits() {
   if (!visitRequest) {
@@ -514,12 +543,26 @@ function loadVisits() {
       const key = "bs-visit-counted";
       let counted = false;
       try { counted = sessionStorage.getItem(key) === "1"; } catch { /* storage unavailable */ }
-      const res = await fetch("https://abacus.jasoncameron.dev/" + (counted ? "get" : "hit") + "/billboardslots.com/homepage");
-      if (!res.ok) throw new Error("counter unavailable");
-      const data = await res.json();
-      if (typeof data.value !== "number") throw new Error("counter unavailable");
+      const action = counted ? "get" : "hit";
+      let value = null;
+      try {
+        value = await fetchCount("https://abacus.jasoncameron.dev/" + action + "/billboardslots.com/homepage", (d) => d.value);
+      } catch {
+        try {
+          // Backup counter starts from 1, so add the baseline to keep the series continuous.
+          const backup = await fetchCount(BACKUP_COUNTER + action + "/billboardslots-com-homepage", (d) => d.value);
+          value = VISIT_BASELINE + backup;
+        } catch {
+          let local = Math.max(readStoredCount(VISIT_LOCAL_KEY), VISIT_BASELINE, readStoredCount(VISIT_MAX_KEY));
+          if (!counted) local += 1;
+          writeStoredCount(VISIT_LOCAL_KEY, local);
+          value = local;
+        }
+      }
       if (!counted) { try { sessionStorage.setItem(key, "1"); } catch { /* storage unavailable */ } }
-      return data.value;
+      const shown = Math.max(value, VISIT_BASELINE, readStoredCount(VISIT_MAX_KEY));
+      writeStoredCount(VISIT_MAX_KEY, shown);
+      return shown;
     })();
   }
   return visitRequest;
