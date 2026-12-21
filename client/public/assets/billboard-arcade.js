@@ -6,6 +6,7 @@
   if (!root || root.getAttribute("data-ready")) return;
   root.setAttribute("data-ready", "1");
   var MODE = root.getAttribute("data-mode") || "full";
+  var SEED = { id: "google", kind: "brand", brand: "Google", tagline: "Search, AI and cloud", category: "Tech", url: "https://www.google.com/", accent: "#4285F4" };
   var CFG = window.BS_MONETIZATION || {};
   var EMAIL = CFG.contactEmail || "hello@billboardslots.com";
   var WEBHOOK = String(CFG.webhookUrl || "").trim();
@@ -43,19 +44,23 @@
   S.unclaimed = S.unclaimed || 0; S.banked = S.banked || 0;
   function save() { lsSet("bs-arcade-v2", S); }
   var turbo = lsGet("bs-arcade-turbo", false) === true;
+  var DROP_TEXT = "<b>Upload ad image or logo (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG";
   var soundOn = lsGet("bs-spin-sound", false) === true;
 
   /* ---------------- markup ---------------- */
   var wrap = el("div", "bsa bsa-v2");
   wrap.innerHTML =
     '<div class="bsa-top">' +
-      '<h2 class="bsa-title">Spin to Win a <span class="g">Billboard Slot</span> · Unlimited Free Spins</h2>' +
+      '<h2 class="bsa-title">Spin to Win a <span class="g">Billboard Slot</span></h2>' +
       '<div class="bsa-top-actions"><a class="bsa-top-link bsa-top-book" href="/book/">Book Guaranteed Slot</a>' +
       (MODE === "home" ? '<a class="bsa-top-link bsa-top-full" href="/win-a-slot/">Full-Screen Arcade</a>' : '') + '</div>' +
     '</div>' +
-    '<section class="bsa-board" id="bsa-board" data-testid="streaming-billboard" aria-label="Streaming digital billboard">' +
-      '<div class="bsa-board-bar"><span class="bsa-live" id="bsa-live">LIVE · 100 BRANDS</span><span class="bsa-board-hint">Hover to pause · Click any brand to visit</span></div>' +
-      '<div class="bsa-rows"><div class="bsa-row bsa-row-a" id="bsa-row-a"></div><div class="bsa-row bsa-row-b" id="bsa-row-b"></div></div>' +
+    '<section class="bsa-board bsa-v3" id="bsa-board" data-testid="streaming-billboard" aria-label="Live digital billboard showing one ad at a time">' +
+      '<div class="bsa-board-bar"><span class="bsa-live" id="bsa-live" data-testid="live-pill">LIVE · AD 1 / 100</span>' +
+        '<span class="bsa-board-tools"><span class="bsa-board-hint">Tap the ad to visit · Hover to pause</span>' +
+        '<button type="button" class="bsa-nav" id="bsa-prev" aria-label="Previous ad">‹</button><button type="button" class="bsa-nav" id="bsa-next" aria-label="Next ad">›</button></span></div>' +
+      '<div class="bsa-stage" id="bsa-stage" data-testid="ad-stage">' + seedAdHtml() + '</div>' +
+      '<div class="bsa-progress" aria-hidden="true"><span id="bsa-progress-bar"></span></div>' +
     '</section>' +
     '<p class="bsa-note">Demo placements. Brands shown are not affiliated with Billboard Slots.</p>' +
     '<section class="bsa-machine" id="bsa-machine" data-testid="spin-machine" aria-label="3-reel slot machine">' +
@@ -68,7 +73,7 @@
           '<div class="bsa-pill"><b id="bsa-spins" data-testid="spin-count">0</b><span>Spins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-wins" data-testid="win-count">0</b><span>Wins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Win Streak</span></div>' +
-          '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Redeem a banked ad"><b id="bsa-banked-n">0</b><span>Banked Ads · Redeem</span></button>' +
+          '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Redeem a banked ad"><b id="bsa-banked-n">0</b><span>Banked</span></button>' +
         '</div>' +
         '<p class="bsa-result" id="bsa-result" role="status" aria-live="polite">Unlimited spins, 24/7. Match 3 symbols to win a billboard slot.</p>' +
         '<div class="bsa-controls">' +
@@ -100,9 +105,9 @@
         '<div id="bsa-launch-form">' +
           '<div class="bsa-launch">' +
             '<label class="bsa-drop" id="bsa-drop" data-testid="ad-drop">' +
-              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Upload ad image or logo" />' +
+              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Upload ad image or logo (Optional)" />' +
               '<img id="bsa-thumb" alt="Ad image preview" hidden />' +
-              '<span id="bsa-drop-text"><b>Upload ad image or logo</b><br />Drag and drop or click<br />PNG, JPG, WebP or SVG</span>' +
+              '<span id="bsa-drop-text">' + DROP_TEXT + '</span>' +
             '</label>' +
             '<form class="bsa-form" id="bsa-ad-form" novalidate>' +
               '<label>Brand / Project Name<input id="bsa-c-brand" type="text" maxlength="40" placeholder="e.g. Your brand name" autocomplete="organization" /></label>' +
@@ -148,9 +153,12 @@
   var canvas = el("canvas", "bsa-canvas"); canvas.hidden = true; document.body.appendChild(canvas);
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------------- billboard ---------------- */
-  var brands = [];
-  var rowA = $("bsa-row-a"), rowB = $("bsa-row-b");
+  /* ---------------- billboard (v3: one full-bleed rotating ad) ---------------- */
+  var brands = [SEED];
+  var pool = [], idx = 0, currentId = null, winnersTotal = 0;
+  var ROTATE_MS = 4500;
+  var timer = null, hoverPause = false, touchPause = false, holdUntil = 0;
+  var stage = $("bsa-stage");
   function clicks() { return lsGet("bs-wall-clicks", {}) || {}; }
   function myAds() { return lsGet("bs-billboard-my-ads", []) || []; }
 
@@ -169,27 +177,62 @@
     } catch { return null; }
   }
 
-  function tile(slot, dup) {
+  /* Built-in stock billboard creative: self-contained inline SVG, tinted with the ad accent. */
+  function stockSvg(slot) {
+    var a = safeAccent(slot.accent);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '" stop-opacity=".95"/><stop offset="1" stop-color="#0b0616"/></linearGradient>' +
+      '<radialGradient id="r" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="600" height="600" fill="url(#g)"/>' +
+      '<g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3">' +
+      '<circle cx="300" cy="290" r="230"/><circle cx="300" cy="290" r="180"/><circle cx="300" cy="290" r="130"/></g>' +
+      '<g stroke="' + a + '" stroke-opacity=".9" stroke-width="6" stroke-linecap="round">' +
+      '<path d="M40 520 L200 360"/><path d="M400 120 L560 40"/><path d="M470 560 L580 450"/></g>' +
+      '<g fill="#fff" fill-opacity=".12"><rect x="60" y="60" width="120" height="18" rx="9"/><rect x="60" y="92" width="70" height="18" rx="9"/></g>' +
+      '<circle cx="300" cy="290" r="200" fill="url(#r)"/>' +
+      '<g fill="#C9F23A" fill-opacity=".9"><circle cx="120" cy="420" r="7"/><circle cx="500" cy="200" r="7"/><circle cx="470" cy="480" r="5"/></g>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function adCard(slot) {
     var url = safeUrl(slot.url);
     if (!url) return null;
     var winner = slot.kind === "winner";
-    var a = el("a", "bsa-tile" + (winner ? " is-winner" : "") + (slot.isNew ? " is-new" : ""));
+    var a = el("a", "bsa-ad" + (winner ? " is-winner" : "") + (slot.isNew ? " is-new" : ""));
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     a.setAttribute("data-slot-id", slot.id);
-    if (!dup) a.setAttribute("data-brand-tile", winner ? "winner" : "brand");
-    else { a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; }
+    a.setAttribute("data-brand-tile", winner ? "winner" : "brand");
+    a.setAttribute("data-testid", "billboard-ad");
     a.style.setProperty("--a", safeAccent(slot.accent));
-    var logo = el("span", "bsa-logo");
     var img = safeImg(slot.img);
-    if (img) { var im = document.createElement("img"); im.src = img; im.alt = slot.brand + " ad image"; logo.appendChild(im); }
-    else logo.textContent = (slot.brand || "?").trim().charAt(0).toUpperCase();
-    a.appendChild(logo);
-    a.appendChild(el("span", "bsa-brand", slot.brand));
-    a.appendChild(el("span", "bsa-tag", slot.tagline || slot.pitch || ""));
-    var meta = el("span", "bsa-meta");
-    meta.appendChild(el("span", "", domainOf(url)));
-    var c = el("span", "bsa-clicks"); c.setAttribute("data-clicks-for", slot.id); meta.appendChild(c);
-    a.appendChild(meta);
+    var stock = !img;
+    if (winner && stock) a.classList.add("is-stock");
+    a.setAttribute("aria-label", (winner ? "Winner ad: " : "") + slot.brand + " — visit " + domainOf(url));
+
+    var visual = el("span", "bsa-ad-visual" + (img ? " has-img" : " is-stock"));
+    var art = document.createElement("img");
+    art.src = img || stockSvg(slot);
+    art.alt = img ? slot.brand + " ad image" : "";
+    if (!img) art.setAttribute("aria-hidden", "true");
+    art.decoding = "async";
+    visual.appendChild(art);
+    if (!img) visual.appendChild(el("span", "bsa-ad-letter", (slot.brand || "?").trim().charAt(0).toUpperCase()));
+    a.appendChild(visual);
+
+    var body = el("span", "bsa-ad-body");
+    var top = el("span", "bsa-ad-top");
+    top.appendChild(el("span", "bsa-ad-cat", winner ? "Winner Ad" : (slot.category || "Brand")));
+    if (winner && stock) top.appendChild(el("span", "bsa-ad-stocktag", "Stock Creative"));
+    body.appendChild(top);
+    body.appendChild(el("span", "bsa-ad-brand", slot.brand));
+    body.appendChild(el("span", "bsa-ad-head", slot.tagline || slot.pitch || ""));
+    var foot = el("span", "bsa-ad-foot");
+    foot.appendChild(el("span", "bsa-ad-domain", domainOf(url)));
+    foot.appendChild(el("span", "bsa-ad-cta", "Visit Site ↗"));
+    var c = el("span", "bsa-ad-clicks"); c.setAttribute("data-clicks-for", slot.id); foot.appendChild(c);
+    body.appendChild(foot);
+    a.appendChild(body);
     if (winner) a.appendChild(el("span", "bsa-winner-badge", "LIVE WINNER"));
     a.addEventListener("click", function () {
       var cc = clicks(); cc[slot.id] = (cc[slot.id] || 0) + 1; lsSet("bs-wall-clicks", cc); renderClicks();
@@ -197,33 +240,106 @@
     });
     return a;
   }
+  function seedAdHtml() {
+    var c = adCard(SEED);
+    return c ? c.outerHTML : "";
+  }
   function renderClicks() {
     var c = clicks();
     wrap.querySelectorAll("[data-clicks-for]").forEach(function (n) {
       var v = c[n.getAttribute("data-clicks-for")] || 0;
-      n.textContent = v ? v + (v === 1 ? " click" : " clicks") : "";
+      n.textContent = v + (v === 1 ? " click" : " clicks");
     });
   }
-  function fillRow(row, list) {
-    row.textContent = "";
-    for (var d = 0; d < 2; d++) list.forEach(function (s) { var t = tile(s, d === 1); if (t) row.appendChild(t); });
-  }
-  function renderBoard() {
+  function liveText() { return "LIVE · AD " + (idx + 1) + " / " + pool.length + (winnersTotal ? " · " + winnersTotal + " WINNER" + (winnersTotal > 1 ? "S" : "") : ""); }
+  function buildPool() {
     var winners = [];
     var pv = previewFromUrl();
     if (pv) winners.push(pv);
     myAds().forEach(function (m) { if (!pv || m.id !== pv.id) winners.push(m); });
-    var half = Math.ceil(brands.length / 2);
-    fillRow(rowA, winners.concat(brands.slice(0, half)));
-    fillRow(rowB, brands.slice(half));
-    $("bsa-live").textContent = "LIVE · " + brands.length + " BRANDS" + (winners.length ? " + " + winners.length + " WINNER" + (winners.length > 1 ? "S" : "") : "");
-    renderClicks();
+    // FIFO rolling 100: newest winners first, oldest base companies evicted from the back; pool stays exactly 100.
+    winnersTotal = winners.length;
+    pool = winners.concat(brands).filter(function (s) { return safeUrl(s.url); }).slice(0, 100);
   }
+  function restartProgress() {
+    var bar = $("bsa-progress-bar");
+    bar.style.animation = "none";
+    void bar.offsetWidth;
+    bar.style.animation = "";
+  }
+  function show(i, dir) {
+    if (!pool.length) return;
+    idx = ((i % pool.length) + pool.length) % pool.length;
+    var slot = pool[idx];
+    var card = adCard(slot);
+    if (!card) return;
+    currentId = slot.id;
+    var old = stage.querySelectorAll(".bsa-ad");
+    card.classList.add(dir < 0 ? "in-prev" : "in-next");
+    stage.appendChild(card);
+    void card.offsetWidth;
+    card.classList.remove("in-prev", "in-next");
+    old.forEach(function (o) {
+      o.classList.add(dir < 0 ? "out-prev" : "out-next");
+      o.setAttribute("aria-hidden", "true"); o.tabIndex = -1; o.removeAttribute("data-testid");
+      setTimeout(function () { o.remove(); }, 650);
+    });
+    $("bsa-live").textContent = liveText();
+    $("bsa-board").setAttribute("data-pool", String(pool.length));
+    $("bsa-board").setAttribute("data-pool-ids", pool.map(function (x) { return x.id; }).join(","));
+    renderClicks();
+    restartProgress();
+  }
+  function renderBoard(focusId) {
+    buildPool();
+    var target = 0;
+    if (focusId) {
+      for (var k = 0; k < pool.length; k++) if (pool[k].id === focusId) { target = k; break; }
+      show(target, 1);
+      return;
+    }
+    if (currentId) {
+      for (var j = 0; j < pool.length; j++) if (pool[j].id === currentId) { target = j; break; }
+    }
+    idx = target;
+    var shown = stage.querySelector(".bsa-ad[data-testid]");
+    if (!shown || shown.getAttribute("data-slot-id") !== pool[target].id) show(target, 1);
+    else {
+      $("bsa-live").textContent = liveText();
+      $("bsa-board").setAttribute("data-pool", String(pool.length));
+    $("bsa-board").setAttribute("data-pool-ids", pool.map(function (x) { return x.id; }).join(","));
+      renderClicks();
+    }
+  }
+  function paused() { return hoverPause || touchPause || document.hidden || Date.now() < holdUntil || !modal.hidden; }
+  function tick() {
+    if (paused()) { restartProgress(); return; }
+    show(idx + 1, 1);
+  }
+  function startRotation() { clearInterval(timer); timer = setInterval(tick, ROTATE_MS); }
+  $("bsa-next").addEventListener("click", function () { show(idx + 1, 1); startRotation(); });
+  $("bsa-prev").addEventListener("click", function () { show(idx - 1, -1); startRotation(); });
+  var boardEl = $("bsa-board");
+  boardEl.addEventListener("mouseenter", function () { hoverPause = true; boardEl.classList.add("is-paused"); });
+  boardEl.addEventListener("mouseleave", function () { hoverPause = false; boardEl.classList.remove("is-paused"); restartProgress(); });
+  boardEl.addEventListener("focusin", function () { hoverPause = true; boardEl.classList.add("is-paused"); });
+  boardEl.addEventListener("focusout", function () { hoverPause = false; boardEl.classList.remove("is-paused"); });
+  boardEl.addEventListener("touchstart", function () { touchPause = true; boardEl.classList.add("is-paused"); }, { passive: true });
+  boardEl.addEventListener("touchend", function () { setTimeout(function () { touchPause = false; boardEl.classList.remove("is-paused"); restartProgress(); }, 2500); }, { passive: true });
+  // Seed click counting on the pre-rendered first ad (replaced on first transition).
+  stage.querySelectorAll(".bsa-ad").forEach(function (seedEl) {
+    seedEl.addEventListener("click", function () {
+      var id = seedEl.getAttribute("data-slot-id");
+      var cc = clicks(); cc[id] = (cc[id] || 0) + 1; lsSet("bs-wall-clicks", cc); renderClicks();
+    });
+  });
+  renderBoard();
+  startRotation();
   fetch("/data/billboard-slots.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
-    brands = (Array.isArray(d.slots) ? d.slots : []).filter(function (s) { return safeUrl(s.url); });
+    var list = (Array.isArray(d.slots) ? d.slots : []).filter(function (s) { return safeUrl(s.url); });
+    if (list.length) brands = list;
     renderBoard();
   }).catch(function () { renderBoard(); });
-  renderBoard();
 
   /* ---------------- sound ---------------- */
   var actx = null;
@@ -465,8 +581,8 @@
     if (launchMode === "redeem") S.banked = Math.max(0, S.banked - 1); else S.unclaimed = Math.max(0, S.unclaimed - 1);
     save(); renderHud();
     lastAd = ad;
-    renderBoard();
-    var board = $("bsa-board"); board.classList.add("is-paused"); setTimeout(function () { board.classList.remove("is-paused"); ad.isNew = false; }, 4000);
+    renderBoard(ad.id);
+    var board = $("bsa-board"); holdUntil = Date.now() + 9000; board.classList.add("is-paused"); setTimeout(function () { board.classList.remove("is-paused"); ad.isNew = false; restartProgress(); }, 9000);
     board.scrollIntoView({ behavior: "smooth", block: "nearest" });
     $("bsa-launch-form").hidden = true; $("bsa-launch-done").hidden = false;
     $("bsa-postx").href = "https://x.com/intent/post?text=" + encodeURIComponent("I won a free slot on BillboardSlots.com! " + brand + ": " + headline) + "&url=" + encodeURIComponent(ad.previewUrl);
@@ -476,7 +592,7 @@
     postWebhook(claimPacket(ad)).then(function (ok) { if (ok) $("bsa-launch-status").textContent = "Claim received by Billboard Slots."; });
     // reset form for next win
     pendingImg = ""; $("bsa-thumb").hidden = true; $("bsa-file").value = "";
-    $("bsa-drop-text").innerHTML = "<b>Upload ad image or logo</b><br />Drag and drop or click<br />PNG, JPG, WebP or SVG";
+    $("bsa-drop-text").innerHTML = DROP_TEXT;
   });
   function lstatus(m) { $("bsa-launch-status").textContent = m; }
   $("bsa-preview").addEventListener("click", function () { if (lastAd) copy(lastAd.previewUrl).then(function () { lstatus("Preview link copied."); }, function () { window.prompt("Copy your preview link", lastAd.previewUrl); }); });

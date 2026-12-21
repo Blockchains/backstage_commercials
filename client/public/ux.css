@@ -183,3 +183,14 @@ table { max-width: 100%; }
   .ux-header .ux-head-cta + .ux-menu { margin-left: 6px; }
   .ux-menu > summary { min-width: 42px; padding: 8px 9px !important; }
 }
+
+/* v3: keep Logo + Book Slots + Menu comfortably inside phones below 480px */
+@media (max-width: 480px) {
+  .ux-header .header-inner { padding-left: 12px !important; padding-right: 12px !important; gap: 8px !important; }
+  .ux-header .brand { flex: 0 1 auto; min-width: 0; }
+  .ux-header .brand-wordmark { height: 28px !important; max-width: 38vw; width: auto; }
+  .ux-header .ux-head-cta { padding: 8px 10px !important; font-size: 13px !important; white-space: nowrap; }
+  .ux-header .ux-head-cta + .ux-menu { margin-left: auto; }
+  .ux-menu { flex: 0 0 auto; }
+  .ux-menu > summary { min-width: 42px; padding: 8px 10px !important; }
+}
