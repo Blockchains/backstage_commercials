@@ -1,15 +1,1007 @@
 {
-  "version": 1,
-  "updated": "2026-12-21",
-  "note": "Showcase slots. Each slot links to a real Billboard Slots page or guide. Open slots link to the spin game and the booking brief.",
-  "slots": [
-    { "id": "showcase-preview", "kind": "showcase", "badge": "Showcase", "brand": "Slot Preview Mockup", "pitch": "See a brand logo or product inside a creator video background.", "url": "https://billboardslots.com/tools/slot-preview-mockup/", "domain": "billboardslots.com", "accent": "#8E2FE3" },
-    { "id": "showcase-rates", "kind": "showcase", "badge": "Showcase", "brand": "Sponsorship Rate Benchmarks", "pitch": "Planning ranges for creator sponsorship rates by platform and niche.", "url": "https://billboardslots.com/rates/", "domain": "billboardslots.com", "accent": "#F02B9E" },
-    { "id": "showcase-agencies", "kind": "showcase", "badge": "Showcase", "brand": "Billboard Slots for Agencies", "pitch": "Plan and brief creator billboard campaigns for multiple clients.", "url": "https://billboardslots.com/for-agencies/", "domain": "billboardslots.com", "accent": "#FFA62B" },
-    { "id": "showcase-dooh", "kind": "showcase", "badge": "Showcase", "brand": "Digital Billboard City Guides", "pitch": "Compare street digital billboard costs across 50 cities.", "url": "https://billboardslots.com/digital-billboards/", "domain": "billboardslots.com", "accent": "#8E2FE3" },
-    { "id": "showcase-mediakit", "kind": "showcase", "badge": "Showcase", "brand": "Media Kit Generator", "pitch": "Build a one-page creator media kit with background slots.", "url": "https://billboardslots.com/tools/media-kit-generator/", "domain": "billboardslots.com", "accent": "#F02B9E" },
-    { "id": "showcase-creators", "kind": "showcase", "badge": "Showcase", "brand": "Creator Billboard Slots", "pitch": "How creators turn video backgrounds into brand slots.", "url": "https://billboardslots.com/creator-billboard-slots/", "domain": "billboardslots.com", "accent": "#FFA62B" },
-    { "id": "open-spin", "kind": "open", "badge": "Open Slot", "brand": "Spin to Win This Slot", "pitch": "Play the free daily spin for a chance to put your brand here.", "url": "https://billboardslots.com/win-a-slot/", "domain": "billboardslots.com", "accent": "#C9F23A" },
-    { "id": "open-book", "kind": "open", "badge": "Open Slot", "brand": "Book Guaranteed Slot", "pitch": "Skip the spin and book a guaranteed creator background slot.", "url": "https://billboardslots.com/book/", "domain": "billboardslots.com", "accent": "#C9F23A" }
-  ]
+ "version": 2,
+ "updated": "2026-12-21",
+ "note": "Demo placements. Brands shown are not affiliated with Billboard Slots. Each tile links to the company's official website.",
+ "slots": [
+  {
+   "id": "google",
+   "kind": "brand",
+   "brand": "Google",
+   "tagline": "Search, AI and cloud",
+   "pitch": "Search, AI and cloud",
+   "category": "Tech",
+   "url": "https://www.google.com/",
+   "accent": "#4285F4"
+  },
+  {
+   "id": "microsoft",
+   "kind": "brand",
+   "brand": "Microsoft",
+   "tagline": "Software, cloud and AI",
+   "pitch": "Software, cloud and AI",
+   "category": "Tech",
+   "url": "https://www.microsoft.com/",
+   "accent": "#00A4EF"
+  },
+  {
+   "id": "apple",
+   "kind": "brand",
+   "brand": "Apple",
+   "tagline": "iPhone, Mac and services",
+   "pitch": "iPhone, Mac and services",
+   "category": "Tech",
+   "url": "https://www.apple.com/",
+   "accent": "#A2AAAD"
+  },
+  {
+   "id": "samsung",
+   "kind": "brand",
+   "brand": "Samsung",
+   "tagline": "Phones, TVs and displays",
+   "pitch": "Phones, TVs and displays",
+   "category": "Tech",
+   "url": "https://www.samsung.com/",
+   "accent": "#1428A0"
+  },
+  {
+   "id": "ibm",
+   "kind": "brand",
+   "brand": "IBM",
+   "tagline": "Hybrid cloud and AI",
+   "pitch": "Hybrid cloud and AI",
+   "category": "Tech",
+   "url": "https://www.ibm.com/",
+   "accent": "#0F62FE"
+  },
+  {
+   "id": "oracle",
+   "kind": "brand",
+   "brand": "Oracle",
+   "tagline": "Database and cloud",
+   "pitch": "Database and cloud",
+   "category": "Tech",
+   "url": "https://www.oracle.com/",
+   "accent": "#C74634"
+  },
+  {
+   "id": "cisco",
+   "kind": "brand",
+   "brand": "Cisco",
+   "tagline": "Networking and security",
+   "pitch": "Networking and security",
+   "category": "Tech",
+   "url": "https://www.cisco.com/",
+   "accent": "#1BA0D7"
+  },
+  {
+   "id": "intel",
+   "kind": "brand",
+   "brand": "Intel",
+   "tagline": "Processors and computing",
+   "pitch": "Processors and computing",
+   "category": "Tech",
+   "url": "https://www.intel.com/",
+   "accent": "#0071C5"
+  },
+  {
+   "id": "dell-technologies",
+   "kind": "brand",
+   "brand": "Dell Technologies",
+   "tagline": "PCs, servers and storage",
+   "pitch": "PCs, servers and storage",
+   "category": "Hardware",
+   "url": "https://www.dell.com/",
+   "accent": "#007DB8"
+  },
+  {
+   "id": "hp",
+   "kind": "brand",
+   "brand": "HP",
+   "tagline": "PCs, printing and gaming",
+   "pitch": "PCs, printing and gaming",
+   "category": "Hardware",
+   "url": "https://www.hp.com/",
+   "accent": "#0096D6"
+  },
+  {
+   "id": "sony",
+   "kind": "brand",
+   "brand": "Sony",
+   "tagline": "Electronics, games, music",
+   "pitch": "Electronics, games, music",
+   "category": "Tech",
+   "url": "https://www.sony.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "xiaomi",
+   "kind": "brand",
+   "brand": "Xiaomi",
+   "tagline": "Smartphones and smart devices",
+   "pitch": "Smartphones and smart devices",
+   "category": "Hardware",
+   "url": "https://www.mi.com/",
+   "accent": "#FF6900"
+  },
+  {
+   "id": "openai",
+   "kind": "brand",
+   "brand": "OpenAI",
+   "tagline": "ChatGPT and AI research",
+   "pitch": "ChatGPT and AI research",
+   "category": "AI",
+   "url": "https://openai.com/",
+   "accent": "#10A37F"
+  },
+  {
+   "id": "anthropic",
+   "kind": "brand",
+   "brand": "Anthropic",
+   "tagline": "Claude AI assistant",
+   "pitch": "Claude AI assistant",
+   "category": "AI",
+   "url": "https://www.anthropic.com/",
+   "accent": "#D97757"
+  },
+  {
+   "id": "mistral-ai",
+   "kind": "brand",
+   "brand": "Mistral AI",
+   "tagline": "Open and commercial AI",
+   "pitch": "Open and commercial AI",
+   "category": "AI",
+   "url": "https://mistral.ai/",
+   "accent": "#FA520F"
+  },
+  {
+   "id": "hugging-face",
+   "kind": "brand",
+   "brand": "Hugging Face",
+   "tagline": "Open machine learning hub",
+   "pitch": "Open machine learning hub",
+   "category": "AI",
+   "url": "https://huggingface.co/",
+   "accent": "#FFD21E"
+  },
+  {
+   "id": "perplexity",
+   "kind": "brand",
+   "brand": "Perplexity",
+   "tagline": "AI answer engine",
+   "pitch": "AI answer engine",
+   "category": "AI",
+   "url": "https://www.perplexity.ai/",
+   "accent": "#20808D"
+  },
+  {
+   "id": "midjourney",
+   "kind": "brand",
+   "brand": "Midjourney",
+   "tagline": "AI image generation",
+   "pitch": "AI image generation",
+   "category": "AI",
+   "url": "https://www.midjourney.com/",
+   "accent": "#5B6CFF"
+  },
+  {
+   "id": "runway",
+   "kind": "brand",
+   "brand": "Runway",
+   "tagline": "AI video creation tools",
+   "pitch": "AI video creation tools",
+   "category": "AI",
+   "url": "https://runwayml.com/",
+   "accent": "#C9F23A"
+  },
+  {
+   "id": "elevenlabs",
+   "kind": "brand",
+   "brand": "ElevenLabs",
+   "tagline": "AI voice generation",
+   "pitch": "AI voice generation",
+   "category": "AI",
+   "url": "https://elevenlabs.io/",
+   "accent": "#F02B9E"
+  },
+  {
+   "id": "stability-ai",
+   "kind": "brand",
+   "brand": "Stability AI",
+   "tagline": "Open generative AI models",
+   "pitch": "Open generative AI models",
+   "category": "AI",
+   "url": "https://stability.ai/",
+   "accent": "#8E2FE3"
+  },
+  {
+   "id": "cohere",
+   "kind": "brand",
+   "brand": "Cohere",
+   "tagline": "Enterprise AI models",
+   "pitch": "Enterprise AI models",
+   "category": "AI",
+   "url": "https://cohere.com/",
+   "accent": "#39594D"
+  },
+  {
+   "id": "canva",
+   "kind": "brand",
+   "brand": "Canva",
+   "tagline": "Easy online design",
+   "pitch": "Easy online design",
+   "category": "Creator tools",
+   "url": "https://www.canva.com/",
+   "accent": "#00C4CC"
+  },
+  {
+   "id": "capcut",
+   "kind": "brand",
+   "brand": "CapCut",
+   "tagline": "Video editing for creators",
+   "pitch": "Video editing for creators",
+   "category": "Creator tools",
+   "url": "https://www.capcut.com/",
+   "accent": "#00E5FF"
+  },
+  {
+   "id": "descript",
+   "kind": "brand",
+   "brand": "Descript",
+   "tagline": "Edit video by editing text",
+   "pitch": "Edit video by editing text",
+   "category": "Creator tools",
+   "url": "https://www.descript.com/",
+   "accent": "#4B6BFB"
+  },
+  {
+   "id": "riverside",
+   "kind": "brand",
+   "brand": "Riverside",
+   "tagline": "Studio-quality remote recording",
+   "pitch": "Studio-quality remote recording",
+   "category": "Creator tools",
+   "url": "https://riverside.com/",
+   "accent": "#7B61FF"
+  },
+  {
+   "id": "streamyard",
+   "kind": "brand",
+   "brand": "StreamYard",
+   "tagline": "Browser live streaming studio",
+   "pitch": "Browser live streaming studio",
+   "category": "Creator tools",
+   "url": "https://streamyard.com/",
+   "accent": "#2D8CFF"
+  },
+  {
+   "id": "epidemic-sound",
+   "kind": "brand",
+   "brand": "Epidemic Sound",
+   "tagline": "Music for creators",
+   "pitch": "Music for creators",
+   "category": "Creator tools",
+   "url": "https://www.epidemicsound.com/",
+   "accent": "#FF4F9A"
+  },
+  {
+   "id": "patreon",
+   "kind": "brand",
+   "brand": "Patreon",
+   "tagline": "Memberships for creators",
+   "pitch": "Memberships for creators",
+   "category": "Creator tools",
+   "url": "https://www.patreon.com/",
+   "accent": "#FF424D"
+  },
+  {
+   "id": "substack",
+   "kind": "brand",
+   "brand": "Substack",
+   "tagline": "Newsletters and creator media",
+   "pitch": "Newsletters and creator media",
+   "category": "Creator tools",
+   "url": "https://substack.com/",
+   "accent": "#FF6719"
+  },
+  {
+   "id": "linktree",
+   "kind": "brand",
+   "brand": "Linktree",
+   "tagline": "One link for everything",
+   "pitch": "One link for everything",
+   "category": "Creator tools",
+   "url": "https://linktr.ee/",
+   "accent": "#43E660"
+  },
+  {
+   "id": "beehiiv",
+   "kind": "brand",
+   "brand": "Beehiiv",
+   "tagline": "Newsletter growth platform",
+   "pitch": "Newsletter growth platform",
+   "category": "Creator tools",
+   "url": "https://www.beehiiv.com/",
+   "accent": "#FFC700"
+  },
+  {
+   "id": "kajabi",
+   "kind": "brand",
+   "brand": "Kajabi",
+   "tagline": "Courses and creator business",
+   "pitch": "Courses and creator business",
+   "category": "Creator tools",
+   "url": "https://kajabi.com/",
+   "accent": "#2E58FF"
+  },
+  {
+   "id": "youtube",
+   "kind": "brand",
+   "brand": "YouTube",
+   "tagline": "Video platform for creators",
+   "pitch": "Video platform for creators",
+   "category": "Creator tools",
+   "url": "https://www.youtube.com/",
+   "accent": "#FF0033"
+  },
+  {
+   "id": "tiktok",
+   "kind": "brand",
+   "brand": "TikTok",
+   "tagline": "Short-form video platform",
+   "pitch": "Short-form video platform",
+   "category": "Creator tools",
+   "url": "https://www.tiktok.com/",
+   "accent": "#25F4EE"
+  },
+  {
+   "id": "instagram",
+   "kind": "brand",
+   "brand": "Instagram",
+   "tagline": "Photo and Reels sharing",
+   "pitch": "Photo and Reels sharing",
+   "category": "Creator tools",
+   "url": "https://www.instagram.com/",
+   "accent": "#E1306C"
+  },
+  {
+   "id": "spotify",
+   "kind": "brand",
+   "brand": "Spotify",
+   "tagline": "Music and podcast streaming",
+   "pitch": "Music and podcast streaming",
+   "category": "Creator tools",
+   "url": "https://www.spotify.com/",
+   "accent": "#1DB954"
+  },
+  {
+   "id": "stripe",
+   "kind": "brand",
+   "brand": "Stripe",
+   "tagline": "Payments infrastructure",
+   "pitch": "Payments infrastructure",
+   "category": "Fintech",
+   "url": "https://stripe.com/",
+   "accent": "#635BFF"
+  },
+  {
+   "id": "paypal",
+   "kind": "brand",
+   "brand": "PayPal",
+   "tagline": "Online payments worldwide",
+   "pitch": "Online payments worldwide",
+   "category": "Fintech",
+   "url": "https://www.paypal.com/",
+   "accent": "#003087"
+  },
+  {
+   "id": "visa",
+   "kind": "brand",
+   "brand": "Visa",
+   "tagline": "Global card payments",
+   "pitch": "Global card payments",
+   "category": "Fintech",
+   "url": "https://www.visa.com/",
+   "accent": "#1A1F71"
+  },
+  {
+   "id": "mastercard",
+   "kind": "brand",
+   "brand": "Mastercard",
+   "tagline": "Payments and experiences",
+   "pitch": "Payments and experiences",
+   "category": "Fintech",
+   "url": "https://www.mastercard.com/",
+   "accent": "#FF5F00"
+  },
+  {
+   "id": "block",
+   "kind": "brand",
+   "brand": "Block",
+   "tagline": "Square and Cash App",
+   "pitch": "Square and Cash App",
+   "category": "Fintech",
+   "url": "https://block.xyz/",
+   "accent": "#3DDC97"
+  },
+  {
+   "id": "wise",
+   "kind": "brand",
+   "brand": "Wise",
+   "tagline": "Low-cost international transfers",
+   "pitch": "Low-cost international transfers",
+   "category": "Fintech",
+   "url": "https://wise.com/",
+   "accent": "#9FE870"
+  },
+  {
+   "id": "revolut",
+   "kind": "brand",
+   "brand": "Revolut",
+   "tagline": "Global financial app",
+   "pitch": "Global financial app",
+   "category": "Fintech",
+   "url": "https://www.revolut.com/",
+   "accent": "#0666EB"
+  },
+  {
+   "id": "coinbase",
+   "kind": "brand",
+   "brand": "Coinbase",
+   "tagline": "Buy and manage crypto",
+   "pitch": "Buy and manage crypto",
+   "category": "Fintech",
+   "url": "https://www.coinbase.com/",
+   "accent": "#0052FF"
+  },
+  {
+   "id": "klarna",
+   "kind": "brand",
+   "brand": "Klarna",
+   "tagline": "Flexible payments and shopping",
+   "pitch": "Flexible payments and shopping",
+   "category": "Fintech",
+   "url": "https://www.klarna.com/",
+   "accent": "#FFB3C7"
+  },
+  {
+   "id": "adyen",
+   "kind": "brand",
+   "brand": "Adyen",
+   "tagline": "Payments for global business",
+   "pitch": "Payments for global business",
+   "category": "Fintech",
+   "url": "https://www.adyen.com/",
+   "accent": "#0ABF53"
+  },
+  {
+   "id": "robinhood",
+   "kind": "brand",
+   "brand": "Robinhood",
+   "tagline": "Investing and trading app",
+   "pitch": "Investing and trading app",
+   "category": "Fintech",
+   "url": "https://robinhood.com/",
+   "accent": "#00C805"
+  },
+  {
+   "id": "monzo",
+   "kind": "brand",
+   "brand": "Monzo",
+   "tagline": "Mobile banking app",
+   "pitch": "Mobile banking app",
+   "category": "Fintech",
+   "url": "https://monzo.com/",
+   "accent": "#FF4F40"
+  },
+  {
+   "id": "nintendo",
+   "kind": "brand",
+   "brand": "Nintendo",
+   "tagline": "Switch and iconic games",
+   "pitch": "Switch and iconic games",
+   "category": "Gaming",
+   "url": "https://www.nintendo.com/",
+   "accent": "#E60012"
+  },
+  {
+   "id": "playstation",
+   "kind": "brand",
+   "brand": "PlayStation",
+   "tagline": "Consoles and exclusives",
+   "pitch": "Consoles and exclusives",
+   "category": "Gaming",
+   "url": "https://www.playstation.com/",
+   "accent": "#0070D1"
+  },
+  {
+   "id": "xbox",
+   "kind": "brand",
+   "brand": "Xbox",
+   "tagline": "Consoles, PC and Game Pass",
+   "pitch": "Consoles, PC and Game Pass",
+   "category": "Gaming",
+   "url": "https://www.xbox.com/",
+   "accent": "#107C10"
+  },
+  {
+   "id": "epic-games",
+   "kind": "brand",
+   "brand": "Epic Games",
+   "tagline": "Fortnite and Unreal Engine",
+   "pitch": "Fortnite and Unreal Engine",
+   "category": "Gaming",
+   "url": "https://www.epicgames.com/",
+   "accent": "#F5F5F5"
+  },
+  {
+   "id": "roblox",
+   "kind": "brand",
+   "brand": "Roblox",
+   "tagline": "Play and create worlds",
+   "pitch": "Play and create worlds",
+   "category": "Gaming",
+   "url": "https://www.roblox.com/",
+   "accent": "#E2231A"
+  },
+  {
+   "id": "electronic-arts",
+   "kind": "brand",
+   "brand": "Electronic Arts",
+   "tagline": "Sports and blockbuster games",
+   "pitch": "Sports and blockbuster games",
+   "category": "Gaming",
+   "url": "https://www.ea.com/",
+   "accent": "#FF4747"
+  },
+  {
+   "id": "ubisoft",
+   "kind": "brand",
+   "brand": "Ubisoft",
+   "tagline": "Open-world game worlds",
+   "pitch": "Open-world game worlds",
+   "category": "Gaming",
+   "url": "https://www.ubisoft.com/",
+   "accent": "#00A0E9"
+  },
+  {
+   "id": "riot-games",
+   "kind": "brand",
+   "brand": "Riot Games",
+   "tagline": "League of Legends and Valorant",
+   "pitch": "League of Legends and Valorant",
+   "category": "Gaming",
+   "url": "https://www.riotgames.com/",
+   "accent": "#D13639"
+  },
+  {
+   "id": "valve",
+   "kind": "brand",
+   "brand": "Valve",
+   "tagline": "Steam and PC gaming",
+   "pitch": "Steam and PC gaming",
+   "category": "Gaming",
+   "url": "https://www.valvesoftware.com/",
+   "accent": "#66C0F4"
+  },
+  {
+   "id": "nike",
+   "kind": "brand",
+   "brand": "Nike",
+   "tagline": "Just Do It",
+   "pitch": "Just Do It",
+   "category": "Apparel",
+   "url": "https://www.nike.com/",
+   "accent": "#F5F5F5"
+  },
+  {
+   "id": "adidas",
+   "kind": "brand",
+   "brand": "Adidas",
+   "tagline": "Sport and streetwear",
+   "pitch": "Sport and streetwear",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "puma",
+   "kind": "brand",
+   "brand": "Puma",
+   "tagline": "Sport and lifestyle",
+   "pitch": "Sport and lifestyle",
+   "category": "Apparel",
+   "url": "https://www.puma.com/",
+   "accent": "#E0219A"
+  },
+  {
+   "id": "new-balance",
+   "kind": "brand",
+   "brand": "New Balance",
+   "tagline": "Running and lifestyle shoes",
+   "pitch": "Running and lifestyle shoes",
+   "category": "Apparel",
+   "url": "https://www.newbalance.com/",
+   "accent": "#CF0A2C"
+  },
+  {
+   "id": "under-armour",
+   "kind": "brand",
+   "brand": "Under Armour",
+   "tagline": "Performance apparel",
+   "pitch": "Performance apparel",
+   "category": "Apparel",
+   "url": "https://www.underarmour.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "lululemon",
+   "kind": "brand",
+   "brand": "Lululemon",
+   "tagline": "Athletic apparel and gear",
+   "pitch": "Athletic apparel and gear",
+   "category": "Apparel",
+   "url": "https://www.lululemon.com/",
+   "accent": "#D31334"
+  },
+  {
+   "id": "asics",
+   "kind": "brand",
+   "brand": "ASICS",
+   "tagline": "Running shoes and apparel",
+   "pitch": "Running shoes and apparel",
+   "category": "Apparel",
+   "url": "https://www.asics.com/",
+   "accent": "#001E62"
+  },
+  {
+   "id": "vans",
+   "kind": "brand",
+   "brand": "Vans",
+   "tagline": "Skate shoes and apparel",
+   "pitch": "Skate shoes and apparel",
+   "category": "Apparel",
+   "url": "https://www.vans.com/",
+   "accent": "#C9192E"
+  },
+  {
+   "id": "nvidia",
+   "kind": "brand",
+   "brand": "NVIDIA",
+   "tagline": "GPUs and accelerated AI",
+   "pitch": "GPUs and accelerated AI",
+   "category": "Hardware",
+   "url": "https://www.nvidia.com/",
+   "accent": "#76B900"
+  },
+  {
+   "id": "amd",
+   "kind": "brand",
+   "brand": "AMD",
+   "tagline": "CPUs and graphics",
+   "pitch": "CPUs and graphics",
+   "category": "Hardware",
+   "url": "https://www.amd.com/",
+   "accent": "#ED1C24"
+  },
+  {
+   "id": "logitech",
+   "kind": "brand",
+   "brand": "Logitech",
+   "tagline": "Creators, gaming, work",
+   "pitch": "Creators, gaming, work",
+   "category": "Hardware",
+   "url": "https://www.logitech.com/",
+   "accent": "#00B8FC"
+  },
+  {
+   "id": "razer",
+   "kind": "brand",
+   "brand": "Razer",
+   "tagline": "Gaming hardware and laptops",
+   "pitch": "Gaming hardware and laptops",
+   "category": "Hardware",
+   "url": "https://www.razer.com/",
+   "accent": "#44D62C"
+  },
+  {
+   "id": "gopro",
+   "kind": "brand",
+   "brand": "GoPro",
+   "tagline": "Action cameras",
+   "pitch": "Action cameras",
+   "category": "Hardware",
+   "url": "https://gopro.com/",
+   "accent": "#00A3E0"
+  },
+  {
+   "id": "dji",
+   "kind": "brand",
+   "brand": "DJI",
+   "tagline": "Drones and camera gimbals",
+   "pitch": "Drones and camera gimbals",
+   "category": "Hardware",
+   "url": "https://www.dji.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "bose",
+   "kind": "brand",
+   "brand": "Bose",
+   "tagline": "Premium audio",
+   "pitch": "Premium audio",
+   "category": "Hardware",
+   "url": "https://www.bose.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "sonos",
+   "kind": "brand",
+   "brand": "Sonos",
+   "tagline": "Wireless home sound",
+   "pitch": "Wireless home sound",
+   "category": "Hardware",
+   "url": "https://www.sonos.com/",
+   "accent": "#FFA62B"
+  },
+  {
+   "id": "coca-cola",
+   "kind": "brand",
+   "brand": "Coca-Cola",
+   "tagline": "Real Magic",
+   "pitch": "Real Magic",
+   "category": "Food & beverage",
+   "url": "https://www.coca-cola.com/",
+   "accent": "#F40009"
+  },
+  {
+   "id": "pepsi",
+   "kind": "brand",
+   "brand": "Pepsi",
+   "tagline": "Cola and beverages",
+   "pitch": "Cola and beverages",
+   "category": "Food & beverage",
+   "url": "https://www.pepsi.com/",
+   "accent": "#005CB4"
+  },
+  {
+   "id": "red-bull",
+   "kind": "brand",
+   "brand": "Red Bull",
+   "tagline": "Energy drink and sports",
+   "pitch": "Energy drink and sports",
+   "category": "Food & beverage",
+   "url": "https://www.redbull.com/",
+   "accent": "#DB0A40"
+  },
+  {
+   "id": "starbucks",
+   "kind": "brand",
+   "brand": "Starbucks",
+   "tagline": "Coffee and community",
+   "pitch": "Coffee and community",
+   "category": "Food & beverage",
+   "url": "https://www.starbucks.com/",
+   "accent": "#00704A"
+  },
+  {
+   "id": "monster-energy",
+   "kind": "brand",
+   "brand": "Monster Energy",
+   "tagline": "Energy drinks",
+   "pitch": "Energy drinks",
+   "category": "Food & beverage",
+   "url": "https://www.monsterenergy.com/",
+   "accent": "#95D600"
+  },
+  {
+   "id": "liquid-death",
+   "kind": "brand",
+   "brand": "Liquid Death",
+   "tagline": "Murder your thirst",
+   "pitch": "Murder your thirst",
+   "category": "Food & beverage",
+   "url": "https://liquiddeath.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "oatly",
+   "kind": "brand",
+   "brand": "Oatly",
+   "tagline": "Oat drinks",
+   "pitch": "Oat drinks",
+   "category": "Food & beverage",
+   "url": "https://www.oatly.com/",
+   "accent": "#5CC8E0"
+  },
+  {
+   "id": "airbnb",
+   "kind": "brand",
+   "brand": "Airbnb",
+   "tagline": "Stays and experiences",
+   "pitch": "Stays and experiences",
+   "category": "Travel",
+   "url": "https://www.airbnb.com/",
+   "accent": "#FF5A5F"
+  },
+  {
+   "id": "booking-com",
+   "kind": "brand",
+   "brand": "Booking.com",
+   "tagline": "Hotels and stays",
+   "pitch": "Hotels and stays",
+   "category": "Travel",
+   "url": "https://www.booking.com/",
+   "accent": "#003580"
+  },
+  {
+   "id": "expedia",
+   "kind": "brand",
+   "brand": "Expedia",
+   "tagline": "Flights, hotels, packages",
+   "pitch": "Flights, hotels, packages",
+   "category": "Travel",
+   "url": "https://www.expedia.com/",
+   "accent": "#FFC72C"
+  },
+  {
+   "id": "uber",
+   "kind": "brand",
+   "brand": "Uber",
+   "tagline": "Rides and delivery",
+   "pitch": "Rides and delivery",
+   "category": "Travel",
+   "url": "https://www.uber.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "lyft",
+   "kind": "brand",
+   "brand": "Lyft",
+   "tagline": "Rideshare",
+   "pitch": "Rideshare",
+   "category": "Travel",
+   "url": "https://www.lyft.com/",
+   "accent": "#FF00BF"
+  },
+  {
+   "id": "emirates",
+   "kind": "brand",
+   "brand": "Emirates",
+   "tagline": "International airline",
+   "pitch": "International airline",
+   "category": "Travel",
+   "url": "https://www.emirates.com/",
+   "accent": "#D71921"
+  },
+  {
+   "id": "marriott",
+   "kind": "brand",
+   "brand": "Marriott",
+   "tagline": "Hotels worldwide",
+   "pitch": "Hotels worldwide",
+   "category": "Travel",
+   "url": "https://www.marriott.com/",
+   "accent": "#B41F3A"
+  },
+  {
+   "id": "shopify",
+   "kind": "brand",
+   "brand": "Shopify",
+   "tagline": "Commerce for every brand",
+   "pitch": "Commerce for every brand",
+   "category": "SaaS",
+   "url": "https://www.shopify.com/",
+   "accent": "#95BF47"
+  },
+  {
+   "id": "hubspot",
+   "kind": "brand",
+   "brand": "HubSpot",
+   "tagline": "CRM and marketing",
+   "pitch": "CRM and marketing",
+   "category": "SaaS",
+   "url": "https://www.hubspot.com/",
+   "accent": "#FF7A59"
+  },
+  {
+   "id": "notion",
+   "kind": "brand",
+   "brand": "Notion",
+   "tagline": "Docs, wikis and projects",
+   "pitch": "Docs, wikis and projects",
+   "category": "SaaS",
+   "url": "https://www.notion.com/",
+   "accent": "#B0B7C3"
+  },
+  {
+   "id": "figma",
+   "kind": "brand",
+   "brand": "Figma",
+   "tagline": "Collaborative design",
+   "pitch": "Collaborative design",
+   "category": "SaaS",
+   "url": "https://www.figma.com/",
+   "accent": "#A259FF"
+  },
+  {
+   "id": "slack",
+   "kind": "brand",
+   "brand": "Slack",
+   "tagline": "Team messaging",
+   "pitch": "Team messaging",
+   "category": "SaaS",
+   "url": "https://slack.com/",
+   "accent": "#36C5F0"
+  },
+  {
+   "id": "zoom",
+   "kind": "brand",
+   "brand": "Zoom",
+   "tagline": "Video meetings",
+   "pitch": "Video meetings",
+   "category": "SaaS",
+   "url": "https://www.zoom.com/",
+   "accent": "#2D8CFF"
+  },
+  {
+   "id": "dropbox",
+   "kind": "brand",
+   "brand": "Dropbox",
+   "tagline": "Cloud storage and sharing",
+   "pitch": "Cloud storage and sharing",
+   "category": "SaaS",
+   "url": "https://www.dropbox.com/",
+   "accent": "#0061FF"
+  },
+  {
+   "id": "atlassian",
+   "kind": "brand",
+   "brand": "Atlassian",
+   "tagline": "Jira and team tools",
+   "pitch": "Jira and team tools",
+   "category": "SaaS",
+   "url": "https://www.atlassian.com/",
+   "accent": "#0052CC"
+  },
+  {
+   "id": "monday-com",
+   "kind": "brand",
+   "brand": "Monday.com",
+   "tagline": "Work management",
+   "pitch": "Work management",
+   "category": "SaaS",
+   "url": "https://monday.com/",
+   "accent": "#FF3D57"
+  },
+  {
+   "id": "airtable",
+   "kind": "brand",
+   "brand": "Airtable",
+   "tagline": "Apps built on databases",
+   "pitch": "Apps built on databases",
+   "category": "SaaS",
+   "url": "https://www.airtable.com/",
+   "accent": "#FCB400"
+  },
+  {
+   "id": "webflow",
+   "kind": "brand",
+   "brand": "Webflow",
+   "tagline": "Visual website builder",
+   "pitch": "Visual website builder",
+   "category": "SaaS",
+   "url": "https://webflow.com/",
+   "accent": "#146EF5"
+  },
+  {
+   "id": "zapier",
+   "kind": "brand",
+   "brand": "Zapier",
+   "tagline": "Automate your work",
+   "pitch": "Automate your work",
+   "category": "SaaS",
+   "url": "https://zapier.com/",
+   "accent": "#FF4F00"
+  }
+ ]
 }

@@ -231,7 +231,7 @@ Billboard Slots is also the reference for Digital Creator Content Billboard Slot
 - [Pricing](https://billboardslots.com/pricing/): Transparent pricing for creators (free listings, 15% marketplace fee only when a slot is booked), brands (campaign briefs with a 15% platform fee) and agencies (multi-brand partner desk).
 - [Book creator slots: campaign brief builder](https://billboardslots.com/book/): Brands and agencies configure goal, niche, creator count, budget and launch window, see creator payout, platform fee and total, then send or download the brief.
 - [List your slot: creator listing builder](https://billboardslots.com/list-your-slot/): Creators list a background slot for free, get a suggested rate range from average views and build a shareable listing card.
-- [Spin to Win a Billboard Slot](https://billboardslots.com/win-a-slot/): Free daily 3-reel promotional spin game with a live clickable billboard wall; jackpot winners can claim a free slot on the wall.
+- [Spin to Win a Billboard Slot](https://billboardslots.com/win-a-slot/): Free unlimited 3-reel promotional spin game with a streaming digital billboard of 100 brands; jackpot winners can claim a free slot on the wall.
 
 ## Blog
 

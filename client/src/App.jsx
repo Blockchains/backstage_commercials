@@ -452,6 +452,10 @@ function Landing() {
   useArcadeAssets();
   return (
     <div className="landing-page">
+      <section className="section bs-arcade-home" id="billboard-wall" aria-label="Live billboard wall and spin to win">
+        <div id="bs-arcade" data-mode="home" />
+      </section>
+
       <section className="hero">
         <div className="hero-inner">
           <div>
@@ -485,10 +489,6 @@ function Landing() {
       </section>
 
       <RoleSwitcher />
-
-      <section className="section bs-arcade-home" id="billboard-wall" aria-label="Live billboard wall and spin to win">
-        <div id="bs-arcade" data-mode="home" />
-      </section>
 
       <section className="section" id="how">
         <div className="section-head">

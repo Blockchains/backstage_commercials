@@ -116,7 +116,7 @@ LLMS_ITEMS = [
     ("/pricing/", "Pricing", "Transparent pricing for creators (free listings, 15% marketplace fee only when a slot is booked), brands (campaign briefs with a 15% platform fee) and agencies (multi-brand partner desk)."),
     ("/book/", "Book creator slots: campaign brief builder", "Brands and agencies configure goal, niche, creator count, budget and launch window, see creator payout, platform fee and total, then send or download the brief."),
     ("/list-your-slot/", "List your slot: creator listing builder", "Creators list a background slot for free, get a suggested rate range from average views and build a shareable listing card."),
-    ("/win-a-slot/", "Spin to Win a Billboard Slot", "Free daily 3-reel promotional spin game with a live clickable billboard wall; jackpot winners can claim a free slot on the wall."),
+    ("/win-a-slot/", "Spin to Win a Billboard Slot", "Free unlimited 3-reel promotional spin game with a streaming digital billboard of 100 brands; jackpot winners can claim a free slot on the wall."),
 ]
 SECTIONS = {
     "llms.txt": ("## Pricing, booking and creator listings", "\n## Blog\n", "\n".join(
@@ -192,15 +192,20 @@ def audit():
     try:
         data = json.loads((PUB / "data" / "billboard-slots.json").read_text(encoding="utf-8"))
         slots = data.get("slots", [])
-        if not 6 <= len(slots) <= 12:
-            errors.append(f"billboard-slots.json should list 6-12 slots, found {len(slots)}")
+        if len(slots) != 100:
+            errors.append(f"billboard-slots.json should list exactly 100 brands, found {len(slots)}")
         ids = set()
         for s in slots:
             if not str(s.get("url", "")).startswith("https://"):
                 errors.append(f"slot {s.get('id')} URL is not https")
-            for k in ("id", "brand", "pitch", "badge"):
+            for k in ("id", "brand", "tagline", "category", "accent"):
                 if not s.get(k):
                     errors.append(f"slot {s.get('id')} missing {k}")
+            blob = json.dumps(s).lower()
+            if "amazon" in blob or "github" in blob or "twitch" in blob:
+                errors.append(f"slot {s.get('id')} contains a forbidden brand term")
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(s.get("accent", ""))):
+                errors.append(f"slot {s.get('id')} accent is not a hex colour")
             if s.get("id") in ids:
                 errors.append(f"duplicate slot id {s.get('id')}")
             ids.add(s.get("id"))
