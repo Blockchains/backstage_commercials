@@ -87,3 +87,5 @@
   .bsa-reel { height: 80px; font-size: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .bsa-reel.is-spinning span, .bsa-reel.is-stop { animation: none; } .bsa-slot { transition: none; } }
+
+.bsa [hidden], .bsa-modal [hidden] { display: none !important; }
