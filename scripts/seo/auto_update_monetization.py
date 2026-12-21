@@ -211,6 +211,34 @@ def audit():
             ids.add(s.get("id"))
     except (OSError, json.JSONDecodeError) as e:
         errors.append(f"billboard-slots.json invalid: {e}")
+    # v8 billboard video rotation: 3 real short product-placement videos with posters
+    try:
+        vdata = json.loads((PUB / "data" / "billboard-slots.json").read_text(encoding="utf-8"))
+        vids = vdata.get("videoRotation", [])
+        expected = [("porsche-tunnel", "Porsche", "https://www.porsche.com/"), ("tesla-alps", "Tesla", "https://www.tesla.com/"),
+                    ("nike-rain-court", "Nike", "https://www.nike.com/")]
+        if [(v.get("id"), v.get("brand"), v.get("url")) for v in vids] != expected:
+            errors.append("billboard-slots.json videoRotation should list Porsche, Tesla and Nike video ads in order")
+        for v in vids:
+            if v.get("kind") != "video" or not v.get("tagline"):
+                errors.append(f"video slot {v.get('id')} missing kind=video or tagline")
+            for key, ext in (("video", ".mp4"), ("poster", ".jpg")):
+                rel = str(v.get(key, ""))
+                f = PUB / rel.lstrip("/")
+                if not rel.startswith("/assets/ads/") or not rel.endswith(ext) or not f.exists():
+                    errors.append(f"video slot {v.get('id')} {key} missing: {rel}")
+                elif key == "video" and f.stat().st_size > 2_400_000:
+                    errors.append(f"video slot {v.get('id')} video is too large ({f.stat().st_size} bytes)")
+        js = (PUB / "assets" / "billboard-arcade.js").read_text(encoding="utf-8")
+        for needle in ("videoRotation", "bsa-video", "playsinline", "bsa-brand-pill", "var ROTATE_MS = 6000;"):
+            if needle not in js:
+                errors.append(f"billboard-arcade.js missing video rotation marker {needle!r}")
+        css = (PUB / "assets" / "billboard-arcade.css").read_text(encoding="utf-8")
+        for needle in (".bsa-video", "object-fit: cover", ".bsa-brand-pill"):
+            if needle not in css:
+                errors.append(f"billboard-arcade.css missing video rotation marker {needle!r}")
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"billboard video rotation invalid: {e}")
     # brand compliance on new/monetization files
     for rel in NEW_FILES:
         f = ROOT / rel

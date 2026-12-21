@@ -1003,5 +1003,40 @@
    "url": "https://zapier.com/",
    "accent": "#FF4F00"
   }
+ ],
+ "videoRotation": [
+  {
+   "id": "porsche-tunnel",
+   "kind": "video",
+   "brand": "Porsche",
+   "tagline": "911 GT3 · Midnight Tokyo run",
+   "category": "Automotive",
+   "url": "https://www.porsche.com/",
+   "video": "/assets/ads/porsche-tunnel.mp4",
+   "poster": "/assets/ads/porsche-tunnel.jpg",
+   "accent": "#D5001C"
+  },
+  {
+   "id": "tesla-alps",
+   "kind": "video",
+   "brand": "Tesla",
+   "tagline": "Cybertruck · Alpine snow run",
+   "category": "Automotive",
+   "url": "https://www.tesla.com/",
+   "video": "/assets/ads/tesla-alps.mp4",
+   "poster": "/assets/ads/tesla-alps.jpg",
+   "accent": "#E82127"
+  },
+  {
+   "id": "nike-rain-court",
+   "kind": "video",
+   "brand": "Nike",
+   "tagline": "Nike Air · Midnight rain court",
+   "category": "Apparel",
+   "url": "https://www.nike.com/",
+   "video": "/assets/ads/nike-rain-court.mp4",
+   "poster": "/assets/ads/nike-rain-court.jpg",
+   "accent": "#FF6A00"
+  }
  ]
 }
