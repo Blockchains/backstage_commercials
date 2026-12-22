@@ -52,17 +52,16 @@
    * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
    * automatically inherits synced sound autoplay and click-anywhere product linking. */
   var VIDEO_ADS = [
-    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 13500, accent: "#D4AF69" },
+    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=2", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69" },
     { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
     { id: "tesla-alps", kind: "video", brand: "Tesla", productName: "Tesla Cybertruck", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", productUrl: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", hasAudio: false, durationMs: 6000, accent: "#E82127" },
     { id: "nike-rain-court", kind: "video", brand: "Nike", productName: "Nike Air", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", productUrl: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", hasAudio: false, durationMs: 6000, accent: "#FF6A00" }
   ];
-  function safeAsset(u) { return typeof u === "string" && /^\/assets\/[a-z0-9_./-]+\.(mp4|webm|jpg|jpeg|png|webp)$/i.test(u) ? u : ""; }
+  function safeAsset(u) { return typeof u === "string" && /^\/assets\/[a-z0-9_./-]+\.(mp4|webm|jpg|jpeg|png|webp)(\?v=[0-9]+)?$/i.test(u) ? u : ""; }
   function slotProductUrl(v) { return safeUrl((v && (v.productUrl || v.url)) || ""); }
   function videoAds() { return VIDEO_ADS.filter(function (v) { return slotProductUrl(v) && safeAsset(v.video); }); }
   var videoSoundOn = lsGet("bs-video-sound", true) !== false;
   var videoSoundBlocked = false;
-  var gestureUnlockBound = false;
 
   /* ---------------- markup ---------------- */
   var wrap = el("div", "bsa bsa-v2");
@@ -260,8 +259,10 @@
     a.setAttribute("aria-label", "Visit " + productLabel + " — featured product placement (" + domainOf(url) + ")");
     var v = document.createElement("video");
     v.className = "bsa-video";
-    v.muted = !videoSoundOn; v.defaultMuted = !videoSoundOn; v.loop = true; v.autoplay = true; v.playsInline = true;
-    if (!videoSoundOn) v.setAttribute("muted", "");
+    // Start muted so autoplay is always allowed; sound is switched on by applyVideoSound()
+    // once the browser permits audible playback (immediately, or on the first user gesture).
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute("muted", "");
     v.setAttribute("autoplay", ""); v.setAttribute("loop", "");
     v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
     v.setAttribute("preload", "auto"); v.setAttribute("disablepictureinpicture", "");
@@ -280,98 +281,128 @@
     });
     return a;
   }
+  /* v10 sound engine: muted-first autoplay, then audible playback as soon as policy allows.
+   * videoUnlocked becomes true after the first user activation; until then a blocked unmute
+   * shows the prominent "Tap for Sound" pill and the next tap/click/key anywhere unlocks it. */
+  var videoUnlocked = false;
+  function activeCard() { return stage && stage.querySelector(".bsa-ad[data-testid='billboard-ad']"); }
   function activeVideo() {
-    var cur = stage && stage.querySelector(".bsa-ad[data-testid='billboard-ad'] video.bsa-video");
-    return cur || null;
+    var c = activeCard();
+    return c ? c.querySelector("video.bsa-video") : null;
+  }
+  function cardHasAudio(card) { return Boolean(card && card.getAttribute("data-has-audio") !== "false"); }
+  function setVideoMuted(v, m) {
+    if (!v) return;
+    if (m) { v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); }
+    else { v.removeAttribute("muted"); v.defaultMuted = false; v.muted = false; v.volume = 1; }
   }
   function updateVideoSoundUi() {
     var btn = $("bsa-video-sound");
     if (!btn) return;
-    var curCard = stage && stage.querySelector(".bsa-ad[data-testid='billboard-ad']");
-    var isVid = Boolean(curCard && curCard.classList.contains("is-video"));
+    var card = activeCard();
+    var isVid = Boolean(card && card.classList.contains("is-video"));
     btn.hidden = !isVid;
     if (!isVid) return;
     var icon = btn.querySelector("span[aria-hidden]");
     var lbl = btn.querySelector(".bsa-video-sound-label");
-    if (videoSoundOn && videoSoundBlocked) {
+    var v = activeVideo();
+    btn.classList.remove("is-needs-tap");
+    if (!cardHasAudio(card)) {
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "This video has no sound track");
+      if (icon) icon.textContent = "🔇";
+      if (lbl) lbl.textContent = "No audio";
+    } else if (!videoSoundOn) {
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Turn video sound on");
+      if (icon) icon.textContent = "🔇";
+      if (lbl) lbl.textContent = "Sound Off";
+    } else if (videoSoundBlocked || (v && v.muted)) {
       btn.classList.add("is-needs-tap");
       btn.setAttribute("aria-pressed", "false");
-      btn.setAttribute("aria-label", "Tap for synced video sound");
-      if (icon) icon.textContent = "🔇";
-      if (lbl) lbl.textContent = "Tap for sound";
-    } else if (videoSoundOn) {
-      btn.classList.remove("is-needs-tap");
+      btn.setAttribute("aria-label", "Tap for sound");
+      if (icon) icon.textContent = "🔊";
+      if (lbl) lbl.textContent = "Tap for Sound";
+    } else {
       btn.setAttribute("aria-pressed", "true");
       btn.setAttribute("aria-label", "Mute video sound");
       if (icon) icon.textContent = "🔊";
       if (lbl) lbl.textContent = "Sound On";
+    }
+  }
+  function ensurePlaying(v) {
+    if (!v || !v.paused) return;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  /* Unmute synchronously (safe inside a user-gesture handler), then confirm playback continues. */
+  function unmuteNow(v) {
+    if (!v) return;
+    setVideoMuted(v, false);
+    var t = v.currentTime;
+    var p = v.play();
+    if (p && p.then) {
+      p.then(function () {
+        videoUnlocked = true;
+        videoSoundBlocked = v.muted;
+        updateVideoSoundUi();
+      }).catch(function () {
+        // Audible playback refused: keep the picture moving muted and keep asking for a tap.
+        setVideoMuted(v, true);
+        videoSoundBlocked = true;
+        if (v.currentTime < t) { try { v.currentTime = t; } catch { /* ignore */ } }
+        ensurePlaying(v);
+        updateVideoSoundUi();
+      });
     } else {
-      btn.classList.remove("is-needs-tap");
-      btn.setAttribute("aria-pressed", "false");
-      btn.setAttribute("aria-label", "Unmute video sound");
-      if (icon) icon.textContent = "🔇";
-      if (lbl) lbl.textContent = "Sound Off";
+      videoSoundBlocked = v.muted;
+      updateVideoSoundUi();
     }
   }
-  function bindGestureUnlock() {
-    if (gestureUnlockBound) return;
-    gestureUnlockBound = true;
-    function onGesture(e) {
-      var btn = $("bsa-video-sound");
-      if (btn && e && e.target && (e.target === btn || btn.contains(e.target))) return;
-      if (!videoSoundOn || !videoSoundBlocked) { cleanup(); return; }
-      var v = activeVideo();
-      if (!v) { cleanup(); return; }
-      v.muted = false; v.volume = 1;
-      var p = v.play();
-      if (p && p.then) {
-        p.then(function () { videoSoundBlocked = false; updateVideoSoundUi(); cleanup(); })
-         .catch(function () { /* keep waiting for a valid gesture */ });
-      } else {
-        videoSoundBlocked = false; updateVideoSoundUi(); cleanup();
-      }
-    }
-    function cleanup() {
-      gestureUnlockBound = false;
-      window.removeEventListener("pointerdown", onGesture, true);
-      window.removeEventListener("keydown", onGesture, true);
-      window.removeEventListener("touchstart", onGesture, true);
-    }
-    window.addEventListener("pointerdown", onGesture, true);
-    window.addEventListener("keydown", onGesture, true);
-    window.addEventListener("touchstart", onGesture, true);
+  function unlockFromGesture(e) {
+    if (!videoSoundOn) return;
+    var btn = $("bsa-video-sound");
+    if (btn && e && e.target && e.target.nodeType === 1 && btn.contains(e.target)) return;
+    var card = activeCard();
+    var v = activeVideo();
+    if (!v) return;
+    if (!cardHasAudio(card)) { videoUnlocked = true; return; }
+    if (videoUnlocked && !v.muted) return;
+    unmuteNow(v);
   }
+  ["click", "touchend", "keydown", "pointerup"].forEach(function (type) {
+    document.addEventListener(type, unlockFromGesture, { capture: true, passive: true });
+  });
   function playVideos(card) {
     var v = card && card.querySelector ? card.querySelector("video.bsa-video") : null;
     if (!v) { updateVideoSoundUi(); return; }
     v.loop = true; v.playsInline = true; v.volume = 1;
-    if (videoSoundOn) {
-      v.muted = false;
-      var pr = v.play();
-      if (pr && pr.then) {
-        pr.then(function () {
-          videoSoundBlocked = false;
-          updateVideoSoundUi();
-        }).catch(function () {
-          // Browser autoplay policy blocked unmuted playback before user gesture:
-          // start muted immediately so playback never freezes, then unmute in sync on first gesture.
-          v.muted = true;
-          videoSoundBlocked = true;
-          updateVideoSoundUi();
-          bindGestureUnlock();
-          var fallback = v.play();
-          if (fallback && fallback.catch) fallback.catch(function () {});
-        });
-      } else {
-        videoSoundBlocked = false;
-        updateVideoSoundUi();
-      }
-    } else {
-      v.muted = true;
+    var wantSound = videoSoundOn && cardHasAudio(card);
+    if (!wantSound) {
+      setVideoMuted(v, true);
       videoSoundBlocked = false;
+      ensurePlaying(v);
+      if (v.paused) { var pm = v.play(); if (pm && pm.catch) pm.catch(function () {}); }
       updateVideoSoundUi();
-      var mp = v.play();
-      if (mp && mp.catch) mp.catch(function () {});
+      return;
+    }
+    if (videoUnlocked) { unmuteNow(v); ensurePlaying(v); return; }
+    // Try audible autoplay first (allowed when the visitor has engaged with the site before).
+    setVideoMuted(v, false);
+    var pr = v.play();
+    if (pr && pr.then) {
+      pr.then(function () {
+        if (v.muted) { videoSoundBlocked = true; }
+        else { videoUnlocked = true; videoSoundBlocked = false; }
+        updateVideoSoundUi();
+      }).catch(function () {
+        setVideoMuted(v, true);
+        videoSoundBlocked = true;
+        updateVideoSoundUi();
+        var fb = v.play(); if (fb && fb.catch) fb.catch(function () {});
+      });
+    } else {
+      videoSoundBlocked = v.muted;
+      updateVideoSoundUi();
     }
   }
   function seedAdHtml() {
@@ -466,26 +497,26 @@
   function startRotation() { clearTimeout(timer); timer = setTimeout(tick, currentRotateMs()); }
   $("bsa-next").addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, 1); });
   $("bsa-prev").addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, -1); });
-  $("bsa-video-sound").addEventListener("click", function (e) {
+  function onSoundButton(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (videoSoundOn && videoSoundBlocked) {
-      videoSoundOn = true;
-      videoSoundBlocked = false;
+    var card = activeCard();
+    var v = activeVideo();
+    if (!cardHasAudio(card)) return;
+    if (videoSoundOn && v && (v.muted || videoSoundBlocked)) {
+      videoSoundOn = true;            // "Tap for Sound": unlock audible playback
     } else {
-      videoSoundOn = !videoSoundOn;
-      videoSoundBlocked = false;
+      videoSoundOn = !videoSoundOn;   // normal Sound On <-> Sound Off toggle
     }
     lsSet("bs-video-sound", videoSoundOn);
-    var v = activeVideo();
     if (v) {
-      v.muted = !videoSoundOn;
-      v.volume = 1;
-      var p = v.play();
-      if (p && p.catch) p.catch(function () {});
+      if (videoSoundOn) unmuteNow(v);  // synchronous inside the tap: unlocks iOS Safari / Chrome audio
+      else { setVideoMuted(v, true); videoSoundBlocked = false; ensurePlaying(v); }
     }
     updateVideoSoundUi();
-  });
+  }
+  $("bsa-video-sound").addEventListener("click", onSoundButton);
+  $("bsa-video-sound").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
   var boardEl = $("bsa-board");
   boardEl.addEventListener("mouseenter", function () { hoverPause = true; boardEl.classList.add("is-paused"); });
   boardEl.addEventListener("mouseleave", function () { hoverPause = false; boardEl.classList.remove("is-paused"); restartProgress(); });
@@ -501,6 +532,17 @@
     });
   });
   renderBoard();
+  // v10: the pre-rendered seed card is replaced by a live card so its <video> gets the sound engine.
+  (function adoptSeed() {
+    var seed = stage.querySelector(".bsa-ad[data-testid='billboard-ad']");
+    if (seed && seed.classList.contains("is-video") && pool[idx] && pool[idx].kind === "video") {
+      var live = adCard(pool[idx]);
+      if (live) { seed.replaceWith(live); stage.classList.add("has-video"); playVideos(live); }
+    } else if (seed) {
+      playVideos(seed);
+    }
+    updateVideoSoundUi();
+  })();
   startRotation();
   setInterval(updateCountdown, 200);
   fetch("/data/billboard-slots.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {

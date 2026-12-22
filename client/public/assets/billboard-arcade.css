@@ -444,3 +444,16 @@ button.bsa-pill b { color: var(--l); }
 @media (max-width: 480px) {
   .bsa-video-sound { top: 8px; right: 8px; font-size: 10.5px; padding: 3px 8px; min-height: 26px; }
 }
+
+/* v10: prominent "Tap for Sound" pill when audible autoplay is waiting for a tap */
+.bsa-video-sound.is-needs-tap {
+  top: 12px; right: 12px; min-height: 38px; padding: 7px 16px; gap: 7px;
+  font-size: 14px; font-weight: 800; letter-spacing: .01em;
+  color: #1a1030; background: linear-gradient(90deg, #C9F23A, #e6ff86);
+  border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(201,242,58,.35), 0 6px 22px rgba(0,0,0,.5);
+  animation: bsa-sound-pulse 1.4s ease-in-out infinite;
+}
+.bsa-video-sound.is-needs-tap:hover, .bsa-video-sound.is-needs-tap:focus-visible { background: #e6ff86; color: #1a1030; }
+@keyframes bsa-sound-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(201,242,58,.18), 0 6px 22px rgba(0,0,0,.5); } }
+@media (max-width: 480px) { .bsa-video-sound.is-needs-tap { top: 8px; right: 8px; min-height: 34px; padding: 6px 12px; font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { .bsa-video-sound.is-needs-tap { animation: none; } }

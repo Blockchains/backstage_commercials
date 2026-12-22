@@ -224,11 +224,11 @@ def audit():
             if v.get("kind") != "video" or not v.get("tagline"):
                 errors.append(f"video slot {v.get('id')} missing kind=video or tagline")
             for key, ext in (("video", ".mp4"), ("poster", ".jpg")):
-                rel = str(v.get(key, ""))
+                rel = str(v.get(key, "")).split("?", 1)[0]
                 f = PUB / rel.lstrip("/")
                 if not rel.startswith("/assets/ads/") or not rel.endswith(ext) or not f.exists():
                     errors.append(f"video slot {v.get('id')} {key} missing: {rel}")
-                elif key == "video" and f.stat().st_size > 2_400_000:
+                elif key == "video" and f.stat().st_size > 15_000_000:
                     errors.append(f"video slot {v.get('id')} video is too large ({f.stat().st_size} bytes)")
         js = (PUB / "assets" / "billboard-arcade.js").read_text(encoding="utf-8")
         for needle in ("videoRotation", "bsa-video", "playsinline", "bsa-brand-pill", "var ROTATE_MS = 6000;"):
