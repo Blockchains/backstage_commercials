@@ -54,6 +54,7 @@
     '<section class="bsa-board bsa-v3" id="bsa-board" data-testid="streaming-billboard" aria-label="Live digital billboard showing one ad at a time">' +
       '<div class="bsa-stage bsa-stage-v4" id="bsa-stage" data-testid="ad-stage">' + seedAdHtml() +
         '<span class="bsa-count-badge" id="bsa-live" data-testid="live-pill">1/100</span>' +
+        '<button type="button" class="bsa-video-sound" id="bsa-video-sound" data-testid="video-sound-toggle" aria-label="Toggle video sound" aria-pressed="true" hidden><span aria-hidden="true">🔊</span> <span class="bsa-video-sound-label">Sound On</span></button>' +
         '<button type="button" class="bsa-nav bsa-nav-prev" id="bsa-prev" aria-label="Previous ad">‹</button><button type="button" class="bsa-nav bsa-nav-next" id="bsa-next" aria-label="Next ad">›</button>' +
         '<div class="bsa-progress" aria-hidden="true"><span id="bsa-progress-bar"></span></div>' +
       '</div>' +
@@ -149,14 +150,21 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------------- billboard (v3: one full-bleed rotating ad) ---------------- */
-  /* v8: 3 real short product-placement videos rotate on the billboard (user-won ads are inserted in front). */
+  /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
+   * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
+   * automatically inherits synced sound autoplay and click-anywhere product linking. */
   var VIDEO_ADS = [
-    { id: "porsche-tunnel", kind: "video", brand: "Porsche", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", accent: "#D5001C" },
-    { id: "tesla-alps", kind: "video", brand: "Tesla", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", accent: "#E82127" },
-    { id: "nike-rain-court", kind: "video", brand: "Nike", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", accent: "#FF6A00" }
+    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 13500, accent: "#D4AF69" },
+    { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
+    { id: "tesla-alps", kind: "video", brand: "Tesla", productName: "Tesla Cybertruck", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", productUrl: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", hasAudio: false, durationMs: 6000, accent: "#E82127" },
+    { id: "nike-rain-court", kind: "video", brand: "Nike", productName: "Nike Air", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", productUrl: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", hasAudio: false, durationMs: 6000, accent: "#FF6A00" }
   ];
   function safeAsset(u) { return typeof u === "string" && /^\/assets\/[a-z0-9_./-]+\.(mp4|webm|jpg|jpeg|png|webp)$/i.test(u) ? u : ""; }
-  function videoAds() { return VIDEO_ADS.filter(function (v) { return safeUrl(v.url) && safeAsset(v.video); }); }
+  function slotProductUrl(v) { return safeUrl((v && (v.productUrl || v.url)) || ""); }
+  function videoAds() { return VIDEO_ADS.filter(function (v) { return slotProductUrl(v) && safeAsset(v.video); }); }
+  var videoSoundOn = lsGet("bs-video-sound", true) !== false;
+  var videoSoundBlocked = false;
+  var gestureUnlockBound = false;
   var pool = [], idx = 0, currentId = null;
   var ROTATE_MS = 6000;
   var spotStart = 0;
@@ -199,7 +207,7 @@
   }
 
   function adCard(slot) {
-    var url = safeUrl(slot.url);
+    var url = slotProductUrl(slot);
     if (!url) return null;
     var vid = slot.kind === "video" ? safeAsset(slot.video) : "";
     if (vid) return videoCard(slot, url, vid);
@@ -239,17 +247,21 @@
     return a;
   }
   function videoCard(slot, url, vid) {
+    var productLabel = slot.productName || slot.brand;
     var a = el("a", "bsa-ad is-video");
-    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     a.setAttribute("data-slot-id", slot.id);
     a.setAttribute("data-brand-tile", "video");
+    a.setAttribute("data-product-url", url);
+    a.setAttribute("data-has-audio", slot.hasAudio === false ? "false" : "true");
     a.setAttribute("data-testid", "billboard-ad");
     a.style.setProperty("--a", safeAccent(slot.accent));
-    a.setAttribute("aria-label", slot.brand + (slot.tagline ? " — " + slot.tagline : "") + " — visit " + domainOf(url));
+    a.setAttribute("aria-label", "Visit " + productLabel + " — featured product placement (" + domainOf(url) + ")");
     var v = document.createElement("video");
     v.className = "bsa-video";
-    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-    v.setAttribute("muted", ""); v.setAttribute("autoplay", ""); v.setAttribute("loop", "");
+    v.muted = !videoSoundOn; v.defaultMuted = !videoSoundOn; v.loop = true; v.autoplay = true; v.playsInline = true;
+    if (!videoSoundOn) v.setAttribute("muted", "");
+    v.setAttribute("autoplay", ""); v.setAttribute("loop", "");
     v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
     v.setAttribute("preload", "auto"); v.setAttribute("disablepictureinpicture", "");
     v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
@@ -257,7 +269,7 @@
     v.src = vid;
     a.appendChild(v);
     var pill = el("span", "bsa-brand-pill");
-    pill.appendChild(el("b", null, slot.brand));
+    pill.appendChild(el("b", null, productLabel));
     pill.appendChild(document.createTextNode(" · " + domainOf(url) + " "));
     pill.appendChild(el("span", "bsa-brand-arrow", "↗"));
     a.appendChild(pill);
@@ -267,14 +279,102 @@
     });
     return a;
   }
+  function activeVideo() {
+    var cur = stage && stage.querySelector(".bsa-ad[data-testid='billboard-ad'] video.bsa-video");
+    return cur || null;
+  }
+  function updateVideoSoundUi() {
+    var btn = $("bsa-video-sound");
+    if (!btn) return;
+    var curCard = stage && stage.querySelector(".bsa-ad[data-testid='billboard-ad']");
+    var isVid = Boolean(curCard && curCard.classList.contains("is-video"));
+    btn.hidden = !isVid;
+    if (!isVid) return;
+    var icon = btn.querySelector("span[aria-hidden]");
+    var lbl = btn.querySelector(".bsa-video-sound-label");
+    if (videoSoundOn && videoSoundBlocked) {
+      btn.classList.add("is-needs-tap");
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Tap for synced video sound");
+      if (icon) icon.textContent = "🔇";
+      if (lbl) lbl.textContent = "Tap for sound";
+    } else if (videoSoundOn) {
+      btn.classList.remove("is-needs-tap");
+      btn.setAttribute("aria-pressed", "true");
+      btn.setAttribute("aria-label", "Mute video sound");
+      if (icon) icon.textContent = "🔊";
+      if (lbl) lbl.textContent = "Sound On";
+    } else {
+      btn.classList.remove("is-needs-tap");
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Unmute video sound");
+      if (icon) icon.textContent = "🔇";
+      if (lbl) lbl.textContent = "Sound Off";
+    }
+  }
+  function bindGestureUnlock() {
+    if (gestureUnlockBound) return;
+    gestureUnlockBound = true;
+    function onGesture(e) {
+      var btn = $("bsa-video-sound");
+      if (btn && e && e.target && (e.target === btn || btn.contains(e.target))) return;
+      if (!videoSoundOn || !videoSoundBlocked) { cleanup(); return; }
+      var v = activeVideo();
+      if (!v) { cleanup(); return; }
+      v.muted = false; v.volume = 1;
+      var p = v.play();
+      if (p && p.then) {
+        p.then(function () { videoSoundBlocked = false; updateVideoSoundUi(); cleanup(); })
+         .catch(function () { /* keep waiting for a valid gesture */ });
+      } else {
+        videoSoundBlocked = false; updateVideoSoundUi(); cleanup();
+      }
+    }
+    function cleanup() {
+      gestureUnlockBound = false;
+      window.removeEventListener("pointerdown", onGesture, true);
+      window.removeEventListener("keydown", onGesture, true);
+      window.removeEventListener("touchstart", onGesture, true);
+    }
+    window.addEventListener("pointerdown", onGesture, true);
+    window.addEventListener("keydown", onGesture, true);
+    window.addEventListener("touchstart", onGesture, true);
+  }
   function playVideos(card) {
     var v = card && card.querySelector ? card.querySelector("video.bsa-video") : null;
-    if (!v) return;
-    v.muted = true;
-    var pr = v.play(); if (pr && pr.catch) pr.catch(function () { /* poster stays visible until autoplay is allowed */ });
+    if (!v) { updateVideoSoundUi(); return; }
+    v.loop = true; v.playsInline = true; v.volume = 1;
+    if (videoSoundOn) {
+      v.muted = false;
+      var pr = v.play();
+      if (pr && pr.then) {
+        pr.then(function () {
+          videoSoundBlocked = false;
+          updateVideoSoundUi();
+        }).catch(function () {
+          // Browser autoplay policy blocked unmuted playback before user gesture:
+          // start muted immediately so playback never freezes, then unmute in sync on first gesture.
+          v.muted = true;
+          videoSoundBlocked = true;
+          updateVideoSoundUi();
+          bindGestureUnlock();
+          var fallback = v.play();
+          if (fallback && fallback.catch) fallback.catch(function () {});
+        });
+      } else {
+        videoSoundBlocked = false;
+        updateVideoSoundUi();
+      }
+    } else {
+      v.muted = true;
+      videoSoundBlocked = false;
+      updateVideoSoundUi();
+      var mp = v.play();
+      if (mp && mp.catch) mp.catch(function () {});
+    }
   }
   function seedAdHtml() {
-    var c = adCard({ id: "porsche-tunnel", kind: "video", brand: "Porsche", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", accent: "#D5001C" });
+    var c = adCard(VIDEO_ADS[0]);
     return c ? c.outerHTML : "";
   }
   function renderClicks() {
@@ -293,11 +393,17 @@
     // v8: user-won ads first (slot #1), then the 3 real video ads.
     pool = winners.concat(videoAds()).filter(function (s) { return safeUrl(s.url); });
   }
+  function currentRotateMs() {
+    var s = pool[idx];
+    var d = s && Number(s.durationMs);
+    return d && d >= 3000 ? d : ROTATE_MS;
+  }
   function restartProgress() {
     var bar = $("bsa-progress-bar");
     bar.style.animation = "none";
     void bar.offsetWidth;
     bar.style.animation = "";
+    bar.style.animationDuration = (currentRotateMs() / 1000) + "s";
   }
   function show(i, dir) {
     if (!pool.length) return;
@@ -307,7 +413,6 @@
     if (!card) return;
     currentId = slot.id;
     setMotionScene(slot);
-    playVideos(card);
     stage.classList.toggle("has-video", slot.kind === "video");
     spotStart = performance.now();
     var old = stage.querySelectorAll(".bsa-ad");
@@ -316,15 +421,19 @@
     void card.offsetWidth;
     card.classList.remove("in-prev", "in-next");
     old.forEach(function (o) {
+      var ov = o.querySelector("video.bsa-video");
+      if (ov) { try { ov.muted = true; ov.pause(); } catch { /* ignore */ } }
       o.classList.add(dir < 0 ? "out-prev" : "out-next");
       o.setAttribute("aria-hidden", "true"); o.tabIndex = -1; o.removeAttribute("data-testid");
       setTimeout(function () { o.remove(); }, 650);
     });
+    playVideos(card);
     $("bsa-live").textContent = liveText();
     $("bsa-board").setAttribute("data-pool", String(pool.length));
     $("bsa-board").setAttribute("data-pool-ids", pool.map(function (x) { return x.id; }).join(","));
     renderClicks();
     restartProgress();
+    startRotation();
   }
   function renderBoard(focusId) {
     buildPool();
@@ -350,12 +459,32 @@
   }
   function paused() { return hoverPause || touchPause || document.hidden || Date.now() < holdUntil || !modal.hidden; }
   function tick() {
-    if (paused()) { restartProgress(); return; }
+    if (paused()) { restartProgress(); startRotation(); return; }
     show(idx + 1, 1);
   }
-  function startRotation() { clearInterval(timer); timer = setInterval(tick, ROTATE_MS); }
-  $("bsa-next").addEventListener("click", function () { show(idx + 1, 1); startRotation(); });
-  $("bsa-prev").addEventListener("click", function () { show(idx - 1, -1); startRotation(); });
+  function startRotation() { clearTimeout(timer); timer = setTimeout(tick, currentRotateMs()); }
+  $("bsa-next").addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, 1); });
+  $("bsa-prev").addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, -1); });
+  $("bsa-video-sound").addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (videoSoundOn && videoSoundBlocked) {
+      videoSoundOn = true;
+      videoSoundBlocked = false;
+    } else {
+      videoSoundOn = !videoSoundOn;
+      videoSoundBlocked = false;
+    }
+    lsSet("bs-video-sound", videoSoundOn);
+    var v = activeVideo();
+    if (v) {
+      v.muted = !videoSoundOn;
+      v.volume = 1;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    updateVideoSoundUi();
+  });
   var boardEl = $("bsa-board");
   boardEl.addEventListener("mouseenter", function () { hoverPause = true; boardEl.classList.add("is-paused"); });
   boardEl.addEventListener("mouseleave", function () { hoverPause = false; boardEl.classList.remove("is-paused"); restartProgress(); });
@@ -375,7 +504,7 @@
   setInterval(updateCountdown, 200);
   fetch("/data/billboard-slots.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     if (Array.isArray(d.videoRotation)) {
-      var vids = d.videoRotation.filter(function (v) { return v && safeUrl(v.url) && safeAsset(v.video); });
+      var vids = d.videoRotation.filter(function (v) { return v && slotProductUrl(v) && safeAsset(v.video); });
       if (vids.length) VIDEO_ADS = vids;
     }
     renderBoard();
