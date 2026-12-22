@@ -215,7 +215,7 @@ def audit():
     try:
         vdata = json.loads((PUB / "data" / "billboard-slots.json").read_text(encoding="utf-8"))
         vids = vdata.get("videoRotation", [])
-        expected = [("artemis-omega-launch", "OMEGA", "https://www.omegawatches.com/"),
+        expected = [("artemis-omega-launch", "OMEGA", "https://www.omegawatches.com/"), ("bbb-gopro-flight", "GoPro", "https://gopro.com/"),
                     ("porsche-tunnel", "Porsche", "https://www.porsche.com/"), ("tesla-alps", "Tesla", "https://www.tesla.com/"),
                     ("nike-rain-court", "Nike", "https://www.nike.com/")]
         if [(v.get("id"), v.get("brand"), v.get("url")) for v in vids] != expected:

@@ -1021,6 +1021,21 @@
    "accent": "#D4AF69"
   },
   {
+   "id": "bbb-gopro-flight",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "Big Buck Bunny · Flying squirrel stunt",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/bbb-gopro-flight.mp4?v=1",
+   "poster": "/assets/ads/bbb-gopro-flight.jpg",
+   "hasAudio": true,
+   "durationMs": 42500,
+   "accent": "#00A3E0"
+  },
+  {
    "id": "porsche-tunnel",
    "kind": "video",
    "brand": "Porsche",
