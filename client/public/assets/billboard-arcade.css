@@ -457,3 +457,8 @@ button.bsa-pill b { color: var(--l); }
 @keyframes bsa-sound-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(201,242,58,.18), 0 6px 22px rgba(0,0,0,.5); } }
 @media (max-width: 480px) { .bsa-video-sound.is-needs-tap { top: 8px; right: 8px; min-height: 34px; padding: 6px 12px; font-size: 12.5px; } }
 @media (prefers-reduced-motion: reduce) { .bsa-video-sound.is-needs-tap { animation: none; } }
+
+/* v11: show the full 16:9 reel video (no cover-cropping) so corner product placements stay visible and the action stays unobstructed */
+.bsa-stage-v4.has-video .bsa-video { object-fit: contain; background: #05030a; }
+.bsa-stage-v4.has-video { background:
+  radial-gradient(60% 120% at 50% 50%, rgba(142,47,227,.22), transparent 70%), #05030a; }
