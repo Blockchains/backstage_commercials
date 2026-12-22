@@ -48,6 +48,22 @@
   var DROP_TEXT = "<b>Upload ad image or logo (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG";
   var soundOn = lsGet("bs-spin-sound", false) === true;
 
+  /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
+   * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
+   * automatically inherits synced sound autoplay and click-anywhere product linking. */
+  var VIDEO_ADS = [
+    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 13500, accent: "#D4AF69" },
+    { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
+    { id: "tesla-alps", kind: "video", brand: "Tesla", productName: "Tesla Cybertruck", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", productUrl: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", hasAudio: false, durationMs: 6000, accent: "#E82127" },
+    { id: "nike-rain-court", kind: "video", brand: "Nike", productName: "Nike Air", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", productUrl: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", hasAudio: false, durationMs: 6000, accent: "#FF6A00" }
+  ];
+  function safeAsset(u) { return typeof u === "string" && /^\/assets\/[a-z0-9_./-]+\.(mp4|webm|jpg|jpeg|png|webp)$/i.test(u) ? u : ""; }
+  function slotProductUrl(v) { return safeUrl((v && (v.productUrl || v.url)) || ""); }
+  function videoAds() { return VIDEO_ADS.filter(function (v) { return slotProductUrl(v) && safeAsset(v.video); }); }
+  var videoSoundOn = lsGet("bs-video-sound", true) !== false;
+  var videoSoundBlocked = false;
+  var gestureUnlockBound = false;
+
   /* ---------------- markup ---------------- */
   var wrap = el("div", "bsa bsa-v2");
   wrap.innerHTML =
@@ -150,21 +166,6 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------------- billboard (v3: one full-bleed rotating ad) ---------------- */
-  /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
-   * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
-   * automatically inherits synced sound autoplay and click-anywhere product linking. */
-  var VIDEO_ADS = [
-    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 13500, accent: "#D4AF69" },
-    { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
-    { id: "tesla-alps", kind: "video", brand: "Tesla", productName: "Tesla Cybertruck", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", productUrl: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", hasAudio: false, durationMs: 6000, accent: "#E82127" },
-    { id: "nike-rain-court", kind: "video", brand: "Nike", productName: "Nike Air", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", productUrl: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", hasAudio: false, durationMs: 6000, accent: "#FF6A00" }
-  ];
-  function safeAsset(u) { return typeof u === "string" && /^\/assets\/[a-z0-9_./-]+\.(mp4|webm|jpg|jpeg|png|webp)$/i.test(u) ? u : ""; }
-  function slotProductUrl(v) { return safeUrl((v && (v.productUrl || v.url)) || ""); }
-  function videoAds() { return VIDEO_ADS.filter(function (v) { return slotProductUrl(v) && safeAsset(v.video); }); }
-  var videoSoundOn = lsGet("bs-video-sound", true) !== false;
-  var videoSoundBlocked = false;
-  var gestureUnlockBound = false;
   var pool = [], idx = 0, currentId = null;
   var ROTATE_MS = 6000;
   var spotStart = 0;
