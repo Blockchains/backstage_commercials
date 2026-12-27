@@ -1055,6 +1055,23 @@
    "burnedInPlacement": true
   },
   {
+   "id": "earthshine-apple",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "Earthshine · Artemis II · Christina Koch · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/earthshine-apple.mp4",
+   "poster": "/assets/ads/earthshine-apple.jpg",
+   "hasAudio": true,
+   "durationMs": 19300,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "burnedInPlacement": true
+  },
+  {
    "id": "porsche-tunnel",
    "kind": "video",
    "brand": "Porsche",
