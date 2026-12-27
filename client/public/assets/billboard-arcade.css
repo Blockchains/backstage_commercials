@@ -690,3 +690,23 @@ button.bsa-pill b { color: var(--l); }
   background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(255,255,255,.94));
   border-bottom: 1px solid rgba(20,10,40,.10);
 }
+
+/* ---------- v15: transparent top banner so the video behind it is visible ---------- */
+.app:has(.bs-arcade-home) .header.ux-header {
+  background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+/* Keep the logo and controls readable over the video without filling the banner */
+.app:has(.bs-arcade-home) .header.ux-header .brand-wordmark {
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(0,0,0,.35));
+}
+.app:has(.bs-arcade-home) .header.ux-header .ux-head-cta,
+.app:has(.bs-arcade-home) .header.ux-header .ux-nav a.ux-cta {
+  box-shadow: 0 1px 3px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.25);
+}
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu > summary {
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
