@@ -585,6 +585,11 @@ function SiteHeader() {
         <a className="brand" href={BASE}>
           <img className="brand-wordmark" src={BASE + "brand/wordmark.png"} alt="Billboard Slots" width="1177" height="249" />
         </a>
+        <a className="bs-top-ad" data-bs-top-ad hidden target="_blank" rel="noopener noreferrer sponsored">
+          <span className="bs-top-ad-kicker">Featured product placement</span>
+          <span className="bs-top-ad-name" />
+          <span className="bs-top-ad-domain" />
+        </a>
         <nav className="nav ux-nav" aria-label="Main">
           {NAV_LINKS.map(([h, t]) => <a key={h} href={BASE + h}>{t}</a>)}
           <a className="nav-cta ux-cta" href={BASE + "book/"}>Book Slots</a>

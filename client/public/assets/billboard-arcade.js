@@ -53,10 +53,10 @@
    * (add burnedInPlacement: true when the video file already shows its own product placement badge)
    * automatically inherits synced sound autoplay and click-anywhere product linking. */
   var VIDEO_ADS = [
-    { id: "earthset-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Only One Chance in This Lifetime · Artemis II Earthset · Nikon", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/earthset-nikon.mp4?v=3", poster: "/assets/ads/earthset-nikon.jpg", hasAudio: true, durationMs: 53000, accent: "#FFD600", portrait: true, burnedInPlacement: true },
-    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=3", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69", burnedInPlacement: true },
-    { id: "bbb-gopro-flight", kind: "video", brand: "GoPro", productName: "GoPro HERO Action Cameras", tagline: "Big Buck Bunny · Flying squirrel stunt", category: "Cameras", url: "https://gopro.com/", productUrl: "https://gopro.com/", video: "/assets/ads/bbb-gopro-flight.mp4?v=2", poster: "/assets/ads/bbb-gopro-flight.jpg", hasAudio: true, durationMs: 42500, accent: "#00A3E0", burnedInPlacement: true },
-    { id: "earthshine-apple", kind: "video", brand: "Apple", productName: "Apple iPhone", tagline: "Earthshine · Artemis II · Christina Koch · Apple iPhone", category: "Phones", url: "https://www.apple.com/iphone/", productUrl: "https://www.apple.com/iphone/", video: "/assets/ads/earthshine-apple.mp4", poster: "/assets/ads/earthshine-apple.jpg", hasAudio: true, durationMs: 19300, accent: "#F5F5F7", portrait: true, burnedInPlacement: true },
+    { id: "earthset-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Only One Chance in This Lifetime · Artemis II Earthset · Nikon", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/earthset-nikon.mp4?v=4", poster: "/assets/ads/earthset-nikon.jpg", hasAudio: true, durationMs: 53000, accent: "#FFD600", portrait: true, burnedInPlacement: true },
+    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=4", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69", burnedInPlacement: true },
+    { id: "bbb-gopro-flight", kind: "video", brand: "GoPro", productName: "GoPro HERO Action Cameras", tagline: "Big Buck Bunny · Flying squirrel stunt", category: "Cameras", url: "https://gopro.com/", productUrl: "https://gopro.com/", video: "/assets/ads/bbb-gopro-flight.mp4?v=3", poster: "/assets/ads/bbb-gopro-flight.jpg", hasAudio: true, durationMs: 42500, accent: "#00A3E0", burnedInPlacement: true },
+    { id: "earthshine-apple", kind: "video", brand: "Apple", productName: "Apple iPhone", tagline: "Earthshine · Artemis II · Christina Koch · Apple iPhone", category: "Phones", url: "https://www.apple.com/iphone/", productUrl: "https://www.apple.com/iphone/", video: "/assets/ads/earthshine-apple.mp4?v=2", poster: "/assets/ads/earthshine-apple.jpg", hasAudio: true, durationMs: 19300, accent: "#F5F5F7", portrait: true, burnedInPlacement: true },
     { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
     { id: "tesla-alps", kind: "video", brand: "Tesla", productName: "Tesla Cybertruck", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", productUrl: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", hasAudio: false, durationMs: 6000, accent: "#E82127" },
     { id: "nike-rain-court", kind: "video", brand: "Nike", productName: "Nike Air", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", productUrl: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", hasAudio: false, durationMs: 6000, accent: "#FF6A00" }
@@ -291,7 +291,7 @@
     a.appendChild(v);
     // Exactly one ad per video: videos that already carry a burned-in product placement
     // (burnedInPlacement: true in videoRotation) skip the HTML identifier pill; all others show it.
-    if (slot.burnedInPlacement === true) {
+    if (slot.burnedInPlacement === true || MODE === "home") {
       a.setAttribute("data-burned-in", "true");
     } else {
       var pill = el("span", "bsa-brand-pill");
@@ -462,6 +462,39 @@
     bar.style.animation = "";
     bar.style.animationDuration = (currentRotateMs() / 1000) + "s";
   }
+  /* v16: the one advert for the current video/ad is a link in the top bar (between the logo and the menu). */
+  function updateTopAd(slot) {
+    var a = document.querySelector(".header [data-bs-top-ad]");
+    if (!a || !slot) return;
+    var url = slotProductUrl(slot) || safeUrl(slot.url || "");
+    if (!url) { a.hidden = true; return; }
+    var label = slot.productName || slot.brand || "";
+    var dom = domainOf(url);
+    try { var path = new URL(url).pathname.replace(/\/+$/, ""); if (path && path !== "/") dom += path; } catch { /* keep host */ }
+    a.href = url;
+    a.hidden = false;
+    a.setAttribute("aria-label", "Visit " + label + " - featured product placement (" + dom + ")");
+    a.setAttribute("data-slot-id", slot.id || "");
+    var name = a.querySelector(".bs-top-ad-name"); if (name) name.textContent = label;
+    var d = a.querySelector(".bs-top-ad-domain"); if (d) d.textContent = dom;
+    fitTopAdName(name);
+  }
+  /* Shrink the product name just enough to stay on one line inside the top bar. */
+  function fitTopAdName(name) {
+    if (!name) return;
+    name.style.fontSize = "";
+    name.style.letterSpacing = "";
+    var size = parseFloat(getComputedStyle(name).fontSize) || 11;
+    var guard = 0;
+    while (name.scrollWidth > name.clientWidth && size > 6.5 && guard < 24) {
+      size -= 0.5; guard++;
+      name.style.fontSize = size + "px";
+    }
+    if (name.scrollWidth > name.clientWidth) name.style.letterSpacing = "-0.04em";
+  }
+  window.addEventListener("resize", function () {
+    fitTopAdName(document.querySelector(".bs-top-ad-name"));
+  });
   function show(i, dir) {
     if (!pool.length) return;
     idx = ((i % pool.length) + pool.length) % pool.length;
@@ -469,6 +502,7 @@
     var card = adCard(slot);
     if (!card) return;
     currentId = slot.id;
+    updateTopAd(slot);
     setMotionScene(slot);
     stage.classList.toggle("has-video", slot.kind === "video");
     spotStart = performance.now();
@@ -507,6 +541,7 @@
     if (!shown || shown.getAttribute("data-slot-id") !== pool[target].id) show(target, 1);
     else {
       playVideos(shown);
+      updateTopAd(pool[target]);
       $("bsa-live").textContent = liveText();
       $("bsa-board").setAttribute("data-pool", String(pool.length));
     $("bsa-board").setAttribute("data-pool-ids", pool.map(function (x) { return x.id; }).join(","));

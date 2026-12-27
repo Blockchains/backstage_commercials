@@ -710,3 +710,62 @@ button.bsa-pill b { color: var(--l); }
   background: rgba(255,255,255,.88);
   box-shadow: 0 1px 3px rgba(0,0,0,.3);
 }
+
+/* ---------- v16: top bar is logo + advert link + menu, all transparent and the same height as the logo; Book Slots lives in the menu ---------- */
+.bs-top-ad { display: none; }
+.app:has(.bs-arcade-home) .header.ux-header .ux-head-cta { display: none !important; }
+.app:has(.bs-arcade-home) .header.ux-header .bs-top-ad {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  flex: 0 1 auto; min-width: 0; box-sizing: border-box;
+  height: 28px; max-height: 28px; padding: 0 2px; margin: 0;
+  background: transparent; border: 0; box-shadow: none; border-radius: 0;
+  color: #fff; text-decoration: none; line-height: 1; overflow: hidden;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 0 6px rgba(0,0,0,.45);
+}
+.app:has(.bs-arcade-home) .header.ux-header .bs-top-ad[hidden] { display: none !important; }
+.app:has(.bs-arcade-home) .bs-top-ad-kicker {
+  display: block; font-size: 6px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: rgba(255,255,255,.86); white-space: nowrap; line-height: 7px;
+}
+.app:has(.bs-arcade-home) .bs-top-ad-name {
+  display: block; max-width: 100%; font-size: 11px; font-weight: 800; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 12px;
+}
+.app:has(.bs-arcade-home) .bs-top-ad-domain {
+  display: block; max-width: 100%; font-size: 8px; font-weight: 600; color: rgba(255,255,255,.9);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 9px;
+}
+.app:has(.bs-arcade-home) .header.ux-header .header-inner { align-items: center; }
+/* Logo keeps its full width; the advert takes the space between the logo and the menu. */
+.app:has(.bs-arcade-home) .header.ux-header .brand { flex: 0 0 auto; }
+.app:has(.bs-arcade-home) .header.ux-header .bs-top-ad { flex: 1 1 auto; }
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu { margin-left: auto; }
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu > summary {
+  height: 28px; min-height: 28px; box-sizing: border-box;
+  background: transparent; border-color: transparent; box-shadow: none;
+  color: #fff;
+}
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu-bars,
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu-bars::before,
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu-bars::after {
+  background: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.7));
+}
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu[open] > summary { border-color: transparent; }
+/* The advert now lives in the top bar, so no identifier pill is drawn over the video. */
+.bs-arcade-home .bsa-brand-pill { display: none !important; }
+@media (min-width: 961px) {
+  .app:has(.bs-arcade-home) .header.ux-header .bs-top-ad { height: 42px; max-height: 42px; margin-left: 18px; }
+  .app:has(.bs-arcade-home) .bs-top-ad-kicker { font-size: 8px; line-height: 10px; }
+  .app:has(.bs-arcade-home) .bs-top-ad-name { font-size: 15px; line-height: 17px; }
+  .app:has(.bs-arcade-home) .bs-top-ad-domain { font-size: 11px; line-height: 13px; }
+  /* Desktop nav is the menu: keep Book Slots there as a plain transparent link. */
+  .app:has(.bs-arcade-home) .header.ux-header .ux-nav a.ux-cta {
+    background: transparent; color: #fff; box-shadow: none; border: 0;
+    text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 0 6px rgba(0,0,0,.45);
+  }
+}
+@media (max-width: 360px) {
+  .app:has(.bs-arcade-home) .bs-top-ad-name { font-size: 10px; }
+  .app:has(.bs-arcade-home) .bs-top-ad-kicker { font-size: 5.5px; letter-spacing: .03em; }
+}
