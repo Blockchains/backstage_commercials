@@ -282,7 +282,7 @@
     bg.addEventListener("loadeddata", function () { var bp = bg.play(); if (bp && bp.catch) bp.catch(function () {}); });
     v.addEventListener("timeupdate", function () {
       if (bg.paused && !v.paused) { var bp = bg.play(); if (bp && bp.catch) bp.catch(function () {}); }
-      if (Math.abs(bg.currentTime - v.currentTime) > 0.35) { try { bg.currentTime = v.currentTime; } catch (e) { /* ignore */ } }
+      if (Math.abs(bg.currentTime - v.currentTime) > 0.35) { try { bg.currentTime = v.currentTime; } catch { /* ignore */ } }
     });
     a.appendChild(bg);
     a.appendChild(v);
