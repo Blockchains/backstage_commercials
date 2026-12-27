@@ -769,3 +769,22 @@ button.bsa-pill b { color: var(--l); }
   .app:has(.bs-arcade-home) .bs-top-ad-name { font-size: 10px; }
   .app:has(.bs-arcade-home) .bs-top-ad-kicker { font-size: 5.5px; letter-spacing: .03em; }
 }
+/* ---------- glossy custom slot icons ---------- */
+.bsa-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.bsa-reel > span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.bsa-reel .bsa-ico { display: block; width: 86%; height: 86%; max-width: 64px; max-height: 64px; overflow: visible;
+  filter: drop-shadow(0 1.5px 1px rgba(20,10,40,.35)); pointer-events: none; }
+.bsa-reel.is-spinning .bsa-ico { filter: drop-shadow(0 0 3px rgba(255,210,63,.55)); }
+.bsa-reel.is-stop > span { animation: bsa-ico-land .42s cubic-bezier(.2,1.5,.4,1) both; }
+.bsa-reel.is-stop::before { content: ""; position: absolute; top: -30%; bottom: -30%; left: -60%; width: 45%; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.85), transparent); transform: skewX(-18deg); animation: bsa-ico-shine .55s ease-out .05s both; }
+.bsa-reel.is-win .bsa-ico { animation: bsa-ico-win .55s ease-in-out infinite alternate; filter: drop-shadow(0 0 5px #FFD23F) drop-shadow(0 0 9px #F02B9E); }
+.bsa-reel.is-anticipate .bsa-ico { animation: bsa-ico-tense .28s ease-in-out infinite alternate; }
+@keyframes bsa-ico-land { 0% { transform: translateY(-18%) scale(.7); opacity: .6; } 55% { transform: translateY(4%) scale(1.16); opacity: 1; } 100% { transform: translateY(0) scale(1); } }
+@keyframes bsa-ico-shine { 0% { left: -60%; opacity: 0; } 15% { opacity: 1; } 100% { left: 120%; opacity: 0; } }
+@keyframes bsa-ico-win { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.14) rotate(3deg); } }
+@keyframes bsa-ico-tense { from { transform: scale(1); } to { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .bsa-reel.is-stop > span, .bsa-reel.is-stop::before, .bsa-reel.is-win .bsa-ico, .bsa-reel.is-anticipate .bsa-ico { animation: none; }
+  .bsa-reel.is-stop::before { display: none; }
+}
