@@ -50,11 +50,12 @@
 
   /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
    * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
+   * (add burnedInPlacement: true when the video file already shows its own product placement badge)
    * automatically inherits synced sound autoplay and click-anywhere product linking. */
   var VIDEO_ADS = [
-    { id: "earthset-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Only One Chance in This Lifetime · Artemis II Earthset · Nikon", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/earthset-nikon.mp4?v=3", poster: "/assets/ads/earthset-nikon.jpg", hasAudio: true, durationMs: 53000, accent: "#FFD600", portrait: true },
-    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=3", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69" },
-    { id: "bbb-gopro-flight", kind: "video", brand: "GoPro", productName: "GoPro HERO Action Cameras", tagline: "Big Buck Bunny · Flying squirrel stunt", category: "Cameras", url: "https://gopro.com/", productUrl: "https://gopro.com/", video: "/assets/ads/bbb-gopro-flight.mp4?v=2", poster: "/assets/ads/bbb-gopro-flight.jpg", hasAudio: true, durationMs: 42500, accent: "#00A3E0" },
+    { id: "earthset-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Only One Chance in This Lifetime · Artemis II Earthset · Nikon", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/earthset-nikon.mp4?v=3", poster: "/assets/ads/earthset-nikon.jpg", hasAudio: true, durationMs: 53000, accent: "#FFD600", portrait: true, burnedInPlacement: true },
+    { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=3", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69", burnedInPlacement: true },
+    { id: "bbb-gopro-flight", kind: "video", brand: "GoPro", productName: "GoPro HERO Action Cameras", tagline: "Big Buck Bunny · Flying squirrel stunt", category: "Cameras", url: "https://gopro.com/", productUrl: "https://gopro.com/", video: "/assets/ads/bbb-gopro-flight.mp4?v=2", poster: "/assets/ads/bbb-gopro-flight.jpg", hasAudio: true, durationMs: 42500, accent: "#00A3E0", burnedInPlacement: true },
     { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
     { id: "tesla-alps", kind: "video", brand: "Tesla", productName: "Tesla Cybertruck", tagline: "Cybertruck · Alpine snow run", category: "Automotive", url: "https://www.tesla.com/", productUrl: "https://www.tesla.com/", video: "/assets/ads/tesla-alps.mp4", poster: "/assets/ads/tesla-alps.jpg", hasAudio: false, durationMs: 6000, accent: "#E82127" },
     { id: "nike-rain-court", kind: "video", brand: "Nike", productName: "Nike Air", tagline: "Nike Air · Midnight rain court", category: "Apparel", url: "https://www.nike.com/", productUrl: "https://www.nike.com/", video: "/assets/ads/nike-rain-court.mp4", poster: "/assets/ads/nike-rain-court.jpg", hasAudio: false, durationMs: 6000, accent: "#FF6A00" }
@@ -287,11 +288,17 @@
     });
     a.appendChild(bg);
     a.appendChild(v);
-    var pill = el("span", "bsa-brand-pill");
-    pill.appendChild(el("b", null, productLabel));
-    pill.appendChild(document.createTextNode(" · " + domainOf(url) + " "));
-    pill.appendChild(el("span", "bsa-brand-arrow", "↗"));
-    a.appendChild(pill);
+    // Exactly one ad per video: videos that already carry a burned-in product placement
+    // (burnedInPlacement: true in videoRotation) skip the HTML identifier pill; all others show it.
+    if (slot.burnedInPlacement === true) {
+      a.setAttribute("data-burned-in", "true");
+    } else {
+      var pill = el("span", "bsa-brand-pill");
+      pill.appendChild(el("b", null, productLabel));
+      pill.appendChild(document.createTextNode(" · " + domainOf(url) + " "));
+      pill.appendChild(el("span", "bsa-brand-arrow", "↗"));
+      a.appendChild(pill);
+    }
     a.addEventListener("click", function () {
       var cc = clicks(); cc[slot.id] = (cc[slot.id] || 0) + 1; lsSet("bs-wall-clicks", cc);
       try { fetch("https://abacus.jasoncameron.dev/hit/billboardslots.com/wall-" + encodeURIComponent(slot.id), { method: "GET", keepalive: true }).catch(function () {}); } catch { /* optional */ }
