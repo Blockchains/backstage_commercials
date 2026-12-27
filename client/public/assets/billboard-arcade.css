@@ -462,3 +462,108 @@ button.bsa-pill b { color: var(--l); }
 .bsa-stage-v4.has-video .bsa-video { object-fit: contain; background: #05030a; }
 .bsa-stage-v4.has-video { background:
   radial-gradient(60% 120% at 50% 50%, rgba(142,47,227,.22), transparent 70%), #05030a; }
+
+/* ---------- v12: Reels / TikTok-style homepage: video fills the first screen, slots in one row, SPIN along the bottom ---------- */
+.bsa-video-bg { display: none; }
+.bs-arcade-home.section { max-width: none; padding: 0; margin: 0; }
+.bs-arcade-home #bs-arcade { height: calc(100vh - 67px); height: calc(100svh - 67px); }
+.bs-arcade-home .bsa {
+  max-width: none; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: #05030a;
+}
+.bs-arcade-home .bsa-board {
+  position: relative; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: #05030a; box-shadow: none;
+}
+.bs-arcade-home .bsa-board::before { display: none; }
+.bs-arcade-home .bsa-stage-v4 { height: 100%; border-radius: 0; }
+.bs-arcade-home .bsa-stage-v4.has-video .bsa-video-bg {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: blur(26px) brightness(.5) saturate(1.25); transform: scale(1.18); pointer-events: none; z-index: 0;
+}
+.bs-arcade-home .bsa-stage-v4.has-video .bsa-video { object-fit: contain; background: transparent; z-index: 1; }
+.bs-arcade-home .bsa-stage-v4 .bsa-ad.is-video { background: transparent; }
+
+/* Bottom dock: one row of six reels, SPIN underneath */
+.bs-arcade-home .bsa-machine {
+  position: static; margin: 0; border-radius: 0; border: 0; border-top: 1px solid rgba(255,255,255,.12);
+  display: block; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #120a22 0%, #07040d 100%);
+  box-shadow: 0 -8px 24px rgba(0,0,0,.45);
+}
+.bs-arcade-home .bsa-console-left { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 720px; margin: 0 auto; }
+.bs-arcade-home .bsa-reels-6 {
+  width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto; gap: 4px;
+  padding: 5px 6px; border-radius: 12px;
+}
+.bs-arcade-home .bsa-reels-6::before { display: none; }
+.bs-arcade-home .bsa-reels-6 .bsa-reel { height: 46px; font-size: 26px; border-radius: 8px; }
+.bs-arcade-home .bsa-reels-6 .bsa-reel[data-reel="2"] { margin-right: 8px; }
+.bs-arcade-home .bsa-line { display: none; }
+.bs-arcade-home .bsa-spin { width: 100%; min-width: 0; min-height: 50px; font-size: 26px; border-radius: 14px; }
+
+/* Stats sit in the top band of the video stage; controls sit in the bottom band, clear of the reels */
+.bs-arcade-home .bsa-console-right { display: contents; }
+.bs-arcade-home .bsa-hud {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 7;
+  display: flex; gap: 4px;
+}
+.bs-arcade-home .bsa-pill {
+  min-width: 48px; padding: 3px 7px; border-radius: 10px; background: rgba(8,5,15,.55); border-color: rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.bs-arcade-home .bsa-pill b { font-size: 15px; }
+.bs-arcade-home .bsa-pill span { font-size: 9.5px; }
+.bs-arcade-home .bsa-result {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--bsa-dock, 132px) + 40px); z-index: 7;
+  max-width: calc(100% - 20px); margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; min-height: 0; line-height: 16px;
+  color: #fff; background: rgba(8,5,15,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.bs-arcade-home .bsa-controls {
+  position: absolute; right: 8px; bottom: calc(var(--bsa-dock, 132px) + 8px); z-index: 7;
+  display: flex; gap: 4px;
+}
+.bs-arcade-home .bsa-controls .bsa-chip {
+  width: auto; min-height: 28px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; color: #fff;
+  background: rgba(8,5,15,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.bs-arcade-home .bsa-brand-pill { left: 8px; bottom: calc(var(--bsa-dock, 132px) + 8px); max-width: 46%; }
+.bs-arcade-home .bsa-note {
+  position: absolute; left: 0; right: 0; bottom: 1px; z-index: 6; margin: 0; text-align: center;
+  font-size: 9px; line-height: 11px; color: rgba(255,255,255,.55); pointer-events: none;
+}
+.bs-arcade-home .bsa-machine { padding-bottom: calc(13px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 960px) {
+  .bs-arcade-home #bs-arcade { height: calc(100vh - 69px); height: calc(100svh - 69px); }
+}
+@media (max-width: 560px) {
+  .bs-arcade-home .bsa { padding: 0; border-radius: 0; }
+  .bs-arcade-home .bsa-machine { margin-top: 0; }
+  .bs-arcade-home .bsa-reels-6 { padding: 5px; gap: 4px; }
+  .bs-arcade-home .bsa-reels-6 .bsa-reel { height: 44px; font-size: 24px; }
+  .bs-arcade-home .bsa-spin { min-height: 48px; }
+  .bs-arcade-home .bsa-hud { top: 8px; }
+}
+@media (max-width: 380px) {
+  .bs-arcade-home #bs-arcade { height: calc(100vh - 65px); height: calc(100svh - 65px); }
+}
+@media (max-width: 400px) {
+  .bs-arcade-home .bsa-pill { min-width: 42px; padding: 2px 5px; }
+  .bs-arcade-home .bsa-controls .bsa-chip { padding: 3px 7px; font-size: 11px; }
+  .bs-arcade-home .bsa-result { font-size: 10.5px; }
+  .bs-arcade-home .bsa-brand-pill { max-width: 44%; font-size: 10px; }
+}
+@media (max-width: 340px) {
+  .bs-arcade-home .bsa-reels-6 .bsa-reel { height: 40px; font-size: 21px; }
+  .bs-arcade-home .bsa-reels-6 .bsa-reel[data-reel="2"] { margin-right: 5px; }
+}
+@media (min-width: 900px) {
+  .bs-arcade-home .bsa-reels-6 .bsa-reel { height: 54px; font-size: 30px; }
+  .bs-arcade-home .bsa-spin { min-height: 54px; font-size: 28px; }
+  .bs-arcade-home .bsa-console-left { max-width: 760px; }
+}
+
+@media (max-width: 720px) {
+  .bs-arcade-home .bsa-hud { top: 50px; }
+  .bs-arcade-home .bsa-brand-pill { max-width: calc(100% - 16px); }
+}

@@ -270,6 +270,21 @@
     v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
     var poster = safeAsset(slot.poster); if (poster) v.poster = poster;
     v.src = vid;
+    // Blurred, always-muted copy fills the tall Reels-style stage behind the full 16:9 video.
+    var bg = document.createElement("video");
+    bg.className = "bsa-video-bg";
+    bg.muted = true; bg.defaultMuted = true; bg.loop = true; bg.autoplay = true; bg.playsInline = true;
+    bg.setAttribute("muted", ""); bg.setAttribute("autoplay", ""); bg.setAttribute("loop", "");
+    bg.setAttribute("playsinline", ""); bg.setAttribute("webkit-playsinline", "");
+    bg.setAttribute("preload", "auto"); bg.setAttribute("aria-hidden", "true"); bg.tabIndex = -1;
+    if (poster) bg.poster = poster;
+    bg.src = vid;
+    bg.addEventListener("loadeddata", function () { var bp = bg.play(); if (bp && bp.catch) bp.catch(function () {}); });
+    v.addEventListener("timeupdate", function () {
+      if (bg.paused && !v.paused) { var bp = bg.play(); if (bp && bp.catch) bp.catch(function () {}); }
+      if (Math.abs(bg.currentTime - v.currentTime) > 0.35) { try { bg.currentTime = v.currentTime; } catch (e) { /* ignore */ } }
+    });
+    a.appendChild(bg);
     a.appendChild(v);
     var pill = el("span", "bsa-brand-pill");
     pill.appendChild(el("b", null, productLabel));
@@ -454,8 +469,7 @@
     void card.offsetWidth;
     card.classList.remove("in-prev", "in-next");
     old.forEach(function (o) {
-      var ov = o.querySelector("video.bsa-video");
-      if (ov) { try { ov.muted = true; ov.pause(); } catch { /* ignore */ } }
+      o.querySelectorAll("video").forEach(function (ov) { try { ov.muted = true; ov.pause(); } catch { /* ignore */ } });
       o.classList.add(dir < 0 ? "out-prev" : "out-next");
       o.setAttribute("aria-hidden", "true"); o.tabIndex = -1; o.removeAttribute("data-testid");
       setTimeout(function () { o.remove(); }, 650);
