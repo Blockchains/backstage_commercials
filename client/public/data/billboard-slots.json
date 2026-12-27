@@ -1072,6 +1072,22 @@
    "burnedInPlacement": true
   },
   {
+   "id": "icebucket-adidas",
+   "kind": "video",
+   "brand": "adidas",
+   "productName": "adidas Originals",
+   "tagline": "Matt Damon Ice Bucket Challenge · adidas Originals",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "productUrl": "https://www.adidas.com/",
+   "video": "/assets/ads/icebucket-adidas.mp4",
+   "poster": "/assets/ads/icebucket-adidas.jpg",
+   "hasAudio": true,
+   "durationMs": 114500,
+   "accent": "#000000",
+   "portrait": true
+  },
+  {
    "id": "porsche-tunnel",
    "kind": "video",
    "brand": "Porsche",

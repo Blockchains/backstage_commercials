@@ -19,3 +19,11 @@ The homepage hero reel (`client/public/billboard-slots-reel.mp4`, `.webm`, poste
 - `assemble.py` crossfades the scenes and blends the end into the start, so the loop is seamless.
 
 Brands shown are demo placements only. They are not affiliated with Billboard Slots, and the site says so under the reel.
+
+## Homepage billboard reel: Ice Bucket Challenge video (repo-internal)
+
+| Video | Placed brand | Source | Licence |
+|-------|--------------|--------|---------|
+| Matt Damon Takes the ALSA Ice Bucket Challenge! (Water.org, 2014), full length 114.5 s, vertical | adidas Originals (shown in the homepage top-bar advert link, not burned into the video) | https://commons.wikimedia.org/wiki/File:Matt_Damon_Takes_the_ALSA_Ice_Bucket_Challenge!.webm (original: https://www.youtube.com/watch?v=DlGhuud-s4w) | CC BY 3.0, https://creativecommons.org/licenses/by/3.0, credit Matt Damon / Water.org |
+
+Changes: scaled from 384x684 to 720x1280, audio raised by 3 dB. No badge is burned in, because the homepage shows its one advert in the top bar. adidas is a demo placement and is not affiliated with Billboard Slots, Water.org or Matt Damon.
