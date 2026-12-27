@@ -788,3 +788,64 @@ button.bsa-pill b { color: var(--l); }
   .bsa-reel.is-stop > span, .bsa-reel.is-stop::before, .bsa-reel.is-win .bsa-ico, .bsa-reel.is-anticipate .bsa-ico { animation: none; }
   .bsa-reel.is-stop::before { display: none; }
 }
+
+/* ---------- v15: scrolling reels, sequential stops, payline win, streak meter ---------- */
+.bsa-reel { display: block; }
+.bsa-reel > .bsa-strip { display: flex; flex-direction: column; width: 100%; will-change: transform; }
+.bsa-reel .bsa-strip > span { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--bsa-cell, 100%); flex: 0 0 var(--bsa-cell, 100%); }
+.bsa-reel:not(.is-spinning) > .bsa-strip { transform: none !important; filter: none !important; }
+.bsa-reel.is-spinning > .bsa-strip { filter: blur(1.6px); }
+.bsa-reel.is-spinning .bsa-ico { filter: drop-shadow(0 0 3px rgba(255,210,63,.45)); }
+.bsa-reel.is-stop > .bsa-strip > span.is-final { animation: bsa-ico-land .42s cubic-bezier(.2,1.5,.4,1) both; }
+.bsa-reel.is-anticipate { box-shadow: 0 0 0 3px #FFA62B, 0 0 22px #F02B9E, inset 0 0 16px rgba(255,166,43,.55); }
+.bsa-reel.is-near { box-shadow: 0 0 0 2px #FFA62B, 0 0 14px rgba(255,166,43,.7); }
+.bsa-reel.is-miss { animation: bsa-miss .45s ease; }
+@keyframes bsa-miss { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-2px); } 60% { transform: translateX(2px); } }
+.bsa-payline { position: absolute; top: 50%; height: 3px; border-radius: 99px; pointer-events: none; opacity: 0; z-index: 3;
+  background: linear-gradient(90deg, #FFF6B0, #FFD23F, #F02B9E); box-shadow: 0 0 10px #FFD23F, 0 0 16px #F02B9E; transform: translateY(-50%) scaleX(.2); }
+.bsa-payline-0 { left: 4%; width: 44%; }
+.bsa-payline-1 { left: 52%; width: 44%; }
+.bsa-machine.win-row-0 .bsa-payline-0, .bsa-machine.win-row-1 .bsa-payline-1 { opacity: 1; animation: bsa-payline .55s ease-out both; }
+@keyframes bsa-payline { from { transform: translateY(-50%) scaleX(.15); opacity: .2; } to { transform: translateY(-50%) scaleX(1); opacity: 1; } }
+.bsa-winburst { position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%) scale(.6); pointer-events: none;
+  opacity: 0; padding: 2px 10px; border-radius: 999px; font: 800 13px/1.2 Fredoka, Inter, sans-serif; letter-spacing: .06em;
+  color: #2a1600; background: linear-gradient(180deg, #FFF6B0, #FFD23F 55%, #F5A20A); box-shadow: 0 0 16px rgba(255,210,63,.85); white-space: nowrap; }
+.bsa-winburst.is-on { animation: bsa-burst 1.5s ease both; }
+@keyframes bsa-burst { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.5); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } 70% { opacity: 1; transform: translate(-50%, -62%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -78%) scale(.96); } }
+.bsa-coins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; border-radius: inherit; }
+.bsa-coin { position: absolute; bottom: 18%; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(140,70,0,.45), 0 0 6px rgba(255,210,63,.8);
+  animation: bsa-coin .9s ease-out both; }
+@keyframes bsa-coin { 0% { transform: translate(0, 8px) scale(.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
+.bsa-goal { display: flex; align-items: center; gap: 6px; min-width: 0; height: 14px; margin: 0 2px 4px; color: #f4e9c8; font-size: 9px; font-weight: 800; letter-spacing: .03em; }
+.bsa-goal-label, .bsa-goal-meta { flex: 0 0 auto; white-space: nowrap; }
+.bsa-goal-meta { color: #d9cff0; font-weight: 700; }
+.bsa-goal-track { flex: 1 1 auto; min-width: 24px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.bsa-goal-track > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #F02B9E, #FFD23F, #C9F23A); transition: width .35s ease; }
+.bsa-goal.is-combo .bsa-goal-label { color: #FFD23F; }
+.bsa-pill.is-combo { box-shadow: 0 0 0 1px #FFD23F, 0 0 10px rgba(255,210,63,.55); }
+.bsa-spin.is-busy { filter: brightness(.92); }
+.bsa-spin.is-busy .bsa-spin-word { letter-spacing: .08em; }
+@media (max-width: 360px) { .bsa-goal { font-size: 8px; height: 12px; } .bsa-winburst { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) {
+  .bsa-reel.is-stop > .bsa-strip > span.is-final, .bsa-reel.is-miss, .bsa-winburst.is-on, .bsa-coin, .bsa-machine.win-row-0 .bsa-payline-0, .bsa-machine.win-row-1 .bsa-payline-1 { animation: none; }
+  .bsa-winburst.is-on { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+
+/* v15b: streak meter on its own row below the stat pills; win banner stays off the icons */
+.bsa-goal { position: relative; width: 100%; height: 18px; margin: 0; padding: 0 2px; grid-column: 1 / -1; box-sizing: border-box; }
+.bsa-goal-label, .bsa-goal-meta { overflow: visible; }
+.bsa-winburst { left: 50%; top: 50%; }
+.bsa-payline { top: auto; bottom: 2px; height: 3px; transform: scaleX(.2); }
+.bsa-machine.win-row-0 .bsa-payline-0, .bsa-machine.win-row-1 .bsa-payline-1 { animation-name: bsa-payline-b; }
+@keyframes bsa-payline-b { from { transform: scaleX(.15); opacity: .2; } to { transform: scaleX(1); opacity: 1; } }
+.bs-arcade-home .bsa-console-right { bottom: 158px; }
+.bs-arcade-home .bsa-result { bottom: 202px; }
+@media (max-width: 560px) {
+  .bs-arcade-home .bsa-console-right { bottom: 154px; }
+  .bs-arcade-home .bsa-result { bottom: 198px; }
+}
+@media (min-width: 900px) {
+  .bs-arcade-home .bsa-console-right { bottom: 174px; }
+  .bs-arcade-home .bsa-result { bottom: 224px; }
+}

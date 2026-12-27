@@ -889,71 +889,223 @@
     return { spins: n, jackpots: jack, jackpotRate: jack / n, anticipation: antic, anticipationRate: antic / n, nearMiss: two, theoreticalJackpot: 1 - Math.pow(63 / 64, 2) };
   }
   window.BSArcadeOdds = { simulate: simulateOdds, symbols: REEL_STRIP.slice(), theoreticalJackpot: 1 - Math.pow(63 / 64, 2) };
+
+  /* v15: scrolling reel strips, left-to-right stops, anticipation crawl, streak meter. */
+  var STREAK_GOAL = 3;
+  function symbolSpan(sym, cls) {
+    var span = document.createElement("span");
+    if (cls) span.className = cls;
+    setReelSymbol(span, sym);
+    return span;
+  }
+  function currentSym(reel) {
+    var n = reel.querySelector("[data-sym]");
+    return (n && n.getAttribute("data-sym")) || REEL_STRIP[0];
+  }
+  function showFinal(reel, sym) {
+    var strip = el("div", "bsa-strip");
+    strip.appendChild(symbolSpan(sym, "is-final"));
+    reel.textContent = "";
+    reel.appendChild(strip);
+    reel.style.removeProperty("--bsa-cell");
+  }
+  reels.forEach(function (reel) { showFinal(reel, currentSym(reel)); });
+
+  var reelsBox = wrap.querySelector(".bsa-reels-6");
+  if (reelsBox && !reelsBox.querySelector(".bsa-payline")) {
+    reelsBox.insertAdjacentHTML("beforeend",
+      '<span class="bsa-payline bsa-payline-0" aria-hidden="true"></span>' +
+      '<span class="bsa-payline bsa-payline-1" aria-hidden="true"></span>' +
+      '<span class="bsa-coins" id="bsa-coins" aria-hidden="true"></span>');
+  }
+  var machineEl = $("bsa-machine");
+  if (machineEl && !$("bsa-goal")) {
+    var goal = el("div", "bsa-goal");
+    goal.id = "bsa-goal";
+    goal.setAttribute("aria-hidden", "true");
+    goal.innerHTML = '<span class="bsa-goal-label" id="bsa-goal-label">Streak 0/3</span><span class="bsa-goal-track"><span id="bsa-goal-fill"></span></span><span class="bsa-goal-meta" id="bsa-goal-meta">Banked 0</span>';
+    goal.insertAdjacentHTML("beforeend", '<span class="bsa-winburst" id="bsa-winburst" aria-hidden="true"></span>');
+    var left = machineEl.querySelector(".bsa-console-left");
+    if (left) left.insertBefore(goal, left.firstChild);
+  }
+
+  function renderGoal() {
+    var label = $("bsa-goal-label"), fill = $("bsa-goal-fill"), meta = $("bsa-goal-meta"), goal = $("bsa-goal");
+    if (!label || !fill) return;
+    var streak = S.streak || 0;
+    var shown = Math.min(streak, STREAK_GOAL);
+    fill.style.width = (shown / STREAK_GOAL * 100) + "%";
+    if (streak >= 2) label.textContent = "COMBO x" + streak;
+    else label.textContent = "Streak " + streak + "/" + STREAK_GOAL;
+    if (meta) meta.textContent = "Wins " + (S.wins || 0) + " · Banked " + (S.banked || 0);
+    if (goal) goal.classList.toggle("is-combo", streak >= 2);
+    var pill = $("bsa-streak") && $("bsa-streak").parentNode;
+    if (pill) pill.classList.toggle("is-combo", streak >= 2);
+  }
+
   function clearReelStates() {
     var machine = $("bsa-machine");
-    machine.classList.remove("is-jackpot", "is-anticipate", "win-row-0", "win-row-1");
-    reels.forEach(function (r) { r.classList.remove("is-anticipate", "is-win"); });
+    machine.classList.remove("is-jackpot", "is-anticipate", "is-nearmiss", "win-row-0", "win-row-1", "is-spinning");
+    reels.forEach(function (r) { r.classList.remove("is-anticipate", "is-win", "is-near", "is-miss", "is-spinning", "is-stop", "is-stopped"); });
+    var burst = $("bsa-winburst"); if (burst) { burst.textContent = ""; burst.className = "bsa-winburst"; }
+    var coins = $("bsa-coins"); if (coins) coins.innerHTML = "";
   }
+
+  function cellH(reel) { return Math.max(1, reel.clientHeight || 46); }
+
+  function buildStrip(reel, finalSym, count) {
+    var h = cellH(reel);
+    reel.style.setProperty("--bsa-cell", h + "px");
+    var strip = el("div", "bsa-strip");
+    strip.appendChild(symbolSpan(currentSym(reel)));
+    for (var i = 1; i < count - 1; i++) strip.appendChild(symbolSpan(REEL_STRIP[Math.floor(Math.random() * REEL_STRIP.length)]));
+    strip.appendChild(symbolSpan(finalSym, "is-final"));
+    strip.appendChild(symbolSpan(REEL_STRIP[Math.floor(Math.random() * REEL_STRIP.length)], "is-after"));
+    reel.textContent = "";
+    reel.appendChild(strip);
+    return { strip: strip, h: h, end: -(count - 1) * h };
+  }
+
+  function runStrip(reel, finalSym, duration, anticipate, reduce) {
+    if (reduce || !reel.animate) {
+      showFinal(reel, finalSym);
+      return Promise.resolve();
+    }
+    var count = Math.max(12, Math.round(duration / (turbo ? 42 : 58)));
+    var built = buildStrip(reel, finalSym, count);
+    var end = built.end, h = built.h;
+    var frames = anticipate ? [
+      { transform: "translateY(0px)", filter: "blur(2.4px)", offset: 0 },
+      { transform: "translateY(" + (end * 0.62) + "px)", filter: "blur(2.2px)", offset: 0.48 },
+      { transform: "translateY(" + (end * 0.86) + "px)", filter: "blur(1.1px)", offset: 0.78 },
+      { transform: "translateY(" + (end - h * 0.22) + "px)", filter: "blur(0px)", offset: 0.94 },
+      { transform: "translateY(" + end + "px)", filter: "blur(0px)", offset: 1 }
+    ] : [
+      { transform: "translateY(0px)", filter: "blur(2.2px)", offset: 0 },
+      { transform: "translateY(" + (end * 0.88) + "px)", filter: "blur(1.4px)", offset: 0.78 },
+      { transform: "translateY(" + (end - h * 0.2) + "px)", filter: "blur(0px)", offset: 0.93 },
+      { transform: "translateY(" + end + "px)", filter: "blur(0px)", offset: 1 }
+    ];
+    var anim = built.strip.animate(frames, { duration: duration, easing: "linear", fill: "forwards" });
+    return anim.finished.catch(function () {});
+  }
+
+  function burstCoins(rows) {
+    var box = $("bsa-coins"); if (!box) return;
+    box.innerHTML = "";
+    var colors = ["#FFD23F", "#FFF6B0", "#F5A20A", "#C9F23A", "#ffffff"];
+    for (var i = 0; i < 18; i++) {
+      var c = el("i", "bsa-coin");
+      var row = rows.length === 1 ? rows[0] : (i % 2);
+      var leftBase = row === 0 ? 8 : 54;
+      c.style.left = (leftBase + Math.random() * 36) + "%";
+      c.style.setProperty("--dx", ((Math.random() - 0.5) * 46) + "px");
+      c.style.setProperty("--dy", (-18 - Math.random() * 42) + "px");
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = (Math.random() * 0.18) + "s";
+      box.appendChild(c);
+    }
+    clearTimeout(burstCoins.t);
+    burstCoins.t = setTimeout(function () { box.innerHTML = ""; }, 1400);
+  }
+
   function spin() {
     if (spinning) return;
     spinning = true;
-    S.spins += 1; save(); renderHud();
+    S.spins += 1; save(); renderHud(); renderGoal();
     result("Spinning…");
     var machine = $("bsa-machine");
     clearReelStates();
+    machine.classList.add("is-spinning");
+    var spinBtn = $("bsa-spin");
+    spinBtn.classList.add("is-busy");
+    spinBtn.setAttribute("aria-busy", "true");
     var outcome = pickOutcome();
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var base = reduce ? 150 : turbo ? 260 : 800;
-    var step = reduce ? 80 : turbo ? 130 : 480;
-    var extra = outcome.anticipate ? (reduce ? 200 : turbo ? 400 : 550) : 0;
-    var col3Antic = function (i) { return (i === 2 && outcome.anticRows.indexOf(0) >= 0) || (i === 5 && outcome.anticRows.indexOf(1) >= 0); };
-    var intervals = [], stopped = 0;
+    var gap = reduce ? 70 : turbo ? 120 : 230;
+    var first = reduce ? 160 : turbo ? 420 : 760;
+    var stops = [];
+    for (var sIdx = 0; sIdx < reels.length; sIdx++) stops[sIdx] = first + sIdx * gap;
+    var anticExtra = reduce ? 160 : turbo ? 360 : 820;
+    if (outcome.anticRows.indexOf(0) >= 0) {
+      stops[2] += anticExtra;
+      for (var j = 3; j < stops.length; j++) stops[j] = Math.max(stops[j], stops[j - 1] + gap);
+    }
+    if (outcome.anticRows.indexOf(1) >= 0) stops[5] += anticExtra;
+
+    tone(240, 0.08, "triangle", 0, 0.08);
+    var stopped = 0;
     reels.forEach(function (reel, i) {
-      var col = i % 3;
-      reel.classList.add("is-spinning"); reel.classList.remove("is-stop");
-      var span = reel.firstChild;
-      intervals[i] = setInterval(function () { setReelSymbol(span, REEL_STRIP[Math.floor(Math.random() * REEL_STRIP.length)]); if (!(col === 2 && reel.classList.contains("is-anticipate"))) tone(380 + col * 70 + (i > 2 ? 30 : 0), 0.025, "square", 0, 0.05); }, turbo ? 55 : 80);
-      var stopAt = base + col * step + (col === 2 ? extra : 0);
-      if (col === 2 && col3Antic(i)) {
+      reel.classList.add("is-spinning");
+      reel.classList.remove("is-stop", "is-stopped");
+      var antic = (i === 2 && outcome.anticRows.indexOf(0) >= 0) || (i === 5 && outcome.anticRows.indexOf(1) >= 0);
+      var startDelay = 0;
+      runStrip(reel, outcome.reels[i], stops[i], antic, reduce);
+      if (antic) {
+        var anticAt = i === 2 ? stops[1] : stops[4];
         setTimeout(function () {
-          reel.classList.add("is-anticipate"); machine.classList.add("is-anticipate");
-          result("Column 3… hold on!", "hot");
-          if (i === 2 || outcome.anticRows.indexOf(0) < 0) {
-            var ticks = Math.max(3, Math.round(extra / 110));
-            for (var k = 0; k < ticks; k++) tone(520 + k * (420 / ticks), 0.07, "square", k * (extra / 1000) / ticks, 0.08);
-          }
-        }, base + step);
+          if (!reel.classList.contains("is-spinning")) return;
+          reel.classList.add("is-anticipate");
+          machine.classList.add("is-anticipate");
+          result(i === 2 ? "Line 1… hold on!" : "Line 2… hold on!", "hot");
+          var ticks = turbo ? 4 : 7;
+          for (var k = 0; k < ticks; k++) tone(480 + k * 55, 0.06, "square", k * 0.09, 0.07);
+        }, Math.max(0, anticAt));
       }
       setTimeout(function () {
-        clearInterval(intervals[i]);
-        reel.classList.remove("is-spinning"); reel.classList.add("is-stop");
-        reel.classList.remove("is-anticipate");
-        setReelSymbol(span, outcome.reels[i]);
-        tone(180, 0.08, "triangle", 0, 0.14);
+        reel.classList.remove("is-spinning", "is-anticipate");
+        reel.classList.add("is-stop", "is-stopped");
+        showFinal(reel, outcome.reels[i]);
+        tone(160 + i * 28, 0.09, "triangle", 0, 0.13);
         stopped += 1;
         if (stopped === reels.length) {
-          machine.classList.remove("is-anticipate");
+          machine.classList.remove("is-anticipate", "is-spinning");
+          spinBtn.classList.remove("is-busy");
+          spinBtn.removeAttribute("aria-busy");
           finish(outcome);
         }
-      }, stopAt);
+      }, stops[i] + startDelay);
     });
   }
+
+  function markNear(outcome) {
+    [0, 1].forEach(function (row) {
+      var a = outcome.reels[row * 3], b = outcome.reels[row * 3 + 1], c = outcome.reels[row * 3 + 2];
+      if (a === b && b === c) return;
+      if (a === b) { reels[row * 3].classList.add("is-near"); reels[row * 3 + 1].classList.add("is-near"); reels[row * 3 + 2].classList.add("is-miss"); }
+      else if (b === c) { reels[row * 3 + 1].classList.add("is-near"); reels[row * 3 + 2].classList.add("is-near"); reels[row * 3].classList.add("is-miss"); }
+      else if (a === c) { reels[row * 3].classList.add("is-near"); reels[row * 3 + 2].classList.add("is-near"); reels[row * 3 + 1].classList.add("is-miss"); }
+    });
+  }
+
   function finish(outcome) {
     spinning = false;
+    var machine = $("bsa-machine");
     if (outcome.kind === "jackpot") {
       S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak); S.banked += 1; save();
-      var machine = $("bsa-machine");
       machine.classList.add("is-jackpot");
       outcome.winRows.forEach(function (row) {
         machine.classList.add("win-row-" + row);
         for (var c = 0; c < 3; c++) reels[row * 3 + c].classList.add("is-win");
       });
-      result("JACKPOT! +1 BANKED · Banked: " + S.banked + " · Keep spinning!", "win");
+      var combo = S.streak >= 2 ? " · COMBO x" + S.streak : "";
+      var goalHit = S.streak > 0 && S.streak % STREAK_GOAL === 0 ? " · STREAK " + S.streak + "!" : "";
+      result("JACKPOT! +1 BANKED · Banked: " + S.banked + combo + goalHit, "win");
+      var burst = $("bsa-winburst");
+      if (burst) {
+        burst.textContent = S.streak >= STREAK_GOAL && S.streak % STREAK_GOAL === 0 ? "STREAK x" + S.streak : (S.streak >= 2 ? "COMBO x" + S.streak : "JACKPOT");
+        burst.classList.add("is-on");
+        clearTimeout(finish.bt);
+        finish.bt = setTimeout(function () { burst.classList.remove("is-on"); }, 1600);
+      }
       flashBanked();
       [523, 659, 784, 1046, 1318, 1568].forEach(function (f, i) { tone(f, 0.22, "triangle", i * 0.1, 0.15); });
-      confetti(220);
+      burstCoins(outcome.winRows);
+      confetti(S.streak >= 2 ? 90 : 70);
     } else if (outcome.nearMiss) {
       S.streak = 0; save();
+      machine.classList.add("is-nearmiss");
+      markNear(outcome);
       result("SO CLOSE! 2/3 MATCH — SPIN AGAIN", "hot");
       var res = $("bsa-result"); res.classList.remove("is-nearmiss"); void res.offsetWidth; res.classList.add("is-nearmiss");
       tone(420, 0.12, "sawtooth"); tone(300, 0.18, "sawtooth", 0.12);
@@ -965,6 +1117,7 @@
       result("No match. Spin again, unlimited 24/7!");
     }
     renderHud();
+    renderGoal();
   }
   $("bsa-spin").addEventListener("click", spin);
   document.addEventListener("keydown", function (e) {
@@ -986,13 +1139,14 @@
     var ctx = canvas.getContext("2d"); if (!ctx) return;
     canvas.hidden = false;
     var W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
-    var colors = ["#8E2FE3", "#F02B9E", "#C9F23A", "#FFA62B", "#ffffff"];
+    var colors = ["#8E2FE3", "#F02B9E", "#C9F23A", "#FFA62B", "#FFD23F", "#ffffff"];
     var parts = [];
-    for (var i = 0; i < count; i++) parts.push({ x: W / 2 + (Math.random() - .5) * W * .5, y: H * .4, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4, s: 5 + Math.random() * 8, c: colors[i % colors.length], r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3 });
+    var floor = Math.max(90, H * 0.42);
+    for (var i = 0; i < count; i++) parts.push({ x: W / 2 + (Math.random() - .5) * W * .55, y: Math.max(floor, H * .72), vx: (Math.random() - .5) * 12, vy: -Math.random() * 9 - 2, s: 4 + Math.random() * 6, c: colors[i % colors.length], r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3, floor: floor });
     var start = Date.now();
     (function frame() {
       ctx.clearRect(0, 0, W, H);
-      parts.forEach(function (p) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); ctx.restore(); });
+      parts.forEach(function (p) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; if (p.y < p.floor) { p.y = p.floor; p.vy = Math.abs(p.vy) * 0.4; } p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, p.s * 0.55, 0, 6.2832); ctx.fill(); ctx.restore(); });
       if (Date.now() - start < 2600) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); canvas.hidden = true; }
     })();
   }
@@ -1193,4 +1347,5 @@
   });
 
   renderHud();
+  renderGoal();
 })();
