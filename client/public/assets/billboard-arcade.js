@@ -52,7 +52,7 @@
    * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
    * automatically inherits synced sound autoplay and click-anywhere product linking. */
   var VIDEO_ADS = [
-    { id: "earthset-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Only One Chance in This Lifetime · Artemis II Earthset · Nikon", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/earthset-nikon.mp4?v=2", poster: "/assets/ads/earthset-nikon.jpg", hasAudio: true, durationMs: 53000, accent: "#FFD600", portrait: true },
+    { id: "earthset-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Only One Chance in This Lifetime · Artemis II Earthset · Nikon", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/earthset-nikon.mp4?v=3", poster: "/assets/ads/earthset-nikon.jpg", hasAudio: true, durationMs: 53000, accent: "#FFD600", portrait: true },
     { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=3", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69" },
     { id: "bbb-gopro-flight", kind: "video", brand: "GoPro", productName: "GoPro HERO Action Cameras", tagline: "Big Buck Bunny · Flying squirrel stunt", category: "Cameras", url: "https://gopro.com/", productUrl: "https://gopro.com/", video: "/assets/ads/bbb-gopro-flight.mp4?v=2", poster: "/assets/ads/bbb-gopro-flight.jpg", hasAudio: true, durationMs: 42500, accent: "#00A3E0" },
     { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
@@ -79,7 +79,7 @@
     '<section class="bsa-machine" id="bsa-machine" data-testid="spin-machine" aria-label="6-reel slot machine with two paylines">' +
       '<div class="bsa-console-left">' +
         '<div class="bsa-reels bsa-reels-6" aria-hidden="true"><span class="bsa-line bsa-line-l bsa-line-1">L1</span><span class="bsa-line bsa-line-r bsa-line-1">L1</span><span class="bsa-line bsa-line-l bsa-line-2">L2</span><span class="bsa-line bsa-line-r bsa-line-2">L2</span><div class="bsa-reel" data-reel="0"><span>🎬</span></div><div class="bsa-reel" data-reel="1"><span>📣</span></div><div class="bsa-reel" data-reel="2"><span>⭐</span></div><div class="bsa-reel" data-reel="3"><span>💎</span></div><div class="bsa-reel" data-reel="4"><span>🎯</span></div><div class="bsa-reel" data-reel="5"><span>🚀</span></div></div>' +
-        '<button type="button" class="bsa-spin" id="bsa-spin" data-testid="spin-button">SPIN</button>' +
+        '<button type="button" class="bsa-spin" id="bsa-spin" data-testid="spin-button"><span class="bsa-spin-word">SPIN</span><span class="bsa-result" id="bsa-result" role="status" aria-live="polite">Unlimited spins, 24/7. Match 3 symbols to win a billboard slot.</span></button>' +
       '</div>' +
       '<div class="bsa-console-right">' +
         '<div class="bsa-hud">' +
@@ -88,7 +88,6 @@
           '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Streak</span></div>' +
           '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Launch or manage banked ads"><b id="bsa-banked-n">0</b><span>Banked</span><span class="bsa-plus" id="bsa-plus" aria-hidden="true">+1 BANKED!</span></button>' +
         '</div>' +
-        '<p class="bsa-result" id="bsa-result" role="status" aria-live="polite">Unlimited spins, 24/7. Match 3 symbols to win a billboard slot.</p>' +
         '<div class="bsa-controls">' +
           '<button type="button" class="bsa-chip" id="bsa-turbo" aria-pressed="false"><span aria-hidden="true">⚡</span> Turbo<span class="bsa-chip-state">: Off</span></button>' +
           '<button type="button" class="bsa-chip" id="bsa-sound" aria-pressed="false"><span aria-hidden="true">🔊</span> Sound<span class="bsa-chip-state">: Off</span></button>' +
@@ -796,7 +795,15 @@
     pill.classList.add("is-flash"); plus.classList.add("is-on");
     clearTimeout(flashBanked.t); flashBanked.t = setTimeout(function () { pill.classList.remove("is-flash"); plus.classList.remove("is-on"); }, 1800);
   }
-  function result(msg, kind) { var r = $("bsa-result"); r.textContent = msg; r.classList.toggle("is-win", kind === "win"); r.classList.toggle("is-hot", kind === "hot"); }
+  function fitResult() { /* v14: keep every spin-result message on one slim line inside the SPIN button */
+    var r = $("bsa-result"); if (!r || !r.parentNode || r.parentNode.id !== "bsa-spin") return;
+    r.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(r).fontSize) || 9;
+    for (var i = 0; i < 24 && r.scrollWidth > r.clientWidth && size > 5.5; i++) { size -= 0.25; r.style.fontSize = size + "px"; }
+  }
+  function result(msg, kind) { var r = $("bsa-result"); r.textContent = msg; r.classList.toggle("is-win", kind === "win"); r.classList.toggle("is-hot", kind === "hot"); fitResult(); }
+  window.addEventListener("resize", fitResult);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitResult);
 
   initMotion();
 

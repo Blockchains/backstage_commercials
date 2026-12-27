@@ -654,3 +654,39 @@ button.bsa-pill b { color: var(--l); }
   .bs-arcade-home .bsa-pill span, .bs-arcade-home .bsa-controls .bsa-chip { font-size: 8px; }
   .bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip { padding-left: 1px; padding-right: 1px; }
 }
+
+/* ---------- v14: spin result as a slim line inside the SPIN button, ad identifier at top left under the banner, near-solid top banner ---------- */
+.bs-arcade-home .bsa-spin {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  padding: 4px 28px 5px; overflow: hidden; line-height: 1;
+}
+.bs-arcade-home .bsa-spin .bsa-spin-word { display: block; line-height: 1; }
+.bs-arcade-home .bsa-spin .bsa-result {
+  position: static; left: auto; right: auto; bottom: auto; transform: none;
+  display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  margin: 0; padding: 0; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 9.5px; font-weight: 700; line-height: 11px; min-height: 11px; letter-spacing: 0;
+  color: #221533; text-shadow: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip;
+}
+.bs-arcade-home .bsa-spin .bsa-result.is-win { color: #1d3b00; text-shadow: none; }
+.bs-arcade-home .bsa-spin .bsa-result.is-hot { color: #5a1d00; }
+.bs-arcade-home .bsa-spin .bsa-result.is-nearmiss { animation: none; color: #5a1d00; }
+@media (max-width: 360px) {
+  .bs-arcade-home .bsa-spin { padding-left: 22px; padding-right: 22px; }
+  .bs-arcade-home .bsa-spin .bsa-result { font-size: 9px; }
+}
+
+/* Ad identifier pill: top left of the video, just below the top banner */
+.bs-arcade-home .bsa-brand-pill {
+  top: 76px; bottom: auto; left: 8px; max-width: calc(100% - 16px);
+  background: rgba(10,6,18,.72); border-color: rgba(255,255,255,.3);
+}
+@media (max-width: 380px) {
+  .bs-arcade-home .bsa-brand-pill { top: 72px; }
+}
+
+/* Top banner: near-solid bar; video still runs underneath to the top of the page */
+.app:has(.bs-arcade-home) .header.ux-header {
+  background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(255,255,255,.94));
+  border-bottom: 1px solid rgba(20,10,40,.10);
+}
