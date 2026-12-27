@@ -1006,18 +1006,18 @@
  ],
  "videoRotation": [
   {
-   "id": "artemis2-avatar-nikon",
+   "id": "earthset-nikon",
    "kind": "video",
    "brand": "Nikon",
    "productName": "Nikon Z Series Mirrorless",
-   "tagline": "Artemis II Science AVATAR vertical video · Nikon Z Series",
+   "tagline": "Only One Chance in This Lifetime · Artemis II Earthset · Nikon",
    "category": "Cameras",
    "url": "https://www.nikon.com/",
    "productUrl": "https://www.nikon.com/",
-   "video": "/assets/ads/artemis2-avatar-nikon.mp4?v=1",
-   "poster": "/assets/ads/artemis2-avatar-nikon.jpg",
+   "video": "/assets/ads/earthset-nikon.mp4?v=1",
+   "poster": "/assets/ads/earthset-nikon.jpg",
    "hasAudio": true,
-   "durationMs": 75500,
+   "durationMs": 53000,
    "accent": "#FFD600",
    "portrait": true
   },
