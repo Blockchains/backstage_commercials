@@ -52,6 +52,7 @@
    * Adding any future video with { id, kind: "video", brand, productName, productUrl/url, video, poster, hasAudio, durationMs }
    * automatically inherits synced sound autoplay and click-anywhere product linking. */
   var VIDEO_ADS = [
+    { id: "artemis2-avatar-nikon", kind: "video", brand: "Nikon", productName: "Nikon Z Series Mirrorless", tagline: "Artemis II Science AVATAR vertical video · Nikon Z Series", category: "Cameras", url: "https://www.nikon.com/", productUrl: "https://www.nikon.com/", video: "/assets/ads/artemis2-avatar-nikon.mp4?v=1", poster: "/assets/ads/artemis2-avatar-nikon.jpg", hasAudio: true, durationMs: 75500, accent: "#FFD600", portrait: true },
     { id: "artemis-omega-launch", kind: "video", brand: "OMEGA", productName: "OMEGA Speedmaster Moonwatch", tagline: "Artemis I Moon Launch · Speedmaster Moonwatch", category: "Watches", url: "https://www.omegawatches.com/", productUrl: "https://www.omegawatches.com/", video: "/assets/ads/artemis-omega-launch.mp4?v=3", poster: "/assets/ads/artemis-omega-launch.jpg", hasAudio: true, durationMs: 46500, accent: "#D4AF69" },
     { id: "bbb-gopro-flight", kind: "video", brand: "GoPro", productName: "GoPro HERO Action Cameras", tagline: "Big Buck Bunny · Flying squirrel stunt", category: "Cameras", url: "https://gopro.com/", productUrl: "https://gopro.com/", video: "/assets/ads/bbb-gopro-flight.mp4?v=2", poster: "/assets/ads/bbb-gopro-flight.jpg", hasAudio: true, durationMs: 42500, accent: "#00A3E0" },
     { id: "porsche-tunnel", kind: "video", brand: "Porsche", productName: "Porsche 911 GT3", tagline: "911 GT3 · Midnight Tokyo run", category: "Automotive", url: "https://www.porsche.com/", productUrl: "https://www.porsche.com/", video: "/assets/ads/porsche-tunnel.mp4", poster: "/assets/ads/porsche-tunnel.jpg", hasAudio: false, durationMs: 6000, accent: "#D5001C" },
@@ -84,7 +85,7 @@
         '<div class="bsa-hud">' +
           '<div class="bsa-pill"><b id="bsa-spins" data-testid="spin-count">0</b><span>Spins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-wins" data-testid="win-count">0</b><span>Wins</span></div>' +
-          '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Win Streak</span></div>' +
+          '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Streak</span></div>' +
           '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Launch or manage banked ads"><b id="bsa-banked-n">0</b><span>Banked</span><span class="bsa-plus" id="bsa-plus" aria-hidden="true">+1 BANKED!</span></button>' +
         '</div>' +
         '<p class="bsa-result" id="bsa-result" role="status" aria-live="polite">Unlimited spins, 24/7. Match 3 symbols to win a billboard slot.</p>' +
@@ -255,11 +256,12 @@
     a.setAttribute("data-brand-tile", "video");
     a.setAttribute("data-product-url", url);
     a.setAttribute("data-has-audio", slot.hasAudio === false ? "false" : "true");
+    if (slot.portrait) a.classList.add("is-portrait");
     a.setAttribute("data-testid", "billboard-ad");
     a.style.setProperty("--a", safeAccent(slot.accent));
     a.setAttribute("aria-label", "Visit " + productLabel + " — featured product placement (" + domainOf(url) + ")");
     var v = document.createElement("video");
-    v.className = "bsa-video";
+    v.className = "bsa-video" + (slot.portrait ? " is-portrait" : "");
     // Start muted so autoplay is always allowed; sound is switched on by applyVideoSound()
     // once the browser permits audible playback (immediately, or on the first user gesture).
     v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
@@ -272,7 +274,7 @@
     v.src = vid;
     // Blurred, always-muted copy fills the tall Reels-style stage behind the full 16:9 video.
     var bg = document.createElement("video");
-    bg.className = "bsa-video-bg";
+    bg.className = "bsa-video-bg" + (slot.portrait ? " is-portrait" : "");
     bg.muted = true; bg.defaultMuted = true; bg.loop = true; bg.autoplay = true; bg.playsInline = true;
     bg.setAttribute("muted", ""); bg.setAttribute("autoplay", ""); bg.setAttribute("loop", "");
     bg.setAttribute("playsinline", ""); bg.setAttribute("webkit-playsinline", "");

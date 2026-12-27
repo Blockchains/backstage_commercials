@@ -567,3 +567,90 @@ button.bsa-pill b { color: var(--l); }
   .bs-arcade-home .bsa-hud { top: 50px; }
   .bs-arcade-home .bsa-brand-pill { max-width: calc(100% - 16px); }
 }
+
+/* ---------- v13: full-screen Reels homepage: video runs under the header, no counter or sound pill, metrics + controls in one uniform row ---------- */
+.app:has(.bs-arcade-home) .header.ux-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.58));
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  border-bottom: 1px solid rgba(255,255,255,.35);
+}
+.bs-arcade-home #bs-arcade { height: 100vh; height: 100svh; }
+.bs-arcade-home #bsa-live, .bs-arcade-home #bsa-video-sound { display: none !important; }
+
+/* Portrait reel fills the tall stage */
+.bs-arcade-home .bsa-stage-v4.has-video .bsa-video.is-portrait { object-fit: cover; object-position: center; background: transparent; }
+@media (min-width: 700px) {
+  .bs-arcade-home .bsa-stage-v4.has-video .bsa-video.is-portrait { object-fit: contain; }
+}
+
+/* One uniform row: Spins, Wins, Win Streak, Banked, Turbo, Sound, Share, Claim */
+.bs-arcade-home .bsa-console-right {
+  display: flex; position: absolute; left: 6px; right: 6px; bottom: 136px; z-index: 7;
+  flex-direction: row; align-items: stretch; justify-content: center; gap: 4px; pointer-events: none;
+}
+.bs-arcade-home .bsa-console-right > * { pointer-events: auto; }
+.bs-arcade-home .bsa-hud { position: static; transform: none; display: flex; gap: 4px; flex: 0 1 auto; }
+.bs-arcade-home .bsa-controls { position: static; display: flex; gap: 4px; flex: 0 1 auto; }
+.bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip {
+  flex: 1 1 0; min-width: 0; height: 38px; min-height: 38px; padding: 2px 4px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  font-size: 10px; line-height: 1.1; white-space: nowrap; color: #fff;
+  background: rgba(8,5,15,.58); border: 1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.bs-arcade-home .bsa-pill { min-width: 44px; }
+.bs-arcade-home .bsa-controls .bsa-chip { min-width: 44px; cursor: pointer; }
+.bs-arcade-home .bsa-pill b { font-size: 14px; line-height: 1.05; }
+.bs-arcade-home .bsa-pill span { font-size: 8.5px; line-height: 1.1; color: #d9cff0; }
+.bs-arcade-home .bsa-controls .bsa-chip .bsa-chip-state { display: none; }
+.bs-arcade-home .bsa-result {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 180px; z-index: 7;
+}
+.bs-arcade-home .bsa-brand-pill { bottom: 214px; }
+@media (max-width: 960px) {
+  .bs-arcade-home #bs-arcade { height: 100vh; height: 100svh; }
+}
+@media (max-width: 560px) {
+  .bs-arcade-home .bsa-console-right { bottom: 132px; left: 4px; right: 4px; gap: 3px; }
+  .bs-arcade-home .bsa-hud, .bs-arcade-home .bsa-controls { gap: 3px; }
+  .bs-arcade-home .bsa-result { bottom: 176px; }
+  .bs-arcade-home .bsa-brand-pill { bottom: 206px; }
+}
+@media (max-width: 380px) {
+  .bs-arcade-home #bs-arcade { height: 100vh; height: 100svh; }
+  .bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip { min-width: 0; padding: 2px 2px; font-size: 9px; }
+  .bs-arcade-home .bsa-pill { min-width: 0; }
+  .bs-arcade-home .bsa-pill span { font-size: 7.5px; }
+  .bs-arcade-home .bsa-controls .bsa-chip > span[aria-hidden] { display: none; }
+}
+@media (min-width: 900px) {
+  .bs-arcade-home .bsa-console-right { bottom: 150px; gap: 6px; }
+  .bs-arcade-home .bsa-hud, .bs-arcade-home .bsa-controls { gap: 6px; }
+  .bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip { flex: 0 0 92px; height: 42px; min-height: 42px; font-size: 12px; }
+  .bs-arcade-home .bsa-pill b { font-size: 16px; }
+  .bs-arcade-home .bsa-pill span { font-size: 10px; }
+  .bs-arcade-home .bsa-result { bottom: 200px; }
+}
+
+/* v13b: fit the uniform control row from 320px up */
+.bs-arcade-home .bsa-console-right { flex-wrap: nowrap; }
+.bs-arcade-home .bsa-hud, .bs-arcade-home .bsa-controls { flex: 1 1 0; min-width: 0; }
+.bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip { overflow: hidden; min-width: 0 !important; flex: 1 1 0; }
+.bs-arcade-home .bsa-pill span, .bs-arcade-home .bsa-controls .bsa-chip { text-overflow: clip; }
+.bs-arcade-home .bsa-brand-pill { bottom: auto; top: 46%; }
+.bs-arcade-home .bsa-result { bottom: 178px; max-width: calc(100% - 16px); }
+@media (max-width: 560px) {
+  .bs-arcade-home .bsa-brand-pill { bottom: auto; top: 44%; }
+  .bs-arcade-home .bsa-result { bottom: 174px; }
+}
+@media (max-width: 360px) {
+  .bs-arcade-home .bsa-pill b { font-size: 12px; }
+  .bs-arcade-home .bsa-pill span { font-size: 7px; letter-spacing: -.02em; }
+  .bs-arcade-home .bsa-controls .bsa-chip { font-size: 8.5px; }
+}
+
+@media (max-width: 360px) {
+  .bs-arcade-home .bsa-pill span, .bs-arcade-home .bsa-controls .bsa-chip { font-size: 8px; }
+  .bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip { padding-left: 1px; padding-right: 1px; }
+}

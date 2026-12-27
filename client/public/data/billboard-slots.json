@@ -1006,6 +1006,22 @@
  ],
  "videoRotation": [
   {
+   "id": "artemis2-avatar-nikon",
+   "kind": "video",
+   "brand": "Nikon",
+   "productName": "Nikon Z Series Mirrorless",
+   "tagline": "Artemis II Science AVATAR vertical video · Nikon Z Series",
+   "category": "Cameras",
+   "url": "https://www.nikon.com/",
+   "productUrl": "https://www.nikon.com/",
+   "video": "/assets/ads/artemis2-avatar-nikon.mp4?v=1",
+   "poster": "/assets/ads/artemis2-avatar-nikon.jpg",
+   "hasAudio": true,
+   "durationMs": 75500,
+   "accent": "#FFD600",
+   "portrait": true
+  },
+  {
    "id": "artemis-omega-launch",
    "kind": "video",
    "brand": "OMEGA",
