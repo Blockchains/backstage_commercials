@@ -262,10 +262,11 @@ def head(title, desc, canonical, og_type, jsonld, published=False, og=None, og_a
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="{BASE}favicon.ico?v=2" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="48x48" href="{BASE}icon-48.png?v=2" />
-    <link rel="icon" type="image/png" sizes="16x16" href="{BASE}favicon-16.png?v=2" />
-    <link rel="icon" type="image/png" sizes="32x32" href="{BASE}favicon-32.png?v=2" />
+    <link rel="icon" href="{BASE}favicon.ico" sizes="any" />
+    <link rel="shortcut icon" href="{BASE}favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="{BASE}favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="{BASE}icon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="{BASE}favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="{BASE}icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="{BASE}apple-touch-icon.png" />
     <link rel="manifest" href="{BASE}site.webmanifest" />

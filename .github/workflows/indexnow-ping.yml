@@ -1,8 +1,7 @@
 name: IndexNow ping
 
 on:
-  push:
-    branches: [main]
+  # Pushes to main are submitted by the indexnow job in pages.yml, after the Pages deploy finishes.
   schedule:
     - cron: "0 9 * * 1"
   workflow_dispatch:

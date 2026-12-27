@@ -1177,10 +1177,11 @@ def render(p):
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png?v=2" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -1332,33 +1333,16 @@ def llms():
     f.write_text(txt, encoding="utf-8")
 
 
-FAV_OLD = '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />'
-FAV_NEW = ('<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />\n'
-           '    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png?v=2" />')
-
-
 def favicons():
+    """Keep favicon URLs stable (no ?v= cache-buster), matching the PumpStreams declaration."""
     files = list(PUB.rglob("*.html")) + [ROOT / "client" / "index.html"]
     gens = [ROOT / "scripts" / "seo" / "build_pages.py", ROOT / "scripts" / "blog" / "build_blog.py"]
     n = 0
-    for f in files:
+    for f in files + gens:
         s = f.read_text(encoding="utf-8")
         o = s
-        s = s.replace('<link rel="icon" href="%BASE_URL%favicon.ico" sizes="16x16 32x32 48x48" />',
-                      '<link rel="icon" href="%BASE_URL%favicon.ico?v=2" sizes="16x16 32x32 48x48" />\n    <link rel="icon" type="image/png" sizes="48x48" href="%BASE_URL%icon-48.png?v=2" />')
-        s = s.replace(FAV_OLD, FAV_NEW)
-        s = s.replace('href="/favicon-16.png"', 'href="/favicon-16.png?v=2"').replace('href="/favicon-32.png"', 'href="/favicon-32.png?v=2"')
-        s = s.replace('href="%BASE_URL%favicon-16.png"', 'href="%BASE_URL%favicon-16.png?v=2"').replace('href="%BASE_URL%favicon-32.png"', 'href="%BASE_URL%favicon-32.png?v=2"')
-        if s != o:
-            f.write_text(s, encoding="utf-8"); n += 1
-    for f in gens:
-        s = f.read_text(encoding="utf-8")
-        o = s
-        s = s.replace('<link rel="icon" href="{BASE}favicon.ico" sizes="16x16 32x32 48x48" />',
-                      '<link rel="icon" href="{BASE}favicon.ico?v=2" sizes="16x16 32x32 48x48" />\n    <link rel="icon" type="image/png" sizes="48x48" href="{BASE}icon-48.png?v=2" />')
-        s = s.replace(FAV_OLD, FAV_NEW)
-        s = s.replace('href="{BASE}favicon-16.png"', 'href="{BASE}favicon-16.png?v=2"').replace('href="{BASE}favicon-32.png"', 'href="{BASE}favicon-32.png?v=2"')
-        s = s.replace('href="/favicon-16.png"', 'href="/favicon-16.png?v=2"').replace('href="/favicon-32.png"', 'href="/favicon-32.png?v=2"')
+        for name in ("favicon.ico", "icon-48.png", "favicon-16.png", "favicon-32.png"):
+            s = s.replace(name + "?v=2", name)
         if s != o:
             f.write_text(s, encoding="utf-8"); n += 1
     return n
