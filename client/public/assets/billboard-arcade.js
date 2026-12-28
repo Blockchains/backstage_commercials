@@ -75,7 +75,7 @@
     return 1;
   }
   var turbo = lsGet("bs-arcade-turbo", false) === true;
-  var DROP_TEXT = "<b>Upload ad image or logo (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG";
+  var DROP_TEXT = "<b>Upload ad image, logo or video (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG · MP4, WebM or MOV video up to 25 MB";
   var soundOn = lsGet("bs-spin-sound", false) === true;
 
   /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
@@ -191,8 +191,9 @@
         '<div id="bsa-launch-form">' +
           '<div class="bsa-launch">' +
             '<label class="bsa-drop" id="bsa-drop" data-testid="ad-drop">' +
-              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Upload ad image or logo (Optional)" />' +
+              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="Upload ad image, logo or video (Optional)" />' +
               '<img id="bsa-thumb" alt="Ad image preview" hidden />' +
+              '<video id="bsa-vthumb" class="bsa-vthumb" muted loop playsinline preload="metadata" aria-label="Ad video preview" hidden></video>' +
               '<span id="bsa-drop-text">' + DROP_TEXT + '</span>' +
             '</label>' +
             '<form class="bsa-form" id="bsa-ad-form" novalidate>' +
@@ -294,6 +295,57 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
+  /* Uploaded winner-ad videos live in IndexedDB (too large for localStorage); the saved ad keeps only videoKey. */
+  var VIDEO_DB = "bs-billboard-ad-videos", VIDEO_STORE = "videos";
+  var uploadUrls = {};
+  function idbOpen() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("no indexedDB")); return; }
+      var req;
+      try { req = indexedDB.open(VIDEO_DB, 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () { var db = req.result; if (!db.objectStoreNames.contains(VIDEO_STORE)) db.createObjectStore(VIDEO_STORE); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error("indexedDB open failed")); };
+      req.onblocked = function () { reject(new Error("indexedDB blocked")); };
+    });
+  }
+  function idbRun(mode, fn) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx, req;
+        try { tx = db.transaction(VIDEO_STORE, mode); req = fn(tx.objectStore(VIDEO_STORE)); }
+        catch (e) { try { db.close(); } catch { /* ignore */ } reject(e); return; }
+        tx.oncomplete = function () { db.close(); resolve(req ? req.result : undefined); };
+        tx.onerror = function () { db.close(); reject(tx.error || new Error("indexedDB write failed")); };
+        tx.onabort = function () { db.close(); reject(tx.error || new Error("indexedDB aborted")); };
+      });
+    });
+  }
+  function idbPutVideo(key, blob) { return idbRun("readwrite", function (st) { return st.put(blob, key); }); }
+  function idbGetVideo(key) { return idbRun("readonly", function (st) { return st.get(key); }); }
+  function idbDeleteVideo(key) { return idbRun("readwrite", function (st) { return st.delete(key); }).catch(function () {}); }
+  function pruneUploadVideos(keepAds) {
+    var keep = {};
+    (keepAds || []).forEach(function (m) { if (m && m.videoKey) keep[m.videoKey] = true; });
+    idbRun("readonly", function (st) { return st.getAllKeys(); }).then(function (keys) {
+      (keys || []).forEach(function (k) { if (!keep[k]) { idbDeleteVideo(k); if (uploadUrls[k]) { try { URL.revokeObjectURL(uploadUrls[k]); } catch { /* ignore */ } delete uploadUrls[k]; } } });
+    }).catch(function () {});
+  }
+  function attachUploadVideo(v, key) {
+    function applyUrl(url) {
+      if (!url || !v.isConnected && !v.parentNode) return;
+      v.src = url;
+      var card = v.closest ? v.closest(".bsa-ad") : null;
+      if (!card || card.getAttribute("data-testid") === "billboard-ad") { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    if (uploadUrls[key]) { applyUrl(uploadUrls[key]); return; }
+    idbGetVideo(key).then(function (blob) {
+      if (!blob) return;
+      if (!uploadUrls[key]) uploadUrls[key] = URL.createObjectURL(blob);
+      applyUrl(uploadUrls[key]);
+    }).catch(function () {});
+  }
+
   function adCard(slot) {
     var url = slotProductUrl(slot);
     if (!url) return null;
@@ -307,12 +359,38 @@
     a.setAttribute("data-testid", "billboard-ad");
     a.style.setProperty("--a", safeAccent(slot.accent));
     var img = safeImg(slot.img);
-    var stock = !img;
+    var vkey = winner && !img && typeof slot.videoKey === "string" && /^winner-[0-9]+$/.test(slot.videoKey) ? slot.videoKey : "";
+    var stock = !img && !vkey;
     if (winner && stock) a.classList.add("is-stock");
     if (winner && img) a.classList.add("has-upload");
+    if (vkey) { a.classList.add("has-upload", "has-upload-video"); a.setAttribute("data-has-audio", "false"); }
     a.setAttribute("aria-label", (winner ? "Winner ad: " : "") + slot.brand + " — visit " + domainOf(url));
 
-    var visual = el("span", "bsa-ad-visual" + (img ? " has-img" : " is-stock"));
+    var visual = el("span", "bsa-ad-visual" + (img || vkey ? " has-img" : " is-stock"));
+    if (vkey) {
+      var uv = document.createElement("video");
+      uv.className = "bsa-video bsa-upload-video";
+      uv.muted = true; uv.defaultMuted = true; uv.loop = true; uv.autoplay = true; uv.playsInline = true;
+      uv.setAttribute("muted", ""); uv.setAttribute("autoplay", ""); uv.setAttribute("loop", "");
+      uv.setAttribute("playsinline", ""); uv.setAttribute("webkit-playsinline", "");
+      uv.setAttribute("preload", "auto"); uv.setAttribute("disablepictureinpicture", "");
+      uv.setAttribute("aria-hidden", "true"); uv.tabIndex = -1;
+      uv.setAttribute("data-video-key", vkey);
+      visual.appendChild(uv);
+      attachUploadVideo(uv, vkey);
+      a.appendChild(visual);
+      a.appendChild(el("span", "bsa-ad-shade"));
+      var vbody = el("span", "bsa-ad-body");
+      vbody.appendChild(el("span", "bsa-ad-brand", slot.brand));
+      vbody.appendChild(el("span", "bsa-ad-head", slot.tagline || ""));
+      a.appendChild(vbody);
+      a.appendChild(el("span", "bsa-winner-badge", "WINNER"));
+      a.addEventListener("click", function () {
+        var cc = clicks(); cc[slot.id] = (cc[slot.id] || 0) + 1; lsSet("bs-wall-clicks", cc); renderClicks();
+        try { fetch("https://abacus.jasoncameron.dev/hit/billboardslots.com/wall-" + encodeURIComponent(slot.id), { method: "GET", keepalive: true }).catch(function () {}); } catch { /* optional */ }
+      });
+      return a;
+    }
     var art = document.createElement("img");
     art.src = img || stockSvg(slot);
     art.alt = img ? slot.brand + " ad image" : "";
@@ -1473,6 +1551,11 @@
   /* ---------------- modal ---------------- */
   var launchMode = "win"; // "win" consumes an unclaimed win; "redeem" consumes a banked credit
   var pendingImg = "";
+  var pendingVideo = null; // { blob, type, name } chosen video, stored in IndexedDB on launch
+  var pendingVideoUrl = "";
+  var fileSeq = 0;
+  var fileBusy = false;
+  var VIDEO_MAX_BYTES = 25 * 1024 * 1024;
   var accentKey = "";
   var lastAd = null;
   function setTab(which) {
@@ -1541,13 +1624,82 @@
       reader.readAsDataURL(file);
     });
   }
+  function clearVideoPreview() {
+    var vt = $("bsa-vthumb");
+    if (vt) { try { vt.pause(); } catch { /* ignore */ } vt.removeAttribute("src"); try { vt.load(); } catch { /* ignore */ } vt.hidden = true; }
+    if (pendingVideoUrl) { try { URL.revokeObjectURL(pendingVideoUrl); } catch { /* ignore */ } pendingVideoUrl = ""; }
+  }
+  function videoKind(file) {
+    var t = String(file.type || "").toLowerCase();
+    var n = String(file.name || "").toLowerCase();
+    if (t === "video/mp4" || (!t && /\.mp4$/.test(n)) || (t === "application/octet-stream" && /\.mp4$/.test(n))) return "video/mp4";
+    if (t === "video/webm" || ((!t || t === "application/octet-stream") && /\.webm$/.test(n))) return "video/webm";
+    if (t === "video/quicktime" || t === "video/mov" || t === "video/x-quicktime" || ((!t || t === "application/octet-stream") && /\.mov$/.test(n))) return "video/quicktime";
+    if (/\.mov$/.test(n) && t.indexOf("video/") === 0) return "video/quicktime";
+    return "";
+  }
+  function checkVideoPlays(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var v = document.createElement("video");
+      var done = false;
+      var finish = function (ok) { if (done) return; done = true; clearTimeout(to); URL.revokeObjectURL(url); ok ? resolve() : reject(new Error("This browser could not play that video. Please use an MP4 (H.264), WebM or MOV video.")); };
+      var to = setTimeout(function () { finish(v.readyState >= 1); }, 8000);
+      v.preload = "metadata"; v.muted = true;
+      v.onloadedmetadata = function () { finish(true); };
+      v.onerror = function () { finish(false); };
+      v.src = url;
+    });
+  }
+  function handleVideo(file, seq) {
+    var kind = videoKind(file);
+    if (file.size > VIDEO_MAX_BYTES) { $("bsa-c-err").textContent = "That video is too large. Please choose a video up to 25 MB."; return; }
+    if (!file.size) { $("bsa-c-err").textContent = "That video file is empty. Please choose another video."; return; }
+    fileBusy = true;
+    $("bsa-drop-text").textContent = "Checking video…";
+    checkVideoPlays(file).then(function () {
+      if (seq !== fileSeq) return;
+      fileBusy = false;
+      var blob = file.type === kind ? file : file.slice(0, file.size, kind);
+      clearVideoPreview();
+      pendingVideo = { blob: blob, type: kind, name: String(file.name || "") };
+      pendingImg = "";
+      $("bsa-thumb").hidden = true; $("bsa-thumb").removeAttribute("src");
+      pendingVideoUrl = URL.createObjectURL(blob);
+      var vt = $("bsa-vthumb");
+      vt.muted = true; vt.loop = true; vt.playsInline = true;
+      vt.src = pendingVideoUrl; vt.hidden = false;
+      var p = vt.play(); if (p && p.catch) p.catch(function () {});
+      $("bsa-drop-text").textContent = "Video ready · click to replace";
+      $("bsa-c-err").textContent = "";
+    }, function (err) {
+      if (seq !== fileSeq) return;
+      fileBusy = false;
+      $("bsa-drop-text").innerHTML = pendingVideo || pendingImg ? (pendingVideo ? "Video ready · click to replace" : "Image ready · click to replace") : DROP_TEXT;
+      $("bsa-c-err").textContent = err.message;
+    });
+  }
   function handleFile(file) {
+    var seq = ++fileSeq;
+    if (videoKind(file)) { handleVideo(file, seq); return; }
+    if (/^video\//.test(String(file.type || "")) || /\.(m4v|avi|mkv|3gp|ogv|wmv|flv|mpeg|mpg)$/i.test(String(file.name || ""))) {
+      $("bsa-c-err").textContent = "That video format is not supported. Please choose an MP4, WebM or MOV video (up to 25 MB).";
+      return;
+    }
+    fileBusy = true;
     compress(file).then(function (d) {
+      if (seq !== fileSeq) return;
+      fileBusy = false;
       pendingImg = d;
+      pendingVideo = null; clearVideoPreview();
       var t = $("bsa-thumb"); t.src = d; t.hidden = false;
       $("bsa-drop-text").textContent = "Image ready · click to replace";
       $("bsa-c-err").textContent = "";
-    }, function (err) { $("bsa-c-err").textContent = err.message; });
+    }, function (err) {
+      if (seq !== fileSeq) return;
+      fileBusy = false;
+      $("bsa-c-err").textContent = /^video|image/i.test(err.message) || /image/i.test(err.message) ? "Please choose a PNG, JPG, WebP or SVG image, or an MP4, WebM or MOV video." : err.message;
+    });
   }
   $("bsa-file").addEventListener("change", function (e) { if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]); });
   var drop = $("bsa-drop");
@@ -1567,7 +1719,7 @@
   }
   function claimPacket(ad) {
     return { type: "billboard_slot_claim", source: SITE + (MODE === "home" ? "/" : "/win-a-slot/"), submittedAt: new Date().toISOString(),
-      claim: { brand: ad.brand, headline: ad.tagline, url: ad.url, accent: ad.accentKey, hasImage: !!ad.img }, previewUrl: ad.previewUrl };
+      claim: { brand: ad.brand, headline: ad.tagline, url: ad.url, accent: ad.accentKey, hasImage: !!ad.img, hasVideo: !!ad.videoKey }, previewUrl: ad.previewUrl };
   }
 
   $("bsa-ad-form").addEventListener("submit", function (e) {
@@ -1579,13 +1731,40 @@
     else if (!headline) err = "Enter a short ad headline.";
     else if (!url) err = "Enter a full destination URL starting with https://";
     else if (!ACCENTS[accentKey]) err = "Choose an accent colour.";
+    if (!err && fileBusy) err = "Your upload is still being prepared. Please wait a moment and try again.";
     $("bsa-c-err").textContent = err;
     if (err) return;
     var ad = { id: "winner-" + Date.now(), kind: "winner", brand: brand, tagline: headline, url: url, accentKey: accentKey, accent: ACCENTS[accentKey], img: pendingImg, isNew: true };
     ad.previewUrl = SITE + "/win-a-slot/?preview=" + encodePreview(ad);
+    if (pendingVideo) {
+      var vid = pendingVideo;
+      var submitBtn = $("bsa-ad-form").querySelector("button[type=submit]");
+      if (submitBtn) submitBtn.disabled = true;
+      idbPutVideo(ad.id, vid.blob).then(function () {
+        return idbGetVideo(ad.id);
+      }).then(function (saved) {
+        if (!saved || !saved.size) throw new Error("not saved");
+        ad.videoKey = ad.id; ad.videoType = vid.type;
+        var ads = myAds(); ads.unshift(ad);
+        var keep = ads.slice(0, 8);
+        if (!lsSet("bs-billboard-my-ads", keep)) throw new Error("not saved");
+        pruneUploadVideos(keep);
+        if (submitBtn) submitBtn.disabled = false;
+        finishLaunch(ad, brand, headline, url);
+      }).catch(function () {
+        if (submitBtn) submitBtn.disabled = false;
+        idbDeleteVideo(ad.id);
+        $("bsa-c-err").textContent = "Your video could not be saved on this device, so the ad was not launched. Free up storage or allow site storage, then try again, or launch with an image or the stock creative.";
+      });
+      return;
+    }
     var ads = myAds(); ads.unshift(ad);
     var stored = lsSet("bs-billboard-my-ads", ads.slice(0, 8));
     if (!stored) { ad.img = ""; lsSet("bs-billboard-my-ads", ads.slice(0, 8).map(function (x) { return Object.assign({}, x, { img: "" }); })); }
+    pruneUploadVideos(ads.slice(0, 8));
+    finishLaunch(ad, brand, headline, url);
+  });
+  function finishLaunch(ad, brand, headline, url) {
     if (launchMode === "redeem") S.banked = Math.max(0, S.banked - 1); else S.unclaimed = Math.max(0, S.unclaimed - 1);
     save(); renderHud();
     lastAd = ad;
@@ -1599,9 +1778,9 @@
     confetti(140);
     postWebhook(claimPacket(ad)).then(function (ok) { if (ok) $("bsa-launch-status").textContent = "Claim received by Billboard Slots."; });
     // reset form for next win
-    pendingImg = ""; $("bsa-thumb").hidden = true; $("bsa-file").value = "";
+    pendingImg = ""; pendingVideo = null; clearVideoPreview(); $("bsa-thumb").hidden = true; $("bsa-file").value = "";
     $("bsa-drop-text").innerHTML = DROP_TEXT;
-  });
+  }
   function lstatus(m) { $("bsa-launch-status").textContent = m; }
   $("bsa-preview").addEventListener("click", function () { if (lastAd) copy(lastAd.previewUrl).then(function () { lstatus("Preview link copied."); }, function () { window.prompt("Copy your preview link", lastAd.previewUrl); }); });
   $("bsa-json").addEventListener("click", function () { if (lastAd) { downloadJson("billboard-slots-claim.json", claimPacket(lastAd)); lstatus("JSON claim packet downloaded."); } });
