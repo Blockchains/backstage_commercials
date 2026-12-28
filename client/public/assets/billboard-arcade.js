@@ -563,6 +563,185 @@
   function startRotation() { clearTimeout(timer); timer = setTimeout(tick, currentRotateMs()); }
   $("bsa-next").addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, 1); });
   $("bsa-prev").addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, -1); });
+
+  /* v18: TikTok-style horizontal swipe anywhere on the video. The current ad follows the finger,
+     the neighbouring ad slides in beside it, and on release it snaps to the next/previous ad
+     (low distance or a quick flick) or back. Vertical gestures are left to the page scroll. */
+  (function enableSwipe() {
+    var pid = null, sx = 0, sy = 0, axis = null, dx = 0, lastX = 0, lastT = 0, vx = 0;
+    var cur = null, neigh = null, neighDir = 0, dragged = false, settling = false, suppressClick = false;
+    stage.style.touchAction = "pan-y";
+    function activeAd() { return stage.querySelector(".bsa-ad[data-testid='billboard-ad']"); }
+    function wrap(i) { var n = pool.length; return ((i % n) + n) % n; }
+    function setX(node, x, animate) {
+      if (!node) return;
+      node.style.transition = animate ? "transform .26s cubic-bezier(.22,.8,.3,1)" : "none";
+      node.style.transform = "translate3d(" + Math.round(x) + "px,0,0)";
+    }
+    function clearInline(node) { if (!node) return; node.style.transition = ""; node.style.transform = ""; }
+    function dropPreviews() {
+      stage.querySelectorAll(".bsa-swipe-preview").forEach(function (n) {
+        n.querySelectorAll("video").forEach(function (v) { try { v.pause(); } catch (e) { /* ignore */ } });
+        n.remove();
+      });
+      neigh = null; neighDir = 0;
+    }
+    function placeNeighbor(dir) {
+      if (neigh && neighDir === dir) return;
+      dropPreviews();
+      if (pool.length < 2) return;
+      var card = adCard(pool[wrap(idx + dir)]);
+      if (!card) return;
+      card.classList.add("bsa-swipe-preview");
+      card.classList.remove("in-next", "in-prev");
+      card.removeAttribute("data-testid");
+      card.setAttribute("aria-hidden", "true");
+      card.setAttribute("tabindex", "-1");
+      card.style.pointerEvents = "none";
+      stage.insertBefore(card, stage.querySelector(".bsa-count-badge"));
+      card.querySelectorAll("video").forEach(function (v) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+      var poster = card.classList.contains("is-video") ? safeAsset(pool[wrap(idx + dir)].poster) : "";
+      if (poster) {
+        // Show the neighbour's poster straight away; reveal its videos once they have frames.
+        var pimg = document.createElement("img");
+        pimg.className = "bsa-swipe-poster"; pimg.src = poster; pimg.alt = ""; pimg.setAttribute("aria-hidden", "true");
+        card.insertBefore(pimg, card.firstChild);
+        card.classList.add("await-video");
+        var main = card.querySelector("video.bsa-video");
+        if (main) {
+          var reveal = function () { if (main.readyState >= 2) card.classList.remove("await-video"); };
+          main.addEventListener("loadeddata", reveal); main.addEventListener("playing", reveal); main.addEventListener("timeupdate", reveal);
+          reveal();
+        } else card.classList.remove("await-video");
+      }
+      neigh = card; neighDir = dir;
+    }
+    /* Keep the neighbouring videos buffered so the incoming ad is visible while the finger drags. */
+    var warmed = {};
+    function warmNeighbors() {
+      if (pool.length < 2) return;
+      [1, -1].forEach(function (d) {
+        var sl = pool[wrap(idx + d)];
+        var src = sl && sl.kind === "video" ? safeAsset(sl.video) : "";
+        if (!src || warmed[src]) return;
+        warmed[src] = true;
+        try { var v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = src; v.load(); } catch (e) { /* ignore */ }
+        var ps = safeAsset(sl.poster);
+        if (ps) { var im = new Image(); im.src = ps; }
+      });
+    }
+    setTimeout(warmNeighbors, 1500);
+    function paint(x) {
+      var w = stage.clientWidth || 1;
+      if (pool.length < 2) x = x * 0.25;
+      else if (Math.abs(x) > 1) placeNeighbor(x < 0 ? 1 : -1);
+      setX(cur, x, false);
+      if (neigh) setX(neigh, x + (neighDir > 0 ? w : -w), false);
+    }
+    function resumeRotation() {
+      boardEl.classList.remove("is-paused");
+      setTimeout(function () { touchPause = false; restartProgress(); startRotation(); }, 1200);
+    }
+    function promote(dir) {
+      var slot = pool[wrap(idx + dir)];
+      var card = neigh;
+      idx = wrap(idx + dir);
+      currentId = slot.id;
+      card.classList.remove("bsa-swipe-preview");
+      card.style.pointerEvents = "";
+      card.removeAttribute("aria-hidden");
+      card.removeAttribute("tabindex");
+      card.setAttribute("data-testid", "billboard-ad");
+      clearInline(card);
+      neigh = null; neighDir = 0;
+      stage.querySelectorAll(".bsa-ad").forEach(function (o) {
+        if (o === card) return;
+        o.querySelectorAll("video").forEach(function (ov) { try { ov.muted = true; ov.pause(); } catch (e) { /* ignore */ } });
+        o.remove();
+      });
+      updateTopAd(slot);
+      setMotionScene(slot);
+      stage.classList.toggle("has-video", slot.kind === "video");
+      spotStart = performance.now();
+      playVideos(card);
+      $("bsa-live").textContent = liveText();
+      $("bsa-board").setAttribute("data-pool", String(pool.length));
+      $("bsa-board").setAttribute("data-pool-ids", pool.map(function (x) { return x.id; }).join(","));
+      renderClicks();
+      warmNeighbors();
+    }
+    function onDown(e) {
+      if (settling || pid !== null) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY;
+      lastT = performance.now(); axis = null; dx = 0; vx = 0; dragged = false;
+      cur = activeAd();
+    }
+    function onMove(e) {
+      if (pid === null || e.pointerId !== pid) return;
+      var mx = e.clientX - sx, my = e.clientY - sy;
+      if (!axis) {
+        if (Math.abs(mx) < 7 && Math.abs(my) < 7) return;
+        if (Math.abs(mx) >= 7 && Math.abs(mx) > Math.abs(my) * 1.15) {
+          axis = "x";
+          try { stage.setPointerCapture(pid); } catch (err) { /* ignore */ }
+          clearTimeout(timer);
+          touchPause = true; boardEl.classList.add("is-paused");
+          stage.classList.add("is-swiping");
+        } else if (Math.abs(my) >= Math.abs(mx)) { axis = "y"; return; }
+        else return;
+      }
+      if (axis !== "x") return;
+      if (e.cancelable) e.preventDefault();
+      var now = performance.now(), dt = now - lastT;
+      if (dt > 0) vx = 0.7 * ((e.clientX - lastX) / dt) + 0.3 * vx;
+      lastX = e.clientX; lastT = now;
+      dx = mx; dragged = true;
+      if (!cur || !cur.isConnected) cur = activeAd();
+      paint(dx);
+    }
+    function onUp(e, cancelled) {
+      if (pid === null || (e && e.pointerId !== pid)) return;
+      try { if (stage.hasPointerCapture && stage.hasPointerCapture(pid)) stage.releasePointerCapture(pid); } catch (err) { /* ignore */ }
+      pid = null;
+      stage.classList.remove("is-swiping");
+      if (axis !== "x" || !dragged) { axis = null; return; }
+      axis = null;
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 400);
+      if (performance.now() - lastT > 90) vx = 0;
+      var w = stage.clientWidth || 1;
+      var dir = dx < 0 ? 1 : -1;
+      var far = Math.abs(dx) >= Math.max(28, Math.min(48, w * 0.12));
+      var flick = Math.abs(dx) >= 14 && Math.abs(vx) >= 0.3 && (vx < 0) === (dx < 0);
+      var commit = !cancelled && pool.length > 1 && (far || flick) && neigh && neighDir === dir;
+      settling = true;
+      if (commit) {
+        setX(cur, dir > 0 ? -w : w, true);
+        setX(neigh, 0, true);
+        setTimeout(function () { promote(dir); settling = false; resumeRotation(); }, 270);
+      } else {
+        setX(cur, 0, true);
+        if (neigh) setX(neigh, neighDir > 0 ? w : -w, true);
+        setTimeout(function () { clearInline(cur); dropPreviews(); settling = false; resumeRotation(); }, 270);
+      }
+      dx = 0;
+    }
+    stage.addEventListener("pointerdown", onDown);
+    stage.addEventListener("pointermove", onMove, { passive: false });
+    stage.addEventListener("pointerup", function (e) { onUp(e, false); });
+    stage.addEventListener("pointercancel", function (e) { onUp(e, true); });
+    stage.addEventListener("dragstart", function (e) { if (dragged) e.preventDefault(); });
+    stage.addEventListener("click", function (e) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      e.preventDefault(); e.stopPropagation();
+    }, true);
+    ["bsa-next", "bsa-prev"].forEach(function (id) {
+      $(id).addEventListener("click", function () { if (settling) { clearInline(cur); dropPreviews(); settling = false; } }, true);
+    });
+  })();
   function onSoundButton(e) {
     e.preventDefault();
     e.stopPropagation();

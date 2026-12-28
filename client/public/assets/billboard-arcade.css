@@ -854,3 +854,16 @@ button.bsa-pill b { color: var(--l); }
 .bsa-reel:not(.is-spinning) > .bsa-strip { height: 100%; }
 .bsa-reel:not(.is-spinning) > .bsa-strip > span { height: 100%; flex-basis: 100%; }
 .bsa-reel:not(.is-spinning) .bsa-ico { width: auto; height: 84%; max-width: 86%; max-height: 84%; aspect-ratio: 1 / 1; }
+
+/* ---------- v18: swipe left/right between ads; larger arrow tap targets ---------- */
+.bsa-stage { touch-action: pan-y; }
+.bsa-stage.is-swiping, .bsa-stage.is-swiping * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.bsa-stage .bsa-ad img, .bsa-stage .bsa-ad video { -webkit-user-drag: none; }
+.bsa-ad.bsa-swipe-preview { pointer-events: none; transition: none; opacity: 1; }
+.bsa-stage-v4 .bsa-nav, .bsa-nav { width: 44px; height: 44px; min-width: 44px; min-height: 44px; font-size: 24px; opacity: .8; touch-action: manipulation; }
+@media (max-width: 640px) {
+  .bsa-stage-v4 .bsa-nav { width: 44px; height: 44px; font-size: 24px; }
+}
+.bsa-ad.bsa-swipe-preview.is-video { background: #05030a; }
+.bsa-swipe-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
+.bsa-ad.bsa-swipe-preview.await-video video { opacity: 0; }
