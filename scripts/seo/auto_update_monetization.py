@@ -215,11 +215,11 @@ def audit():
     try:
         vdata = json.loads((PUB / "data" / "billboard-slots.json").read_text(encoding="utf-8"))
         vids = vdata.get("videoRotation", [])
-        expected = [("earthset-nikon", "Nikon", "https://www.nikon.com/"), ("artemis-omega-launch", "OMEGA", "https://www.omegawatches.com/"), ("bbb-gopro-flight", "GoPro", "https://gopro.com/"), ("earthshine-apple", "Apple", "https://www.apple.com/iphone/"), ("icebucket-adidas", "adidas", "https://www.adidas.com/"),
-                    ("porsche-tunnel", "Porsche", "https://www.porsche.com/"), ("tesla-alps", "Tesla", "https://www.tesla.com/"),
-                    ("nike-rain-court", "Nike", "https://www.nike.com/")]
+        expected = [("earthset-nikon", "Nikon", "https://www.nikon.com/"), ("avatar-artemis", "OMEGA", "https://www.omegawatches.com/"), ("earthshine-apple", "Apple", "https://www.apple.com/iphone/"), ("cosmic-dawn-trailer", "Nikon", "https://www.nikon.com/"), ("chick-hatching", "GoPro", "https://gopro.com/"),
+                    ("icebucket-adidas", "adidas", "https://www.adidas.com/"), ("kinetic-sand", "Apple", "https://www.apple.com/iphone/"),
+                    ("artemis-testing-reel", "adidas", "https://www.adidas.com/")]
         if [(v.get("id"), v.get("brand"), v.get("url")) for v in vids] != expected:
-            errors.append("billboard-slots.json videoRotation should list Porsche, Tesla and Nike video ads in order")
+            errors.append("billboard-slots.json videoRotation should list the eight full-portrait videos with sound in order")
         for v in vids:
             if v.get("kind") != "video" or not v.get("tagline"):
                 errors.append(f"video slot {v.get('id')} missing kind=video or tagline")
