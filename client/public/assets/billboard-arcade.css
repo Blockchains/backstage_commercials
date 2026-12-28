@@ -849,3 +849,8 @@ button.bsa-pill b { color: var(--l); }
 
 /* ---------- v16: one row of six reels ---------- */
 .bsa-machine.is-win .bsa-reels-6, .bsa-machine.is-jackpot .bsa-reels-6 { border-color: var(--l); }
+
+/* ---------- v17: stopped and idle symbols fill the slot cell so each icon is centered ---------- */
+.bsa-reel:not(.is-spinning) > .bsa-strip { height: 100%; }
+.bsa-reel:not(.is-spinning) > .bsa-strip > span { height: 100%; flex-basis: 100%; }
+.bsa-reel:not(.is-spinning) .bsa-ico { width: auto; height: 84%; max-width: 86%; max-height: 84%; aspect-ratio: 1 / 1; }
