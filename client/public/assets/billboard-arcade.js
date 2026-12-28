@@ -1640,7 +1640,6 @@
     var htmlEl = document.documentElement;
     var homeLocked = false;
     var leftTop = false;
-    var lockY = 0;
     function setHomeLock(on) {
       homeLocked = on;
       htmlEl.classList.toggle("bs-home-locked", on);
