@@ -917,3 +917,10 @@ button.bsa-pill b { color: var(--l); }
 @keyframes bsa-points-mid { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.5); } 18% { opacity: 1; transform: translate(-50%, -12px) scale(1.25); } 72% { opacity: 1; transform: translate(-50%, -18px) scale(1.05); } 100% { opacity: 0; transform: translate(-50%, -32px) scale(.96); } }
 .bsa-pill.bsa-points.is-mid-gain { box-shadow: 0 0 0 2px #FFB020, 0 0 16px rgba(255,176,32,.8); }
 @media (prefers-reduced-motion: reduce) { .bsa-winburst.is-on.is-mid, .bsa-points-pop.is-on.is-mid { animation: none; } .bsa-points-pop.is-on.is-mid { opacity: 1; transform: translate(-50%, -12px); } }
+
+
+/* Homepage scroll lock + Down button in the HUD row (replaces the visible Streak pill on the homepage) */
+html.bs-home-locked, html.bs-home-locked body { overflow: hidden; overscroll-behavior: none; }
+.bsa-pill.bsa-scroll-down { cursor: pointer; border-color: rgba(255,255,255,.28); }
+.bsa-pill.bsa-scroll-down b { color: #fff; font-size: 16px; line-height: 1; }
+.bs-arcade-home .bsa-pill.bsa-scroll-down b { font-size: 15px; }

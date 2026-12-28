@@ -130,7 +130,9 @@
           '<div class="bsa-pill"><b id="bsa-spins" data-testid="spin-count">0</b><span>Spins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-wins" data-testid="win-count">0</b><span>Wins</span></div>' +
           '<div class="bsa-pill bsa-points" id="bsa-points-pill" data-testid="points-pill" title="3 in a row = 1 point. 4 in a row = 2 points. 5 in a row = 3 points. Jackpot, all 6 matching = 10 points."><b id="bsa-points" data-testid="points-count">0</b><span>Points</span><span class="bsa-points-pop" id="bsa-points-pop" aria-hidden="true"></span></div>' +
-          '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Streak</span></div>' +
+          (MODE === "home"
+            ? '<button type="button" class="bsa-pill bsa-scroll-down" id="bsa-scroll-down" data-testid="scroll-down-button" aria-label="Scroll down to see more"><b aria-hidden="true">&#8595;</b><span>Down</span></button>'
+            : '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Streak</span></div>') +
           '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Launch or manage banked ads"><b id="bsa-banked-n">0</b><span>Banked</span><span class="bsa-plus" id="bsa-plus" aria-hidden="true">+1 BANKED!</span></button>' +
         '</div>' +
         '<div class="bsa-controls">' +
@@ -1064,7 +1066,7 @@
   function renderHud() {
     $("bsa-spins").textContent = String(S.spins);
     $("bsa-wins").textContent = String(S.wins);
-    $("bsa-streak").textContent = String(S.streak);
+    if ($("bsa-streak")) $("bsa-streak").textContent = String(S.streak);
     $("bsa-banked-n").textContent = String(S.banked);
     var ptsEl = $("bsa-points");
     if (ptsEl) ptsEl.textContent = String(points);
@@ -1630,6 +1632,69 @@
     downloadJson("billboard-slots-credit-receipt.json", { type: "banked_ad_credit_receipt", issuedAt: new Date().toISOString(), profile: profile(), banked: S.banked, wins: S.wins, spins: S.spins });
     $("bsa-bank-status").textContent = "Credit receipt downloaded.";
   });
+
+
+  /* Homepage scroll lock: stay put at the top until Down is pressed. After that, normal scrolling;
+     returning to the top locks again. Horizontal video swipes are left alone. */
+  if (MODE === "home") {
+    var htmlEl = document.documentElement;
+    var homeLocked = false;
+    var leftTop = false;
+    var lockY = 0;
+    function setHomeLock(on) {
+      homeLocked = on;
+      htmlEl.classList.toggle("bs-home-locked", on);
+      if (document.body) document.body.classList.toggle("bs-home-locked", on);
+    }
+    function scrollTopNow() { return window.scrollY || htmlEl.scrollTop || 0; }
+    var startLocked = scrollTopNow() <= 2 && !location.hash;
+    setHomeLock(startLocked);
+    if (!startLocked) leftTop = true;
+    var downBtn = $("bsa-scroll-down");
+    if (downBtn) downBtn.addEventListener("click", function () {
+      leftTop = false;
+      setHomeLock(false);
+      var home = document.querySelector(".bs-arcade-home");
+      var next = home && home.nextElementSibling;
+      var top = next ? next.getBoundingClientRect().top + scrollTopNow() : window.innerHeight;
+      window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: "smooth" });
+    });
+    window.addEventListener("scroll", function () {
+      var y = scrollTopNow();
+      if (y > 24) leftTop = true;
+      if (!homeLocked && leftTop && y <= 2) {
+        leftTop = false;
+        setHomeLock(true);
+      }
+    }, { passive: true });
+    window.addEventListener("wheel", function (e) {
+      if (!homeLocked) return;
+      if (e.target && e.target.closest && e.target.closest(".bsa-dialog, .bsa-modal")) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    var tX = 0, tY = 0;
+    document.addEventListener("touchstart", function (e) {
+      if (!e.touches || !e.touches[0]) return;
+      tX = e.touches[0].clientX; tY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!homeLocked || !e.touches || !e.touches[0]) return;
+      if (e.target && e.target.closest && e.target.closest(".bsa-dialog, .bsa-modal")) return;
+      var dx = e.touches[0].clientX - tX;
+      var dy = e.touches[0].clientY - tY;
+      if (Math.abs(dx) > Math.abs(dy)) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener("keydown", function (e) {
+      if (!homeLocked) return;
+      var k = e.key;
+      if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "PageDown" && k !== "PageUp" && k !== "Home" && k !== "End" && k !== " ") return;
+      var t = e.target;
+      var tag = t && t.tagName ? t.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag) || (t && t.isContentEditable)) return;
+      if (e.cancelable) e.preventDefault();
+    });
+  }
 
   renderHud();
   renderGoal();
