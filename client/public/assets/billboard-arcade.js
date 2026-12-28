@@ -713,8 +713,8 @@
       if (performance.now() - lastT > 90) vx = 0;
       var w = stage.clientWidth || 1;
       var dir = dx < 0 ? 1 : -1;
-      var far = Math.abs(dx) >= Math.max(28, Math.min(48, w * 0.12));
-      var flick = Math.abs(dx) >= 14 && Math.abs(vx) >= 0.3 && (vx < 0) === (dx < 0);
+      var far = Math.abs(dx) >= Math.max(22, Math.min(32, w * 0.07));
+      var flick = Math.abs(dx) >= 12 && Math.abs(vx) >= 0.25 && (vx < 0) === (dx < 0);
       var commit = !cancelled && pool.length > 1 && (far || flick) && neigh && neighDir === dir;
       settling = true;
       if (commit) {
