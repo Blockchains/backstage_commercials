@@ -924,3 +924,10 @@ html.bs-home-locked, html.bs-home-locked body { overflow: hidden; overscroll-beh
 .bsa-pill.bsa-scroll-down { cursor: pointer; border-color: rgba(255,255,255,.28); }
 .bsa-pill.bsa-scroll-down b { color: #fff; font-size: 16px; line-height: 1; }
 .bs-arcade-home .bsa-pill.bsa-scroll-down b { font-size: 15px; }
+
+
+/* Homepage dashboard lives inside the video stage, just above the progress bar at the stage bottom. */
+.bs-arcade-home .bsa-stage > .bsa-console-right,
+.bs-arcade-home .bsa-console-right {
+  bottom: 10px;
+}

@@ -152,10 +152,16 @@
           '<button type="button" class="bsa-chip bsa-claim" id="bsa-claim-open" data-testid="claim-button"><span aria-hidden="true">★</span> Claim<span class="bsa-claim-n" id="bsa-claim-n"></span></button>' +
         '</div>' +
       '</div>' +
-    '</section>' +
-    '<p class="bsa-note">Demo placements. Brands shown are not affiliated with Billboard Slots.</p>';
+    '</section>';
   wrap.insertAdjacentHTML("afterbegin", ICON_SPRITE);
   root.appendChild(wrap);
+  /* Keep the homepage dashboard inside the video stage so it stays just above
+     the video progress bar, including when the iPhone safe area shortens the stage. */
+  if (MODE === "home") {
+    var dash = wrap.querySelector(".bsa-console-right");
+    var stageEl = wrap.querySelector(".bsa-stage");
+    if (dash && stageEl) stageEl.appendChild(dash);
+  }
 
   var modal = el("div", "bsa-modal");
   modal.hidden = true;
@@ -1082,10 +1088,16 @@
     if (ptsEl) ptsEl.textContent = String(points);
     $("bsa-bank-total").textContent = String(S.banked);
     var claim = $("bsa-claim-open");
-    $("bsa-claim-n").textContent = S.banked > 0 ? " (" + S.banked + ")" : "";
+    /* The number on Claim is the points total, so it goes up whenever a spin wins points.
+       Claiming itself still opens the banked billboard slots, and stays tied to the banked count. */
+    points = readPoints();
+    $("bsa-claim-n").textContent = points > 0 ? " (" + points + ")" : "";
     claim.classList.toggle("has-banked", S.banked > 0);
     claim.disabled = !(S.banked > 0);
-    claim.setAttribute("aria-label", S.banked > 0 ? "Claim " + S.banked + " banked ad" + (S.banked > 1 ? "s" : "") : "Claim: no banked ads yet");
+    var claimBits = [];
+    if (points > 0) claimBits.push(points + (points === 1 ? " point" : " points"));
+    claimBits.push(S.banked > 0 ? S.banked + " banked ad" + (S.banked > 1 ? "s" : "") : "no banked ads yet");
+    claim.setAttribute("aria-label", "Claim: " + claimBits.join(", "));
   }
   function celebratePoints(gained, isJackpot) {
     var pill = $("bsa-points-pill");
