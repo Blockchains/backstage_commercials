@@ -1006,6 +1006,176 @@
  ],
  "videoRotation": [
   {
+   "id": "bolivia-humanoid",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "Humanoid robots at Robotics Creators Bolivia · GoPro HERO Action Cameras",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/bolivia-humanoid.mp4",
+   "poster": "/assets/ads/bolivia-humanoid.jpg",
+   "hasAudio": true,
+   "durationMs": 61489,
+   "accent": "#00A3E0",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "ipex-line",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "NASA IPEX autonomous rover driving a line · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/ipex-line.mp4",
+   "poster": "/assets/ads/ipex-line.jpg",
+   "hasAudio": true,
+   "durationMs": 10943,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "hannah-fry-ai",
+   "kind": "video",
+   "brand": "adidas",
+   "productName": "adidas Originals",
+   "tagline": "Hannah Fry asks if AI is better at maths than people · adidas Originals",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "productUrl": "https://www.adidas.com/",
+   "video": "/assets/ads/hannah-fry-ai.mp4",
+   "poster": "/assets/ads/hannah-fry-ai.jpg",
+   "hasAudio": true,
+   "durationMs": 87209,
+   "accent": "#000000",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "bolivia-terminator",
+   "kind": "video",
+   "brand": "Nikon",
+   "productName": "Nikon Z Series Mirrorless",
+   "tagline": "Terminator T-800 humanoid replica at the Bolivia robot museum · Nikon Z Series Mirrorless",
+   "category": "Cameras",
+   "url": "https://www.nikon.com/",
+   "productUrl": "https://www.nikon.com/",
+   "video": "/assets/ads/bolivia-terminator.mp4",
+   "poster": "/assets/ads/bolivia-terminator.jpg",
+   "hasAudio": true,
+   "durationMs": 8607,
+   "accent": "#FFD600",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "smet",
+   "kind": "video",
+   "brand": "OMEGA",
+   "productName": "OMEGA Speedmaster Moonwatch",
+   "tagline": "Small Multipurpose Equipment Transport unmanned vehicle · OMEGA Speedmaster Moonwatch",
+   "category": "Watches",
+   "url": "https://www.omegawatches.com/",
+   "productUrl": "https://www.omegawatches.com/",
+   "video": "/assets/ads/smet.mp4",
+   "poster": "/assets/ads/smet.jpg",
+   "hasAudio": true,
+   "durationMs": 44067,
+   "accent": "#D4AF69",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "chatgpt-deepseek",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "Comparing ChatGPT and DeepSeek · GoPro HERO Action Cameras",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/chatgpt-deepseek.mp4",
+   "poster": "/assets/ads/chatgpt-deepseek.jpg",
+   "hasAudio": true,
+   "durationMs": 71667,
+   "accent": "#00A3E0",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "usv-philippines",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "Soldiers launch unmanned surface vessels in the Philippines · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/usv-philippines.mp4",
+   "poster": "/assets/ads/usv-philippines.jpg",
+   "hasAudio": true,
+   "durationMs": 17800,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "wiki-ai",
+   "kind": "video",
+   "brand": "adidas",
+   "productName": "adidas Originals",
+   "tagline": "Wikipedia in the age of AI · adidas Originals",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "productUrl": "https://www.adidas.com/",
+   "video": "/assets/ads/wiki-ai.mp4",
+   "poster": "/assets/ads/wiki-ai.jpg",
+   "hasAudio": true,
+   "durationMs": 61673,
+   "accent": "#000000",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "new-tech-10mtn",
+   "kind": "video",
+   "brand": "Nikon",
+   "productName": "Nikon Z Series Mirrorless",
+   "tagline": "Ghost X reconnaissance drone demonstration · Nikon Z Series Mirrorless",
+   "category": "Cameras",
+   "url": "https://www.nikon.com/",
+   "productUrl": "https://www.nikon.com/",
+   "video": "/assets/ads/new-tech-10mtn.mp4",
+   "poster": "/assets/ads/new-tech-10mtn.jpg",
+   "hasAudio": true,
+   "durationMs": 60033,
+   "accent": "#FFD600",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "ai-pintar",
+   "kind": "video",
+   "brand": "OMEGA",
+   "productName": "OMEGA Speedmaster Moonwatch",
+   "tagline": "Does AI make people smarter or less sharp · OMEGA Speedmaster Moonwatch",
+   "category": "Watches",
+   "url": "https://www.omegawatches.com/",
+   "productUrl": "https://www.omegawatches.com/",
+   "video": "/assets/ads/ai-pintar.mp4",
+   "poster": "/assets/ads/ai-pintar.jpg",
+   "hasAudio": true,
+   "durationMs": 85625,
+   "accent": "#D4AF69",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
    "id": "lion-parade",
    "kind": "video",
    "brand": "GoPro",
@@ -1019,8 +1189,7 @@
    "hasAudio": true,
    "durationMs": 18071,
    "accent": "#00A3E0",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "fire-theyyam",
@@ -1036,8 +1205,7 @@
    "hasAudio": true,
    "durationMs": 81000,
    "accent": "#F5F5F7",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "cdmx-worldcup-fans",
@@ -1053,8 +1221,7 @@
    "hasAudio": true,
    "durationMs": 13967,
    "accent": "#000000",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "raibeshe-dance",
@@ -1070,8 +1237,7 @@
    "hasAudio": true,
    "durationMs": 19933,
    "accent": "#FFD600",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "fruit-carts",
@@ -1087,8 +1253,7 @@
    "hasAudio": true,
    "durationMs": 14567,
    "accent": "#D4AF69",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "assumption-dances",
@@ -1104,8 +1269,7 @@
    "hasAudio": true,
    "durationMs": 10968,
    "accent": "#00A3E0",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "iyase-arrival",
@@ -1121,8 +1285,7 @@
    "hasAudio": true,
    "durationMs": 16067,
    "accent": "#F5F5F7",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "king-returns",
@@ -1138,8 +1301,7 @@
    "hasAudio": true,
    "durationMs": 12867,
    "accent": "#000000",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "palace-drummers",
@@ -1155,8 +1317,7 @@
    "hasAudio": true,
    "durationMs": 10682,
    "accent": "#FFD600",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "ledge-geyser",
@@ -1172,8 +1333,7 @@
    "hasAudio": true,
    "durationMs": 36822,
    "accent": "#D4AF69",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "tightrope-walking",
