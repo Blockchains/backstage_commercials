@@ -75,7 +75,7 @@
     return 1;
   }
   var turbo = lsGet("bs-arcade-turbo", false) === true;
-  var DROP_TEXT = "<b>Upload ad image, logo or video (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG · MP4, WebM or MOV video up to 25 MB";
+  var DROP_TEXT = "<b>Upload ad image, logo or video (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG · MP4, WebM or MOV video";
   var soundOn = lsGet("bs-spin-sound", false) === true;
 
   /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
@@ -1565,7 +1565,6 @@
   var pendingVideoUrl = "";
   var fileSeq = 0;
   var fileBusy = false;
-  var VIDEO_MAX_BYTES = 25 * 1024 * 1024;
   var accentKey = "";
   var lastAd = null;
   function setTab(which) {
@@ -1663,7 +1662,6 @@
   }
   function handleVideo(file, seq) {
     var kind = videoKind(file);
-    if (file.size > VIDEO_MAX_BYTES) { $("bsa-c-err").textContent = "That video is too large. Please choose a video up to 25 MB."; return; }
     if (!file.size) { $("bsa-c-err").textContent = "That video file is empty. Please choose another video."; return; }
     fileBusy = true;
     $("bsa-drop-text").textContent = "Checking video…";
@@ -1693,7 +1691,7 @@
     var seq = ++fileSeq;
     if (videoKind(file)) { handleVideo(file, seq); return; }
     if (/^video\//.test(String(file.type || "")) || /\.(m4v|avi|mkv|3gp|ogv|wmv|flv|mpeg|mpg)$/i.test(String(file.name || ""))) {
-      $("bsa-c-err").textContent = "That video format is not supported. Please choose an MP4, WebM or MOV video (up to 25 MB).";
+      $("bsa-c-err").textContent = "That video format is not supported. Please choose an MP4, WebM or MOV video.";
       return;
     }
     fileBusy = true;
