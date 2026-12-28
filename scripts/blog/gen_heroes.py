@@ -231,6 +231,14 @@ PLAN = {  # slug order (01..27): (main, secondary, small)
  17: ("tv", "play", "sparkle"), 18: ("controller", "tv", "sparkle"), 19: ("bag", "phone", "sparkle"), 20: ("donut", "chart", "coins"),
  21: ("doc", "tag", "sparkle"), 22: ("scales", "shield", "sparkle"), 23: ("globe", "doc", "scales"), 24: ("bag", "tv", "tag"),
  25: ("network", "funnel", "sparkle"), 26: ("calendar", "chart", "sparkle"), 27: ("book", "magnifier", "sparkle"),
+ 28: ("billboard", "chart", "globe"), 29: ("network", "billboard", "sparkle"), 30: ("billboard", "viewfinder", "magnifier"),
+ 31: ("globe", "billboard", "coins"), 32: ("billboard", "sparkle", "play"), 33: ("funnel", "phone", "chart"),
+ 34: ("scales", "billboard", "phone"), 35: ("controller", "billboard", "sparkle"), 36: ("calendar", "film", "coins"),
+ 37: ("cards", "billboard", "chart"), 38: ("tv", "scales", "chart"), 39: ("donut", "magnifier", "sparkle"),
+ 40: ("shield", "viewfinder", "play"), 41: ("phone", "play", "sparkle"), 42: ("heart", "billboard", "chart"),
+ 43: ("network", "heart", "sparkle"), 44: ("billboard", "phones3", "heart"), 45: ("viewfinder", "billboard", "sparkle"),
+ 46: ("phones3", "sparkle", "chart"), 47: ("phone", "steps", "play"), 48: ("clapper", "doc", "film"),
+ 49: ("film", "bag", "tag"), 50: ("clapper", "tv", "coins"), 51: ("globe", "tv", "film"), 52: ("film", "coins", "doc"),
 }
 
 def svg(idx, seed):
@@ -275,7 +283,9 @@ def main():
     posts = sorted(SRC.glob("*.md"))
     only = set(sys.argv[1:])
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        import shutil, os
+        exe = os.environ.get("CHROME_BIN") or shutil.which("google-chrome-stable") or shutil.which("google-chrome") or shutil.which("chromium")
+        b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
         pg = b.new_page(viewport={"width": 1600, "height": 900})
         for f in posts:
             idx = int(f.stem)

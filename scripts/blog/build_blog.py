@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from visuals import VIS  # noqa: E402
 from post_extras import POST_EXTRAS, LANDING  # noqa: E402
 from gen_heroes import PLAN  # noqa: E402
+from diagrams import render_diagram  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "scripts" / "blog" / "posts"
@@ -29,6 +30,15 @@ SITE = "https://billboardslots.com"
 OG_IMAGE = "https://billboardslots.com/og-image.png"
 DATE = "2026-12-15"
 DATE_HUMAN = "15 December 2026"
+MONTHS = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+def post_date(p):
+    d = p.get("date") or DATE
+    try:
+        y, m, day = d.split("-")
+        return d, f"{int(day)} {MONTHS[int(m)]} {y}"
+    except Exception:
+        return DATE, DATE_HUMAN
 e = html.escape
 
 MOTIF = {
@@ -97,7 +107,7 @@ def validate(p, spec):
     text = plain(p["body"])
     norm = text.replace(",", "")
     blob = json.dumps(spec, ensure_ascii=False)
-    blob = re.sub(r'"(after|type|unit|src)": "[^"]*"', "", blob)
+    blob = re.sub(r'"(after|type|unit|src|diagram_id)": "[^"]*"', "", blob)
     for num in re.findall(r"\d+(?:\.\d+)?", blob):
         words = {"29": "twenty-nine"}
         if num not in norm and words.get(num, "@@") not in norm.lower():
@@ -148,9 +158,11 @@ def stats_html(stats, srcs):
 def viz_html(v, srcs):
     t = v["type"]
     kicker = {"bars": "Chart", "steps": "Process", "cards": "At a glance", "compare": "Comparison",
-              "timeline": "Timeline", "funnel": "Framework"}[t]
+              "timeline": "Timeline", "funnel": "Framework", "diagram": "Diagram"}[t]
     inner = ""
-    if t == "bars":
+    if t == "diagram":
+        inner = f'<div class="viz-diagram">{render_diagram(v["diagram_id"])}</div>'
+    elif t == "bars":
         mx = max(x[1] for x in v["items"])
         for i, (label, val, disp) in enumerate(v["items"]):
             c1, c2 = GRAD[i % 4]
@@ -231,7 +243,7 @@ def enrich(body_html, p, srcs):
         inserts.append((section_end(h2s[0]), 1, stats_html(spec["stats"], srcs)))
         counts["stats"] = len(spec["stats"])
     viz_pos = []
-    for key in ("viz", "viz2"):
+    for key in ("viz", "viz2", "viz3"):
         if spec.get(key):
             pos = after(spec[key]["after"])
             viz_pos.append(pos)
@@ -362,7 +374,7 @@ def card(p, featured=False, eager=False):
           <div class="cat">{e(p["category"])}</div>
           <h2>{e(p["title"])}</h2>
           <p>{e(p["description"])}</p>
-          <div class="meta"><time datetime="{DATE}">{DATE_HUMAN}</time><span>·</span><span>{p["minutes"]} min read</span></div>
+          <div class="meta"><time datetime="{post_date(p)[0]}">{post_date(p)[1]}</time><span>·</span><span>{p["minutes"]} min read</span></div>
         </div>
       </a>"""
 
@@ -391,13 +403,13 @@ def main():
          "description": "Articles on product placement in creator content and the future of advertising.",
          "inLanguage": "en", "publisher": {"@id": f"{SITE}/#organization"},
          "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f"{SITE}/blog/{p['slug']}/",
-                       "datePublished": DATE, "image": img_paths(p["slug"])[2]} for p in posts]},
+                       "datePublished": post_date(p)[0], "image": img_paths(p["slug"])[2]} for p in posts]},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
             {"@type": "ListItem", "position": 2, "name": "Blog", "item": canonical}]}]}
     f0 = img_paths(posts[0]["slug"])
-    parts = [head("Product Placement in Creator Content Blog | Billboard Slots",
-                  "Why product placement in creator content is the future of advertising: ad fatigue, the creator economy, trust, social commerce, AI placement and disclosure.",
+    parts = [head("Billboard Slots Magazine: Billboards, DOOH, Digital Advertising, Viral Content & Film Product Placement",
+                  "In-depth magazine guides on digital billboards, DOOH, Billboard Slots, digital advertising, viral campaigns, and product placement in film and creator video.",
                   canonical, "website", ld), header()]
     parts.append('    <main class="wrap">\n      <div class="blog-head">\n        <div class="eyebrow">Blog</div>\n'
                  '        <h1>Product placement in creator content</h1>\n'
@@ -447,7 +459,7 @@ def main():
         ld = {"@context": "https://schema.org", "@graph": [
             org(),
             {"@type": "Article", "@id": canonical + "#article", "headline": p["title"],
-             "description": p["description"], "datePublished": DATE, "dateModified": DATE,
+             "description": p["description"], "datePublished": post_date(p)[0], "dateModified": post_date(p)[0],
              "mainEntityOfPage": {"@type": "WebPage", "@id": canonical}, "url": canonical,
              "image": [{"@type": "ImageObject", "url": og, "width": 1200, "height": 630},
                        {"@type": "ImageObject", "url": SITE + s1600, "width": 1600, "height": 900}],
@@ -478,7 +490,7 @@ def main():
           <div class="chip">{e(p["category"])}</div>
           <h1>{e(p["title"])}</h1>
           <p class="deck">{e(p["description"])}</p>
-          <div class="byline"><img src="{BASE}icon-192.png" width="32" height="32" alt="Billboard Slots logo" /><span>By <strong>Billboard Slots</strong></span><span>·</span><time datetime="{DATE}">{DATE_HUMAN}</time><span>·</span><span>{p["minutes"]} min read</span></div>
+          <div class="byline"><img src="{BASE}icon-192.png" width="32" height="32" alt="Billboard Slots logo" /><span>By <strong>Billboard Slots</strong></span><span>·</span><time datetime="{post_date(p)[0]}">{post_date(p)[1]}</time><span>·</span><span>{p["minutes"]} min read</span></div>
         </header>
         <figure class="post-hero">
           <img src="{s1600}" srcset="{s800} 800w, {s1600} 1600w" sizes="(max-width: 1160px) 100vw, 1120px" width="1600" height="900" alt="{e(p["alt"])}" loading="eager" fetchpriority="high" decoding="async" />
@@ -525,17 +537,40 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text("".join(parts), encoding="utf-8")
 
-    urls = [f"{SITE}/", f"{SITE}/blog/", f"{SITE}/whitepaper/"] + [f"{SITE}/blog/{p['slug']}/" for p in posts]
+    sm_path = ROOT / "client" / "public" / "sitemap.xml"
+    existing_non_blog = []
+    if sm_path.exists():
+        old_xml = sm_path.read_text(encoding="utf-8")
+        for m_url in re.finditer(r"  <url>\s*<loc>(.*?)</loc>.*?</url>", old_xml, re.S):
+            loc = m_url.group(1).strip()
+            if "/blog/" not in loc or loc == f"{SITE}/blog/":
+                existing_non_blog.append((loc, m_url.group(0)))
+    seen_locs = set()
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
-    for u in urls:
-        sm += ["  <url>", f"    <loc>{u}</loc>", f"    <lastmod>{DATE}</lastmod>"]
-        slug = u.rstrip("/").rsplit("/", 1)[-1]
-        if slug in by_slug:
-            sm += ["    <image:image>", f"      <image:loc>{SITE}{img_paths(slug)[1]}</image:loc>", "    </image:image>"]
-        sm.append("  </url>")
+    for loc, block in existing_non_blog:
+        if loc in seen_locs:
+            continue
+        seen_locs.add(loc)
+        if loc == f"{SITE}/blog/":
+            sm += ["  <url>", f"    <loc>{loc}</loc>", "    <lastmod>2026-12-28</lastmod>", "  </url>"]
+        else:
+            sm.append(block)
+    for base_u in (f"{SITE}/", f"{SITE}/blog/", f"{SITE}/whitepaper/"):
+        if base_u not in seen_locs:
+            seen_locs.add(base_u)
+            sm += ["  <url>", f"    <loc>{base_u}</loc>", "    <lastmod>2026-12-28</lastmod>", "  </url>"]
+    for p in posts:
+        u = f"{SITE}/blog/{p['slug']}/"
+        if u in seen_locs:
+            continue
+        seen_locs.add(u)
+        pd = post_date(p)[0]
+        sm += ["  <url>", f"    <loc>{u}</loc>", f"    <lastmod>{pd}</lastmod>",
+               "    <image:image>", f"      <image:loc>{SITE}{img_paths(p['slug'])[1]}</image:loc>", "    </image:image>",
+               "  </url>"]
     sm.append("</urlset>")
-    (ROOT / "client" / "public" / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    sm_path.write_text("\n".join(sm) + "\n", encoding="utf-8")
 
     for p in posts:
         print(f"{p['words']:5d} words  {p['minutes']:2d} min  visuals {p['visuals']}  {p['slug']}")
