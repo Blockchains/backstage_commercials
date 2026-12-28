@@ -867,3 +867,53 @@ button.bsa-pill b { color: var(--l); }
 .bsa-ad.bsa-swipe-preview.is-video { background: #05030a; }
 .bsa-swipe-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
 .bsa-ad.bsa-swipe-preview.await-video video { opacity: 0; }
+
+/* Spin points: 3 in a row = +1, jackpot (all 6 matching) = +10 */
+.bsa-pill.bsa-points { border-color: rgba(255,210,63,.7); }
+.bsa-pill.bsa-points b { color: #FFD23F; }
+.bs-arcade-home .bsa-pill.bsa-points,
+.bsa-pill.bsa-points { overflow: visible; }
+.bsa-pill.bsa-points > span.bsa-points-pop {
+  position: absolute; left: 50%; top: -6px; z-index: 8; overflow: visible; max-width: none;
+  transform: translate(-50%, 4px) scale(.7); opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: 1px 6px; border-radius: 999px; font: 800 12px/1.2 Fredoka, Inter, sans-serif;
+  color: #2a1600; background: linear-gradient(180deg, #FFF6B0, #FFD23F); box-shadow: 0 0 10px rgba(255,210,63,.8);
+}
+.bsa-points-pop.is-on.is-point { animation: bsa-points-pop 1.6s ease-out both; }
+.bsa-points-pop.is-on.is-jackpot {
+  font-size: 16px; padding: 3px 9px; color: #fff;
+  background: linear-gradient(180deg, #F02B9E, #FFD23F);
+  box-shadow: 0 0 18px rgba(240,43,158,.9), 0 0 28px rgba(255,210,63,.7);
+  animation: bsa-points-jack 2.4s ease-out both;
+}
+@keyframes bsa-points-pop { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -10px) scale(1.15); } 72% { opacity: 1; transform: translate(-50%, -16px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -28px) scale(.95); } }
+@keyframes bsa-points-jack { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.4); } 16% { opacity: 1; transform: translate(-50%, -14px) scale(1.35); } 40% { transform: translate(-50%, -18px) scale(1.1); } 75% { opacity: 1; transform: translate(-50%, -22px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -36px) scale(1); } }
+.bsa-pill.bsa-points.is-gain { box-shadow: 0 0 0 2px #FFD23F, 0 0 14px rgba(255,210,63,.7); }
+.bsa-pill.bsa-points.is-jackpot-gain { box-shadow: 0 0 0 2px #F02B9E, 0 0 22px rgba(255,210,63,.95); animation: bsa-points-pulse 0.7s ease 3; }
+@keyframes bsa-points-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.bsa-winburst.is-point { font-size: 16px; padding: 3px 12px; }
+.bsa-winburst.is-jackpot {
+  font-size: 18px; padding: 5px 14px; letter-spacing: .08em; color: #fff;
+  background: linear-gradient(180deg, #FF4FB0, #F02B9E 45%, #FFD23F);
+  box-shadow: 0 0 22px rgba(240,43,158,.95), 0 0 36px rgba(255,210,63,.8);
+}
+.bsa-winburst.is-on.is-jackpot { animation: bsa-burst-jack 2.5s ease both; }
+@keyframes bsa-burst-jack { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.35); } 16% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); } 32% { transform: translate(-50%, -50%) scale(1.05); } 48% { transform: translate(-50%, -54%) scale(1.22); } 75% { opacity: 1; transform: translate(-50%, -62%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -84%) scale(1); } }
+.bsa-machine.is-jackpot-party .bsa-reels { animation: bsa-jackpot-party 0.55s ease 3; }
+@keyframes bsa-jackpot-party { 0%, 100% { filter: none; } 50% { filter: brightness(1.35) saturate(1.3); } }
+@media (max-width: 360px) {
+  .bsa-winburst.is-jackpot { font-size: 14px; }
+  .bsa-pill.bsa-points > span.bsa-points-pop { font-size: 11px; }
+  .bsa-points-pop.is-on.is-jackpot { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bsa-points-pop.is-on.is-point, .bsa-points-pop.is-on.is-jackpot, .bsa-winburst.is-on.is-jackpot, .bsa-pill.bsa-points.is-jackpot-gain, .bsa-machine.is-jackpot-party .bsa-reels { animation: none; }
+  .bsa-points-pop.is-on { opacity: 1; transform: translate(-50%, -12px); }
+}
+.bsa-winburst.is-mid { font-size: 17px; padding: 4px 13px; color: #2a1600; background: linear-gradient(180deg, #FFF6B0, #FFB020 60%, #F02B9E); box-shadow: 0 0 18px rgba(255,176,32,.9); }
+.bsa-winburst.is-on.is-mid { animation: bsa-burst-mid 2s ease both; }
+@keyframes bsa-burst-mid { 0% { opacity: 0; transform: translate(-50%, -36%) scale(.45); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); } 70% { opacity: 1; transform: translate(-50%, -62%) scale(1.05); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(.98); } }
+.bsa-points-pop.is-on.is-mid { font-size: 14px; padding: 2px 8px; animation: bsa-points-mid 2s ease-out both; }
+@keyframes bsa-points-mid { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.5); } 18% { opacity: 1; transform: translate(-50%, -12px) scale(1.25); } 72% { opacity: 1; transform: translate(-50%, -18px) scale(1.05); } 100% { opacity: 0; transform: translate(-50%, -32px) scale(.96); } }
+.bsa-pill.bsa-points.is-mid-gain { box-shadow: 0 0 0 2px #FFB020, 0 0 16px rgba(255,176,32,.8); }
+@media (prefers-reduced-motion: reduce) { .bsa-winburst.is-on.is-mid, .bsa-points-pop.is-on.is-mid { animation: none; } .bsa-points-pop.is-on.is-mid { opacity: 1; transform: translate(-50%, -12px); } }

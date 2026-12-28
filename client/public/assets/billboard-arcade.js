@@ -49,6 +49,31 @@
   S.unclaimed = S.unclaimed || 0; S.banked = S.banked || 0;
   if (S.unclaimed > 0) { S.banked += S.unclaimed; S.unclaimed = 0; } // v7: wins auto-bank
   function save() { lsSet("bs-arcade-v2", S); }
+  /* Points live in their own key so spins, wins, streak, banked and claim counts are never rewritten by scoring.
+     Score is for the longest matching run in that spin only, never a sum of runs:
+     3 in a row = 1 point, 4 in a row = 2 points, 5 in a row = 3 points, jackpot (all 6 matching) = 10 points.
+     Missing total starts at 0; old wins are not converted. */
+  var POINTS_KEY = "bs-arcade-points";
+  function readPoints() {
+    var v = lsGet(POINTS_KEY, null);
+    if (typeof v === "number" && isFinite(v) && v >= 0) return Math.floor(v);
+    return 0;
+  }
+  var points = readPoints();
+  function addPoints(n) {
+    points = readPoints() + n;
+    lsSet(POINTS_KEY, points);
+    return points;
+  }
+  function pointsFor(outcome) {
+    if (!outcome) return 0;
+    if (outcome.kind === "jackpot") return 10;
+    if (outcome.kind !== "win") return 0;
+    var run = Number(outcome.bestRun) || 0;
+    if (run >= 5) return 3;
+    if (run >= 4) return 2;
+    return 1;
+  }
   var turbo = lsGet("bs-arcade-turbo", false) === true;
   var DROP_TEXT = "<b>Upload ad image or logo (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG";
   var soundOn = lsGet("bs-spin-sound", false) === true;
@@ -104,6 +129,7 @@
         '<div class="bsa-hud">' +
           '<div class="bsa-pill"><b id="bsa-spins" data-testid="spin-count">0</b><span>Spins</span></div>' +
           '<div class="bsa-pill"><b id="bsa-wins" data-testid="win-count">0</b><span>Wins</span></div>' +
+          '<div class="bsa-pill bsa-points" id="bsa-points-pill" data-testid="points-pill" title="3 in a row = 1 point. 4 in a row = 2 points. 5 in a row = 3 points. Jackpot, all 6 matching = 10 points."><b id="bsa-points" data-testid="points-count">0</b><span>Points</span><span class="bsa-points-pop" id="bsa-points-pop" aria-hidden="true"></span></div>' +
           '<div class="bsa-pill"><b id="bsa-streak">0</b><span>Streak</span></div>' +
           '<button type="button" class="bsa-pill" id="bsa-banked" data-testid="banked-pill" title="Launch or manage banked ads"><b id="bsa-banked-n">0</b><span>Banked</span><span class="bsa-plus" id="bsa-plus" aria-hidden="true">+1 BANKED!</span></button>' +
         '</div>' +
@@ -1040,12 +1066,41 @@
     $("bsa-wins").textContent = String(S.wins);
     $("bsa-streak").textContent = String(S.streak);
     $("bsa-banked-n").textContent = String(S.banked);
+    var ptsEl = $("bsa-points");
+    if (ptsEl) ptsEl.textContent = String(points);
     $("bsa-bank-total").textContent = String(S.banked);
     var claim = $("bsa-claim-open");
     $("bsa-claim-n").textContent = S.banked > 0 ? " (" + S.banked + ")" : "";
     claim.classList.toggle("has-banked", S.banked > 0);
     claim.disabled = !(S.banked > 0);
     claim.setAttribute("aria-label", S.banked > 0 ? "Claim " + S.banked + " banked ad" + (S.banked > 1 ? "s" : "") : "Claim: no banked ads yet");
+  }
+  function celebratePoints(gained, isJackpot) {
+    var pill = $("bsa-points-pill");
+    var pop = $("bsa-points-pop");
+    if (pill) {
+      pill.classList.remove("is-gain", "is-mid-gain", "is-jackpot-gain");
+      void pill.offsetWidth;
+      pill.classList.add(isJackpot ? "is-jackpot-gain" : gained > 1 ? "is-mid-gain" : "is-gain");
+      clearTimeout(celebratePoints.t);
+      celebratePoints.t = setTimeout(function () { pill.classList.remove("is-gain", "is-mid-gain", "is-jackpot-gain"); }, isJackpot ? 2600 : 1600);
+    }
+    if (pop) {
+      pop.textContent = "+" + gained;
+      pop.className = "bsa-points-pop" + (isJackpot ? " is-jackpot" : gained > 1 ? " is-mid" : " is-point");
+      void pop.offsetWidth;
+      pop.classList.add("is-on");
+    }
+    if (isJackpot) {
+      var machine = $("bsa-machine");
+      if (machine) {
+        machine.classList.remove("is-jackpot-party");
+        void machine.offsetWidth;
+        machine.classList.add("is-jackpot-party");
+        clearTimeout(celebratePoints.j);
+        celebratePoints.j = setTimeout(function () { machine.classList.remove("is-jackpot-party"); }, 2600);
+      }
+    }
   }
   function flashBanked() {
     var pill = $("bsa-banked"); var plus = $("bsa-plus");
@@ -1115,7 +1170,7 @@
     for (var i = 0; i < n; i++) { var o = pickOutcome(); if (o.kind === "jackpot") jack++; if (o.kind === "win") wins++; if (o.anticipate) antic++; if (o.nearMiss) two++; }
     return { spins: n, jackpots: jack, jackpotRate: jack / n, wins: wins, winRate: wins / n, anticipation: antic, anticipationRate: antic / n, nearMiss: two };
   }
-  window.BSArcadeOdds = { simulate: simulateOdds, classify: classifyReels, symbols: REEL_STRIP.slice() };
+  window.BSArcadeOdds = { simulate: simulateOdds, classify: classifyReels, symbols: REEL_STRIP.slice(), pointsFor: pointsFor, points: function () { return readPoints(); } };
 
   /* v15: scrolling reel strips, left-to-right stops, anticipation crawl, streak meter. */
   var STREAK_GOAL = 3;
@@ -1173,6 +1228,7 @@
     machine.classList.remove("is-jackpot", "is-win", "is-anticipate", "is-nearmiss", "win-row-0", "win-row-1", "is-spinning");
     reels.forEach(function (r) { r.classList.remove("is-anticipate", "is-win", "is-near", "is-miss", "is-spinning", "is-stop", "is-stopped"); });
     var burst = $("bsa-winburst"); if (burst) { burst.textContent = ""; burst.className = "bsa-winburst"; }
+    var pop = $("bsa-points-pop"); if (pop) { pop.textContent = ""; pop.className = "bsa-points-pop"; }
     var coins = $("bsa-coins"); if (coins) coins.innerHTML = "";
   }
 
@@ -1307,24 +1363,30 @@
       var isJackpot = outcome.kind === "jackpot";
       S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak);
       if (isJackpot) S.banked += 1; // jackpots bank a billboard slot, as before
+      var gained = pointsFor(outcome);
+      if (gained) addPoints(gained);
       save();
       machine.classList.add(isJackpot ? "is-jackpot" : "is-win");
       outcome.winIdx.forEach(function (k) { reels[k].classList.add("is-win"); });
       var combo = S.streak >= 2 ? " · COMBO x" + S.streak : "";
       var goalHit = S.streak > 0 && S.streak % STREAK_GOAL === 0 ? " · STREAK " + S.streak + "!" : "";
-      if (isJackpot) result("JACKPOT! ALL 6 MATCH · +1 BANKED · Banked: " + S.banked + combo + goalHit, "win");
-      else result("WIN! " + outcome.bestRun + " IN A ROW" + combo + goalHit, "win");
+      if (isJackpot) result("JACKPOT! ALL 6 MATCH · +10 POINTS · +1 BANKED · Banked: " + S.banked + combo + goalHit, "win");
+      else result("WIN! " + outcome.bestRun + " IN A ROW · +" + gained + (gained === 1 ? " POINT" : " POINTS") + combo + goalHit, "win");
       var burst = $("bsa-winburst");
       if (burst) {
-        burst.textContent = S.streak >= STREAK_GOAL && S.streak % STREAK_GOAL === 0 ? "STREAK x" + S.streak : (S.streak >= 2 ? "COMBO x" + S.streak : (isJackpot ? "JACKPOT" : "WIN"));
+        burst.textContent = isJackpot ? "+10 JACKPOT" : "+" + gained;
+        burst.classList.toggle("is-jackpot", isJackpot);
+        burst.classList.toggle("is-point", !isJackpot && gained === 1);
+        burst.classList.toggle("is-mid", !isJackpot && gained > 1);
         burst.classList.add("is-on");
         clearTimeout(finish.bt);
-        finish.bt = setTimeout(function () { burst.classList.remove("is-on"); }, 1600);
+        finish.bt = setTimeout(function () { burst.classList.remove("is-on", "is-jackpot", "is-point", "is-mid"); }, isJackpot ? 2600 : 1800);
+        celebratePoints(gained, isJackpot);
       }
       if (isJackpot) flashBanked();
       [523, 659, 784, 1046, 1318, 1568].slice(0, isJackpot ? 6 : 4).forEach(function (f, i) { tone(f, 0.22, "triangle", i * 0.1, 0.15); });
       burstCoins(outcome.winIdx);
-      confetti(isJackpot ? (S.streak >= 2 ? 110 : 90) : (S.streak >= 2 ? 70 : 50));
+      confetti(isJackpot ? (S.streak >= 2 ? 160 : 140) : (S.streak >= 2 ? 70 : 50));
     } else if (outcome.nearMiss) {
       S.streak = 0; save();
       machine.classList.add("is-nearmiss");
