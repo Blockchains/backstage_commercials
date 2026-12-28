@@ -201,7 +201,7 @@
         '<div id="bsa-launch-form">' +
           '<div class="bsa-launch">' +
             '<label class="bsa-drop" id="bsa-drop" data-testid="ad-drop">' +
-              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.m4v,.webm,.mov" aria-label="Upload ad image, logo or video (Optional)" />' +
+              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime,video/x-m4v,video/hevc,video/h265,.mp4,.m4v,.webm,.mov,.hevc,.h265" aria-label="Upload ad image, logo or video (Optional)" />' +
               '<img id="bsa-thumb" alt="Ad image preview" hidden />' +
               '<video id="bsa-vthumb" class="bsa-vthumb" muted loop playsinline preload="metadata" aria-label="Ad video preview" hidden></video>' +
               '<span id="bsa-drop-text">' + DROP_TEXT + '</span>' +
@@ -1655,11 +1655,69 @@
       var v = document.createElement("video");
       var done = false;
       var finish = function (ok) { if (done) return; done = true; clearTimeout(to); URL.revokeObjectURL(url); ok ? resolve() : reject(new Error("This browser could not play that video. Please use an MP4 (H.264), WebM or MOV video.")); };
-      var to = setTimeout(function () { finish(v.readyState >= 1); }, 8000);
-      v.preload = "metadata"; v.muted = true;
-      v.onloadedmetadata = function () { finish(true); };
+      // Metadata alone is not enough: Chrome loads HEVC metadata and audio but decodes no picture (videoWidth stays 0).
+      var to = setTimeout(function () { finish(v.videoWidth > 0); }, 8000);
+      v.preload = "auto"; v.muted = true; v.playsInline = true;
+      var check = function () { if (v.videoWidth > 0) finish(true); };
+      v.onloadedmetadata = check; v.onloadeddata = check; v.onresize = check; v.ontimeupdate = check;
+      try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) { /* ignore */ }
       v.onerror = function () { finish(false); };
       v.src = url;
+    });
+  }
+  /* HEVC (iPhone H.265) support: detect the codec from the MP4/MOV boxes, keep the file when this
+   * browser can play it, otherwise convert it to H.264/AAC MP4 in the browser (ffmpeg.wasm, lazy-loaded). */
+  function hevcNamed(file) {
+    var t = String(file.type || "").toLowerCase();
+    var n = String(file.name || "").toLowerCase();
+    return /\.(hevc|h265)$/.test(n) || t === "video/hevc" || t === "video/h265" || t === "video/x-hevc" || t === "video/x-h265";
+  }
+  function inspectContainer(file) {
+    return file.slice(0, file.size).arrayBuffer().then(function (buf) {
+      var u = new Uint8Array(buf), dv = new DataView(buf), info = { iso: false, qt: false, hevc: false };
+      function tag(o) { return String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]); }
+      function walk(start, end, depth) {
+        var o = start;
+        while (o + 8 <= end) {
+          var size = dv.getUint32(o), type = tag(o + 4), head = 8;
+          if (size === 1) { if (o + 16 > end) return; var hi = dv.getUint32(o + 8); size = hi * 4294967296 + dv.getUint32(o + 12); head = 16; }
+          else if (size === 0) size = end - o;
+          if (size < head || o + size > end) return;
+          if (depth === 0 && type === "ftyp") { info.iso = true; if (tag(o + head) === "qt  ") info.qt = true; }
+          if (type === "hvc1" || type === "hev1" || type === "hvcC" || type === "dvh1" || type === "dvhe") info.hevc = true;
+          if (depth < 6 && /^(moov|trak|mdia|minf|stbl)$/.test(type)) walk(o + head, o + size, depth + 1);
+          else if (depth < 6 && type === "stsd") walk(o + head + 8, o + size, depth + 1);
+          o += size;
+        }
+      }
+      try { walk(0, u.length, 0); } catch (e) { /* not a container we can read */ }
+      return info;
+    }, function () { return { iso: false, qt: false, hevc: false }; });
+  }
+  var hevcWorker = null, hevcJobSeq = 0, hevcJobs = {};
+  function convertHevc(file) {
+    return file.arrayBuffer().then(function (buf) {
+      return new Promise(function (resolve, reject) {
+        if (!hevcWorker) {
+          try { hevcWorker = new Worker("/assets/ffmpeg/hevc-worker.js"); }
+          catch (e) { reject(e); return; }
+          hevcWorker.onmessage = function (ev) {
+            var job = hevcJobs[ev.data.id]; if (!job) return;
+            delete hevcJobs[ev.data.id];
+            if (ev.data.ok) job.resolve(new Blob([ev.data.buffer], { type: "video/mp4" }));
+            else job.reject(new Error(ev.data.error || "convert failed"));
+          };
+          hevcWorker.onerror = function () {
+            var jobs = hevcJobs; hevcJobs = {};
+            try { hevcWorker.terminate(); } catch (e) { /* ignore */ }
+            hevcWorker = null;
+            Object.keys(jobs).forEach(function (k) { jobs[k].reject(new Error("converter failed to load")); });
+          };
+        }
+        var id = ++hevcJobSeq;
+        hevcJobs[id] = { resolve: resolve, reject: reject };
+        hevcWorker.postMessage({ id: id, buffer: buf }, [buf]);
+      });
     });
   }
   function handleVideo(file, seq) {
@@ -1667,12 +1725,17 @@
     if (!file.size) { $("bsa-c-err").textContent = "That video file is empty. Please choose another video."; return; }
     fileBusy = true;
     $("bsa-drop-text").textContent = "Checking video…";
-    checkVideoPlays(file).then(function () {
+    function fail(msg) {
       if (seq !== fileSeq) return;
       fileBusy = false;
-      var blob = file.type === kind ? file : file.slice(0, file.size, kind);
+      $("bsa-drop-text").innerHTML = pendingVideo || pendingImg ? (pendingVideo ? "Video ready · click to replace" : "Image ready · click to replace") : DROP_TEXT;
+      $("bsa-c-err").textContent = msg;
+    }
+    function ready(blob, type) {
+      if (seq !== fileSeq) return;
+      fileBusy = false;
       clearVideoPreview();
-      pendingVideo = { blob: blob, type: kind, name: String(file.name || "") };
+      pendingVideo = { blob: blob, type: type, name: String(file.name || "") };
       pendingImg = "";
       $("bsa-thumb").hidden = true; $("bsa-thumb").removeAttribute("src");
       pendingVideoUrl = URL.createObjectURL(blob);
@@ -1682,16 +1745,33 @@
       var p = vt.play(); if (p && p.catch) p.catch(function () {});
       $("bsa-drop-text").textContent = "Video ready · click to replace";
       $("bsa-c-err").textContent = "";
-    }, function (err) {
+    }
+    inspectContainer(file).then(function (info) {
       if (seq !== fileSeq) return;
-      fileBusy = false;
-      $("bsa-drop-text").innerHTML = pendingVideo || pendingImg ? (pendingVideo ? "Video ready · click to replace" : "Image ready · click to replace") : DROP_TEXT;
-      $("bsa-c-err").textContent = err.message;
+      if (!kind) {
+        if (!info.iso) { fail("That video format is not supported. Please choose an MP4, WebM or MOV video."); return; }
+        kind = info.qt ? "video/quicktime" : "video/mp4";
+      }
+      checkVideoPlays(file).then(function () {
+        ready(file.type === kind ? file : file.slice(0, file.size, kind), kind);
+      }, function (err) {
+        if (seq !== fileSeq) return;
+        if (!info.hevc) { fail(err.message); return; }
+        $("bsa-drop-text").textContent = "Converting iPhone HEVC video…";
+        convertHevc(file).then(function (mp4) {
+          if (seq !== fileSeq) return;
+          checkVideoPlays(mp4).then(function () { ready(mp4, "video/mp4"); }, function () {
+            fail("This iPhone HEVC video could not be converted. Please try an MP4 (H.264) video.");
+          });
+        }, function () {
+          fail("This iPhone HEVC video could not be converted. Please try an MP4 (H.264) video.");
+        });
+      });
     });
   }
   function handleFile(file) {
     var seq = ++fileSeq;
-    if (videoKind(file)) { handleVideo(file, seq); return; }
+    if (videoKind(file) || hevcNamed(file)) { handleVideo(file, seq); return; }
     if (/^video\//.test(String(file.type || "")) || /\.(avi|mkv|3gp|ogv|wmv|flv|mpeg|mpg)$/i.test(String(file.name || ""))) {
       $("bsa-c-err").textContent = "That video format is not supported. Please choose an MP4, WebM or MOV video.";
       return;
