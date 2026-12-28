@@ -450,20 +450,34 @@
   ]
 }
     </script>
+      <link rel="stylesheet" href="/ux.css" />
   </head>
   <body>
-    <header class="header">
+    <header class="header ux-header">
       <div class="header-inner">
         <a class="brand" href="/">
           <img class="brand-wordmark" src="/brand/wordmark.png" alt="Billboard Slots" width="1177" height="249" />
         </a>
-        <nav class="nav" aria-label="Main">
-          <a href="/#how">How it works</a>
-          <a href="/#features">Features</a>
-          <a class="nav-wp" href="/whitepaper/">Whitepaper</a>
-          <a class="nav-blog" href="/blog/" aria-current="page">Blog</a>
-          <a class="nav-cta" href="/#try">Try it</a>
+        <nav class="nav ux-nav" aria-label="Main">
+          <a href="/for-creators/">Creators</a>
+          <a href="/for-agencies/">Agencies</a>
+          <a href="/tools/">Tools</a>
+          <a href="/pricing/">Pricing</a>
+          <a href="/win-a-slot/">Win a Slot</a>
+          <a class="nav-cta ux-cta" href="/book/">Book Slots</a>
         </nav>
+        <a class="ux-head-cta" href="/book/">Book Slots</a>
+        <details class="ux-menu" data-testid="mobile-menu">
+          <summary aria-label="Open menu"><span class="ux-menu-bars" aria-hidden="true"></span><span class="ux-menu-text">Menu</span></summary>
+          <nav class="ux-menu-panel" aria-label="Mobile">
+            <a href="/for-creators/">Creators</a>
+            <a href="/for-agencies/">Agencies</a>
+            <a href="/tools/">Tools</a>
+            <a href="/pricing/">Pricing</a>
+            <a href="/win-a-slot/">Win a Slot</a>
+            <a class="ux-menu-cta" href="/book/">Book Slots</a>
+          </nav>
+        </details>
       </div>
     </header>
     <main class="wrap">
@@ -799,7 +813,7 @@
           <div class="cat">Iconic Billboards</div>
           <h2>From Times Square to Piccadilly Lights: The Economics of the World&#x27;s Most Famous Billboards</h2>
           <p>Why brands pay premium rates for landmark billboards in Times Square, Piccadilly Circus, Shibuya Crossing, and Sunset Strip—and how earned social media reach turns one physical screen into a global campaign.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>6 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>9 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/3d-anamorphic-billboards-forced-perspective-advertising/">
@@ -808,7 +822,7 @@
           <div class="cat">3D &amp; Creative DOOH</div>
           <h2>3D Anamorphic Billboards: How Forced-Perspective Screens Turn Street Corners into Viral Moments</h2>
           <p>How 3D anamorphic billboards create naked-eye depth illusions without headsets, why L-shaped curved LED corners work, production timelines, creative mistakes to avoid, and how brands amplify 3D DOOH into millions of social views.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>6 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>8 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/ooh-to-mobile-attribution-measuring-billboard-roi/">
@@ -831,7 +845,7 @@
           <div class="cat">Billboard Slots</div>
           <h2>Digital Billboard Slots vs. Traditional OOH: Comparing Cost, Reach, Speed, and Clickability</h2>
           <p>A side-by-side comparison of clickable digital billboard slots versus traditional static and LED outdoor billboards across launch speed, budget entry point, targeting precision, clickability, and brand-building impact.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>5 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>8 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/gamified-advertising-spin-to-win-flywheels-brand-recall/">
@@ -840,7 +854,7 @@
           <div class="cat">Interactive &amp; Gamified Ads</div>
           <h2>Gamified Advertising and Spin-to-Win Flywheels: Why Interactive Ad Slots Drive Recall</h2>
           <p>Why interactive, gamified advertising and spin-to-win billboard flywheels outperform passive display banners: active attention economics, voluntary engagement, variable rewards, and how Billboard Slots turns players into advertisers and eyeballs.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/back-catalog-video-monetization-dynamic-billboard-slots/">
@@ -849,7 +863,7 @@
           <div class="cat">Creator Monetization</div>
           <h2>Monetizing Back-Catalog Video: Turning Evergreen Creator Libraries into Dynamic Billboard Slots</h2>
           <p>How creators and media companies unlock recurring revenue from already-published evergreen videos by turning stable background surfaces into dynamic, swappable digital billboard slots without re-filming.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>5 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>8 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/agency-media-buying-playbook-creator-billboard-slots/">
@@ -858,7 +872,7 @@
           <div class="cat">Agency Playbook</div>
           <h2>The Agency Media-Buying Playbook for Creator Billboard Slots and Multi-Channel Video</h2>
           <p>How media agencies plan, price, brief, and report multi-channel campaigns combining street-level digital billboards (DOOH) with clickable creator billboard slots across YouTube, TikTok, Instagram, and podcasts.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/video-background-advertising-vs-midroll-sponsors-complete-comparison/">
@@ -867,7 +881,7 @@
           <div class="cat">Format Comparison</div>
           <h2>Video Background Advertising vs. Mid-Roll Sponsors: Retention, CPM, and Brand Lift Compared</h2>
           <p>An in-depth comparison of in-scene video background advertising versus traditional mid-roll sponsor reads across viewer retention, skip rates, production speed, CPM efficiency, and long-term brand recall.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       </div>
@@ -881,7 +895,7 @@
           <div class="cat">Attention Economics</div>
           <h2>The Attention Economy in Digital Advertising: Why Active Seconds Beat Raw Impressions</h2>
           <p>Why served and viewable impressions fail to predict brand growth, how attentive seconds work as a cross-media currency, and why digital billboards and in-scene video slots outperform cluttered web banners.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>5 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/contextual-advertising-post-cookie-era-video-placements/">
@@ -890,7 +904,7 @@
           <div class="cat">Contextual Advertising</div>
           <h2>Contextual Advertising in the Post-Cookie Era: Why In-Scene Video Placements Outperform Tracking</h2>
           <p>Why third-party tracking cookies and invasive retargeting are losing ground, how contextual video intelligence works across visual scenes and audio transcripts, and why in-scene product placement wins on trust and relevance.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/vertical-video-advertising-9-16-portrait-sound-on/">
@@ -899,7 +913,7 @@
           <div class="cat">Vertical Video</div>
           <h2>Vertical Video Advertising (9:16): Why Portrait, Sound-On Creative Dominates Modern Feeds</h2>
           <p>Why 9:16 full-portrait, sound-on video outperforms cropped landscape ads across TikTok, Reels, YouTube Shorts, and digital billboard slots—covering safe zones, audio hooks, pacing, and mobile conversion.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/zero-click-brand-building-mental-availability-digital-ads/">
@@ -908,7 +922,7 @@
           <div class="cat">Brand Strategy</div>
           <h2>Zero-Click Brand Building: How Mental Availability and Repeated Exposure Drive Direct Search</h2>
           <p>Why the most profitable brand advertising rarely relies on immediate ad clicks, how Ehrenberg-Bass mental availability works, and how digital billboards and creator placements turn repeated visual exposure into direct branded search.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       </div>
@@ -922,7 +936,7 @@
           <div class="cat">Viral Strategy</div>
           <h2>The Anatomy of Viral Advertising: What Actually Makes a Campaign Worth Sharing</h2>
           <p>Why some billboards, videos, and brand stunts spread organically to millions while others die at 400 views: Jonah Berger&#x27;s STEPPS psychology, high-arousal emotion, brand-in-the-story design, and turning viral reach into traffic.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>3 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/billboard-to-social-flywheel-ooh-campaigns-go-viral-online/">
@@ -931,7 +945,7 @@
           <div class="cat">Viral OOH</div>
           <h2>The Billboard-to-Social Flywheel: How One Street-Level Ad Generates Millions of Online Views</h2>
           <p>How brands engineer the billboard-to-social flywheel: turning a single high-impact street billboard into organic smartphone captures, TikTok and Reels momentum, press coverage, and clickable digital traffic.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/fake-out-of-home-fooh-cgi-viral-billboard-ads/">
@@ -940,7 +954,7 @@
           <div class="cat">FOOH &amp; CGI Stunts</div>
           <h2>Fake Out-of-Home (FOOH) and CGI Billboards: Why Hyper-Real Viral Stunts Took Over Social Feeds</h2>
           <p>What Fake Out-of-Home (FOOH) CGI advertising is, why hyper-real street stunts went viral on TikTok and Instagram, the trust trade-offs compared with real DOOH billboards, and how to use CGI without backfiring.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/meme-marketing-brand-cultural-moments-viral-video/">
@@ -949,7 +963,7 @@
           <div class="cat">Cultural Marketing</div>
           <h2>Meme Marketing and Cultural Velocity: How Brands Ride Viral Video Moments Without Looking Forced</h2>
           <p>How smart brands participate in viral video trends and meme culture with speed, taste, and brand relevance—covering the cultural velocity curve, approval workflows, legal boundaries, and converting meme reach into traffic.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>3 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/short-form-viral-hooks-first-three-seconds-retention/">
@@ -958,7 +972,7 @@
           <div class="cat">Short-Form Craft</div>
           <h2>The First Three Seconds: How Viral Hooks, Pacing, and Visual Loops Hold Short-Form Viewers</h2>
           <p>A practical craft guide to short-form video retention: the 0-to-3-second hook architecture, visual pattern interrupts, sound-on pacing, seamless loop endings, and applying viral hook craft to clickable 9:16 billboard ads.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       </div>
@@ -972,7 +986,7 @@
           <div class="cat">Film Product Placement</div>
           <h2>Inside Film Product Placement Deals: Studios, Script Breakdowns, Prop Masters, and Clearance</h2>
           <p>How product placement deals actually happen behind the scenes in cinema: script breakdowns, placement agencies, prop master sourcing, paid versus trade-out deals, legal clearance, and why creator video adapts the same craft at internet speed.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>4 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/reverse-product-placement-fictional-brands-real-products/">
@@ -981,7 +995,7 @@
           <div class="cat">Film &amp; IP Strategy</div>
           <h2>Reverse Product Placement: When Fictional Film Brands Become Real-World Commercial Hits</h2>
           <p>What reverse product placement is, why fictional brands invented for movies and TV shows launch into real stores with built-in fan demand, famous examples, and what creators and brands can learn about story-first brand building.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>3 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/automotive-tech-beverage-product-placement-cinema/">
@@ -990,7 +1004,7 @@
           <div class="cat">Category Strategy</div>
           <h2>Cars, Gadgets, and Drinks on Screen: Why Three Categories Dominate Cinema Product Placement</h2>
           <p>Why automotive, consumer technology, and food &amp; beverage brands dominate film and streaming product placement—analysing visual clarity, character signalling, scene utility, and how challenger brands in any category can adapt the same rules.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>3 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/streaming-originals-global-product-placement-localization/">
@@ -999,7 +1013,7 @@
           <div class="cat">Streaming &amp; Virtual Placement</div>
           <h2>Streaming Originals and Global Product Placement: How Post-Production Localization Scales Reach</h2>
           <p>Why global streaming platforms face a regional product placement bottleneck, how post-production virtual insertion lets one master scene carry locally relevant brands across continents, and how creators apply the same model.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>3 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       <a class="post-card" href="/blog/indie-film-financing-brand-integration-product-placement/">
@@ -1008,33 +1022,94 @@
           <div class="cat">Independent Film</div>
           <h2>Financing Independent Film Through Product Placement: Practical Playbook for Filmmakers and Brands</h2>
           <p>How independent filmmakers use cash brand integrations, below-the-line in-kind offsets, and co-marketing partnerships to close production financing gaps—and why agile brands get outsized cultural ROI in indie cinema.</p>
-          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>3 min read</span></div>
+          <div class="meta"><time datetime="2026-12-28">28 December 2026</time><span>·</span><span>7 min read</span></div>
         </div>
       </a>
       </div>
       </section>
     </main>
-    <footer class="footer">
-      <div class="footer-inner">
-        <a class="brand" href="/">
-          <img class="brand-wordmark footer-wordmark" src="/brand/wordmark.png" alt="Billboard Slots" width="1177" height="249" loading="lazy" />
-        </a>
-        <div class="footer-links">
-          <a href="/#how">How it works</a>
-          <a href="/#features">Features</a>
-          <a href="/whitepaper/">Whitepaper</a>
-          <a href="/blog/">Blog</a>
-          <a href="/for-creators/">For creators</a>
-          <a href="/for-brands/">For brands</a>
-          <a href="/platforms/">Platforms</a>
-          <a href="/glossary/">Glossary</a>
-          <a href="/tools/">Free tools</a>
-          <a href="/tools/sponsorship-calculator/">Sponsorship calculator</a>
-          <a href="/tools/creator-rate-calculator/">Rate calculator</a>
-          <a href="/#try">Try it</a>
+    <section class="ux-cta-strip" aria-labelledby="ux-cta-h" data-testid="conversion-strip">
+      <div class="ux-cta-card">
+        <div class="ux-cta-copy">
+          <h2 id="ux-cta-h">Book a creator billboard slot or list your own</h2>
+          <p>Brands and agencies can book creator background slots. Creators can list their slots for free.</p>
         </div>
-        <div>AI brand placement for creators and influencers</div>
+        <div class="ux-cta-actions">
+          <a class="ux-primary" href="/book/">Book Slots</a>
+          <a class="ux-outline" href="/list-your-slot/">List Your Slot</a>
+        </div>
+      </div>
+    </section>
+    <footer class="footer ux-footer">
+      <div class="footer-inner ux-footer-inner">
+        <div class="ux-footer-top">
+          <div class="ux-footer-brand">
+            <a class="brand" href="/">
+              <img class="brand-wordmark footer-wordmark" src="/brand/wordmark.png" alt="Billboard Slots" width="1177" height="249" loading="lazy" />
+            </a>
+            <p>Digital Creator Content Billboard Slots for creators, influencers, agencies and brands.</p>
+          </div>
+          <nav class="ux-footer-cols" aria-label="Footer">
+            <div class="ux-footer-col">
+              <h2>Interactive Tools</h2>
+              <ul>
+              <li><a href="/tools/slot-preview-mockup/">Slot Preview Mockup</a></li>
+              <li><a href="/tools/sponsorship-calculator/">Sponsorship Calculator</a></li>
+              <li><a href="/tools/media-kit-generator/">Media Kit Generator</a></li>
+              <li><a href="/tools/dooh-vs-creator-calculator/">DOOH vs. Creator Calculator</a></li>
+              <li><a href="/tools/agency-campaign-planner/">Agency Campaign Planner</a></li>
+              <li><a href="/embed/">Embeddable Widgets</a></li>
+              </ul>
+            </div>
+            <div class="ux-footer-col">
+              <h2>For Creators</h2>
+              <ul>
+              <li><a href="/for-creators/">Creators Guide</a></li>
+              <li><a href="/rates/">Rate Benchmarks (36)</a></li>
+              <li><a href="/sponsors/">Sponsor Directory (46)</a></li>
+              <li><a href="/templates/">Free Templates (16)</a></li>
+              <li><a href="/tools/pitch-email-generator/">Pitch Email Generator</a></li>
+              <li><a href="/niches/">Niches</a></li>
+              </ul>
+            </div>
+            <div class="ux-footer-col">
+              <h2>For Agencies &amp; Brands</h2>
+              <ul>
+              <li><a href="/for-agencies/">Agency Hub</a></li>
+              <li><a href="/for-agencies/#ag-pb-h">Agency Playbooks</a></li>
+              <li><a href="/digital-billboards/">Digital Billboard Funnel (50 Cities)</a></li>
+              <li><a href="/industries/">Industry Buying Guides (18)</a></li>
+              <li><a href="/compare/">Ad Comparisons (19)</a></li>
+              <li><a href="/for-brands/">Brands Guide</a></li>
+              </ul>
+            </div>
+            <div class="ux-footer-col">
+              <h2>Resources</h2>
+              <ul>
+              <li><a href="/creator-billboard-slots/">Digital Creator Content Billboard Slots</a></li>
+              <li><a href="/blog/">Blog</a></li>
+              <li><a href="/glossary/">Glossary</a></li>
+              <li><a href="/whitepaper/">Whitepaper</a></li>
+              <li><a href="/pricing/">Pricing</a></li>
+              <li><a href="/book/">Book Slots</a></li>
+              <li><a href="/list-your-slot/">List Your Slot</a></li>
+              <li><a href="/win-a-slot/">Win a Slot</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div class="ux-footer-bottom">
+          <div>AI brand placement for creators and influencers</div>
+        </div>
       </div>
     </footer>
+      <script>
+    (function () {
+      var d = document.querySelector('details.ux-menu');
+      if (!d) return;
+      document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+    })();
+    </script>
   </body>
 </html>
