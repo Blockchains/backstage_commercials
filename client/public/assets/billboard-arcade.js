@@ -84,10 +84,10 @@
         '<div class="bsa-progress" aria-hidden="true"><span id="bsa-progress-bar"></span></div>' +
       '</div>' +
     '</section>' +
-    '<section class="bsa-machine" id="bsa-machine" data-testid="spin-machine" aria-label="6-reel slot machine with two paylines">' +
+    '<section class="bsa-machine" id="bsa-machine" data-testid="spin-machine" aria-label="6-reel slot machine. Match 3 in a row to win, all 6 matching is a jackpot">' +
       '<div class="bsa-console-left">' +
-        '<div class="bsa-reels bsa-reels-6" aria-hidden="true"><span class="bsa-line bsa-line-l bsa-line-1">L1</span><span class="bsa-line bsa-line-r bsa-line-1">L1</span><span class="bsa-line bsa-line-l bsa-line-2">L2</span><span class="bsa-line bsa-line-r bsa-line-2">L2</span><div class="bsa-reel" data-reel="0"><span data-sym="🎬"><svg class="bsa-ico bsa-ico-clapper" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-clapper"/></svg></span></div><div class="bsa-reel" data-reel="1"><span data-sym="📣"><svg class="bsa-ico bsa-ico-megaphone" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-megaphone"/></svg></span></div><div class="bsa-reel" data-reel="2"><span data-sym="⭐"><svg class="bsa-ico bsa-ico-star" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-star"/></svg></span></div><div class="bsa-reel" data-reel="3"><span data-sym="💎"><svg class="bsa-ico bsa-ico-diamond" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-diamond"/></svg></span></div><div class="bsa-reel" data-reel="4"><span data-sym="🎯"><svg class="bsa-ico bsa-ico-target" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-target"/></svg></span></div><div class="bsa-reel" data-reel="5"><span data-sym="🚀"><svg class="bsa-ico bsa-ico-rocket" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-rocket"/></svg></span></div></div>' +
-        '<button type="button" class="bsa-spin" id="bsa-spin" data-testid="spin-button"><span class="bsa-spin-word">SPIN</span><span class="bsa-result" id="bsa-result" role="status" aria-live="polite">Unlimited spins, 24/7. Match 3 symbols to win a billboard slot.</span></button>' +
+        '<div class="bsa-reels bsa-reels-6" aria-hidden="true"><div class="bsa-reel" data-reel="0"><span data-sym="🎬"><svg class="bsa-ico bsa-ico-clapper" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-clapper"/></svg></span></div><div class="bsa-reel" data-reel="1"><span data-sym="📣"><svg class="bsa-ico bsa-ico-megaphone" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-megaphone"/></svg></span></div><div class="bsa-reel" data-reel="2"><span data-sym="⭐"><svg class="bsa-ico bsa-ico-star" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-star"/></svg></span></div><div class="bsa-reel" data-reel="3"><span data-sym="💎"><svg class="bsa-ico bsa-ico-diamond" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-diamond"/></svg></span></div><div class="bsa-reel" data-reel="4"><span data-sym="🎯"><svg class="bsa-ico bsa-ico-target" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-target"/></svg></span></div><div class="bsa-reel" data-reel="5"><span data-sym="🚀"><svg class="bsa-ico bsa-ico-rocket" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#bsi-rocket"/></svg></span></div></div>' +
+        '<button type="button" class="bsa-spin" id="bsa-spin" data-testid="spin-button"><span class="bsa-spin-word">SPIN</span><span class="bsa-result" id="bsa-result" role="status" aria-live="polite">3 in a row wins. All 6 matching is a jackpot.</span></button>' +
       '</div>' +
       '<div class="bsa-console-right">' +
         '<div class="bsa-hud">' +
@@ -864,31 +864,50 @@
     if (window.crypto && crypto.getRandomValues) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
     return Math.random();
   }
-  /* v6: 6 independent reels, 8 uniform symbols, 2 paylines (top row, bottom row).
-     Jackpot = either row 3-of-a-kind: 1 - (63/64)^2 = 3.10% (~1-in-32). */
+  /* v16: one machine, one row of 6 reels.
+     Win = 3 or more matching symbols in a row anywhere across the six (positions 1-2-3, 2-3-4, 3-4-5, 4-5-6, or longer).
+     Jackpot = all 6 matching. */
   var REEL_STRIP = SYMBOLS.slice(0, 8);
   function spinReel() { return REEL_STRIP[Math.floor(rand() * REEL_STRIP.length)]; }
-  function rowMatch3(r) { return r[0] === r[1] && r[1] === r[2]; }
-  function rowTwo(r) { return r[0] === r[1] || r[1] === r[2] || r[0] === r[2]; }
+  function runsOf(o) {
+    var runs = [], i = 0;
+    while (i < o.length) {
+      var j = i;
+      while (j + 1 < o.length && o[j + 1] === o[i]) j++;
+      runs.push({ start: i, len: j - i + 1, sym: o[i] });
+      i = j + 1;
+    }
+    return runs;
+  }
+  function classifyReels(o) {
+    var runs = runsOf(o);
+    var allSix = runs.length === 1 && runs[0].len === 6;
+    var winIdx = [], best = 0, pairs = [];
+    runs.forEach(function (r) {
+      if (r.len >= 3) { best = Math.max(best, r.len); for (var k = r.start; k < r.start + r.len; k++) winIdx.push(k); }
+      else if (r.len === 2) pairs.push(r);
+    });
+    var kind = allSix ? "jackpot" : winIdx.length ? "win" : pairs.length ? "hot" : "none";
+    /* Anticipation: a reel slows when the two reels before it match and it could complete 3 in a row,
+       or when it is the last reel and the first five all match (it could complete all six). */
+    var anticReels = [];
+    for (var i = 2; i < 6; i++) {
+      var run = 0;
+      for (var m = i - 1; m >= 0 && o[m] === o[i - 1]; m--) run++;
+      if (run === 2 || (i === 5 && run === 5)) anticReels.push(i);
+    }
+    return { kind: kind, reels: o.slice(), winIdx: winIdx, bestRun: allSix ? 6 : best, anticReels: anticReels,
+      anticipate: anticReels.length > 0, nearMiss: kind === "hot", pairs: pairs.map(function (p) { return p.start; }) };
+  }
   function pickOutcome() {
-    var o = [spinReel(), spinReel(), spinReel(), spinReel(), spinReel(), spinReel()];
-    var top = o.slice(0, 3), bot = o.slice(3, 6);
-    var winRows = [];
-    if (rowMatch3(top)) winRows.push(0);
-    if (rowMatch3(bot)) winRows.push(1);
-    var anticRows = [];
-    if (top[0] === top[1]) anticRows.push(0);
-    if (bot[0] === bot[1]) anticRows.push(1);
-    var nearMiss = (!rowMatch3(top) && rowTwo(top)) || (!rowMatch3(bot) && rowTwo(bot));
-    var kind = winRows.length ? "jackpot" : nearMiss ? "hot" : "none";
-    return { kind: kind, reels: o, winRows: winRows, anticRows: anticRows, anticipate: anticRows.length > 0, nearMiss: nearMiss };
+    return classifyReels([spinReel(), spinReel(), spinReel(), spinReel(), spinReel(), spinReel()]);
   }
   function simulateOdds(n) {
-    n = n || 2000; var jack = 0, antic = 0, two = 0;
-    for (var i = 0; i < n; i++) { var o = pickOutcome(); if (o.kind === "jackpot") jack++; if (o.anticipate) antic++; if (o.nearMiss) two++; }
-    return { spins: n, jackpots: jack, jackpotRate: jack / n, anticipation: antic, anticipationRate: antic / n, nearMiss: two, theoreticalJackpot: 1 - Math.pow(63 / 64, 2) };
+    n = n || 2000; var jack = 0, wins = 0, antic = 0, two = 0;
+    for (var i = 0; i < n; i++) { var o = pickOutcome(); if (o.kind === "jackpot") jack++; if (o.kind === "win") wins++; if (o.anticipate) antic++; if (o.nearMiss) two++; }
+    return { spins: n, jackpots: jack, jackpotRate: jack / n, wins: wins, winRate: wins / n, anticipation: antic, anticipationRate: antic / n, nearMiss: two };
   }
-  window.BSArcadeOdds = { simulate: simulateOdds, symbols: REEL_STRIP.slice(), theoreticalJackpot: 1 - Math.pow(63 / 64, 2) };
+  window.BSArcadeOdds = { simulate: simulateOdds, classify: classifyReels, symbols: REEL_STRIP.slice() };
 
   /* v15: scrolling reel strips, left-to-right stops, anticipation crawl, streak meter. */
   var STREAK_GOAL = 3;
@@ -914,8 +933,6 @@
   var reelsBox = wrap.querySelector(".bsa-reels-6");
   if (reelsBox && !reelsBox.querySelector(".bsa-payline")) {
     reelsBox.insertAdjacentHTML("beforeend",
-      '<span class="bsa-payline bsa-payline-0" aria-hidden="true"></span>' +
-      '<span class="bsa-payline bsa-payline-1" aria-hidden="true"></span>' +
       '<span class="bsa-coins" id="bsa-coins" aria-hidden="true"></span>');
   }
   var machineEl = $("bsa-machine");
@@ -945,7 +962,7 @@
 
   function clearReelStates() {
     var machine = $("bsa-machine");
-    machine.classList.remove("is-jackpot", "is-anticipate", "is-nearmiss", "win-row-0", "win-row-1", "is-spinning");
+    machine.classList.remove("is-jackpot", "is-win", "is-anticipate", "is-nearmiss", "win-row-0", "win-row-1", "is-spinning");
     reels.forEach(function (r) { r.classList.remove("is-anticipate", "is-win", "is-near", "is-miss", "is-spinning", "is-stop", "is-stopped"); });
     var burst = $("bsa-winburst"); if (burst) { burst.textContent = ""; burst.className = "bsa-winburst"; }
     var coins = $("bsa-coins"); if (coins) coins.innerHTML = "";
@@ -996,9 +1013,9 @@
     var colors = ["#FFD23F", "#FFF6B0", "#F5A20A", "#C9F23A", "#ffffff"];
     for (var i = 0; i < 18; i++) {
       var c = el("i", "bsa-coin");
-      var row = rows.length === 1 ? rows[0] : (i % 2);
-      var leftBase = row === 0 ? 8 : 54;
-      c.style.left = (leftBase + Math.random() * 36) + "%";
+      var span = rows && rows.length ? rows : [0, 1, 2, 3, 4, 5];
+      var k = span[i % span.length];
+      c.style.left = ((k + 0.2 + Math.random() * 0.6) / 6 * 100) + "%";
       c.style.setProperty("--dx", ((Math.random() - 0.5) * 46) + "px");
       c.style.setProperty("--dy", (-18 - Math.random() * 42) + "px");
       c.style.background = colors[i % colors.length];
@@ -1027,27 +1044,26 @@
     var stops = [];
     for (var sIdx = 0; sIdx < reels.length; sIdx++) stops[sIdx] = first + sIdx * gap;
     var anticExtra = reduce ? 160 : turbo ? 360 : 820;
-    if (outcome.anticRows.indexOf(0) >= 0) {
-      stops[2] += anticExtra;
-      for (var j = 3; j < stops.length; j++) stops[j] = Math.max(stops[j], stops[j - 1] + gap);
-    }
-    if (outcome.anticRows.indexOf(1) >= 0) stops[5] += anticExtra;
+    outcome.anticReels.forEach(function (ai) {
+      stops[ai] += anticExtra;
+      for (var j = ai + 1; j < stops.length; j++) stops[j] = Math.max(stops[j], stops[j - 1] + gap);
+    });
 
     tone(240, 0.08, "triangle", 0, 0.08);
     var stopped = 0;
     reels.forEach(function (reel, i) {
       reel.classList.add("is-spinning");
       reel.classList.remove("is-stop", "is-stopped");
-      var antic = (i === 2 && outcome.anticRows.indexOf(0) >= 0) || (i === 5 && outcome.anticRows.indexOf(1) >= 0);
+      var antic = outcome.anticReels.indexOf(i) >= 0;
       var startDelay = 0;
       runStrip(reel, outcome.reels[i], stops[i], antic, reduce);
       if (antic) {
-        var anticAt = i === 2 ? stops[1] : stops[4];
+        var anticAt = stops[i - 1];
         setTimeout(function () {
           if (!reel.classList.contains("is-spinning")) return;
           reel.classList.add("is-anticipate");
           machine.classList.add("is-anticipate");
-          result(i === 2 ? "Line 1… hold on!" : "Line 2… hold on!", "hot");
+          result(i === 5 && outcome.reels[0] === outcome.reels[4] && outcome.reels[3] === outcome.reels[4] && outcome.reels[2] === outcome.reels[4] ? "5 in a row… jackpot?" : "2 in a row… hold on!", "hot");
           var ticks = turbo ? 4 : 7;
           for (var k = 0; k < ticks; k++) tone(480 + k * 55, 0.06, "square", k * 0.09, 0.07);
         }, Math.max(0, anticAt));
@@ -1069,39 +1085,38 @@
   }
 
   function markNear(outcome) {
-    [0, 1].forEach(function (row) {
-      var a = outcome.reels[row * 3], b = outcome.reels[row * 3 + 1], c = outcome.reels[row * 3 + 2];
-      if (a === b && b === c) return;
-      if (a === b) { reels[row * 3].classList.add("is-near"); reels[row * 3 + 1].classList.add("is-near"); reels[row * 3 + 2].classList.add("is-miss"); }
-      else if (b === c) { reels[row * 3 + 1].classList.add("is-near"); reels[row * 3 + 2].classList.add("is-near"); reels[row * 3].classList.add("is-miss"); }
-      else if (a === c) { reels[row * 3].classList.add("is-near"); reels[row * 3 + 2].classList.add("is-near"); reels[row * 3 + 1].classList.add("is-miss"); }
+    (outcome.pairs || []).forEach(function (st) {
+      reels[st].classList.add("is-near"); reels[st + 1].classList.add("is-near");
+      if (st + 2 < reels.length) reels[st + 2].classList.add("is-miss");
+      else if (st > 0) reels[st - 1].classList.add("is-miss");
     });
   }
 
   function finish(outcome) {
     spinning = false;
     var machine = $("bsa-machine");
-    if (outcome.kind === "jackpot") {
-      S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak); S.banked += 1; save();
-      machine.classList.add("is-jackpot");
-      outcome.winRows.forEach(function (row) {
-        machine.classList.add("win-row-" + row);
-        for (var c = 0; c < 3; c++) reels[row * 3 + c].classList.add("is-win");
-      });
+    if (outcome.kind === "jackpot" || outcome.kind === "win") {
+      var isJackpot = outcome.kind === "jackpot";
+      S.wins += 1; S.streak += 1; S.best = Math.max(S.best, S.streak);
+      if (isJackpot) S.banked += 1; // jackpots bank a billboard slot, as before
+      save();
+      machine.classList.add(isJackpot ? "is-jackpot" : "is-win");
+      outcome.winIdx.forEach(function (k) { reels[k].classList.add("is-win"); });
       var combo = S.streak >= 2 ? " · COMBO x" + S.streak : "";
       var goalHit = S.streak > 0 && S.streak % STREAK_GOAL === 0 ? " · STREAK " + S.streak + "!" : "";
-      result("JACKPOT! +1 BANKED · Banked: " + S.banked + combo + goalHit, "win");
+      if (isJackpot) result("JACKPOT! ALL 6 MATCH · +1 BANKED · Banked: " + S.banked + combo + goalHit, "win");
+      else result("WIN! " + outcome.bestRun + " IN A ROW" + combo + goalHit, "win");
       var burst = $("bsa-winburst");
       if (burst) {
-        burst.textContent = S.streak >= STREAK_GOAL && S.streak % STREAK_GOAL === 0 ? "STREAK x" + S.streak : (S.streak >= 2 ? "COMBO x" + S.streak : "JACKPOT");
+        burst.textContent = S.streak >= STREAK_GOAL && S.streak % STREAK_GOAL === 0 ? "STREAK x" + S.streak : (S.streak >= 2 ? "COMBO x" + S.streak : (isJackpot ? "JACKPOT" : "WIN"));
         burst.classList.add("is-on");
         clearTimeout(finish.bt);
         finish.bt = setTimeout(function () { burst.classList.remove("is-on"); }, 1600);
       }
-      flashBanked();
-      [523, 659, 784, 1046, 1318, 1568].forEach(function (f, i) { tone(f, 0.22, "triangle", i * 0.1, 0.15); });
-      burstCoins(outcome.winRows);
-      confetti(S.streak >= 2 ? 90 : 70);
+      if (isJackpot) flashBanked();
+      [523, 659, 784, 1046, 1318, 1568].slice(0, isJackpot ? 6 : 4).forEach(function (f, i) { tone(f, 0.22, "triangle", i * 0.1, 0.15); });
+      burstCoins(outcome.winIdx);
+      confetti(isJackpot ? (S.streak >= 2 ? 110 : 90) : (S.streak >= 2 ? 70 : 50));
     } else if (outcome.nearMiss) {
       S.streak = 0; save();
       machine.classList.add("is-nearmiss");
