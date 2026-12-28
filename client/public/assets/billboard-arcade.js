@@ -75,7 +75,7 @@
     return 1;
   }
   var turbo = lsGet("bs-arcade-turbo", false) === true;
-  var DROP_TEXT = "<b>Upload ad image, logo or video (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG · MP4, WebM or MOV video";
+  var DROP_TEXT = "<b>Upload ad image, logo or video (Optional)</b><br />Optional — skip to auto-use a sleek stock billboard creative<br />PNG, JPG, WebP or SVG · MP4, M4V, WebM or MOV video";
   var soundOn = lsGet("bs-spin-sound", false) === true;
 
   /* v9: data-driven product-placement video catalog (viral launch video first; user-won ads insert in front).
@@ -201,7 +201,7 @@
         '<div id="bsa-launch-form">' +
           '<div class="bsa-launch">' +
             '<label class="bsa-drop" id="bsa-drop" data-testid="ad-drop">' +
-              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="Upload ad image, logo or video (Optional)" />' +
+              '<input type="file" id="bsa-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.m4v,.webm,.mov" aria-label="Upload ad image, logo or video (Optional)" />' +
               '<img id="bsa-thumb" alt="Ad image preview" hidden />' +
               '<video id="bsa-vthumb" class="bsa-vthumb" muted loop playsinline preload="metadata" aria-label="Ad video preview" hidden></video>' +
               '<span id="bsa-drop-text">' + DROP_TEXT + '</span>' +
@@ -1641,10 +1641,12 @@
   function videoKind(file) {
     var t = String(file.type || "").toLowerCase();
     var n = String(file.name || "").toLowerCase();
-    if (t === "video/mp4" || (!t && /\.mp4$/.test(n)) || (t === "application/octet-stream" && /\.mp4$/.test(n))) return "video/mp4";
+    if (/\.(mp4|m4v)$/.test(n) && (!t || t === "application/octet-stream" || t.indexOf("video/") === 0)) return "video/mp4";
+    if (t === "video/mp4" || t === "video/x-m4v" || t === "video/m4v") return "video/mp4";
     if (t === "video/webm" || ((!t || t === "application/octet-stream") && /\.webm$/.test(n))) return "video/webm";
     if (t === "video/quicktime" || t === "video/mov" || t === "video/x-quicktime" || ((!t || t === "application/octet-stream") && /\.mov$/.test(n))) return "video/quicktime";
-    if (/\.mov$/.test(n) && t.indexOf("video/") === 0) return "video/quicktime";
+    if (/\.(mov|qt)$/.test(n) && (!t || t === "application/octet-stream" || t.indexOf("video/") === 0)) return "video/quicktime";
+    if (/\.webm$/.test(n) && (!t || t === "application/octet-stream" || t.indexOf("video/") === 0)) return "video/webm";
     return "";
   }
   function checkVideoPlays(file) {
@@ -1690,7 +1692,7 @@
   function handleFile(file) {
     var seq = ++fileSeq;
     if (videoKind(file)) { handleVideo(file, seq); return; }
-    if (/^video\//.test(String(file.type || "")) || /\.(m4v|avi|mkv|3gp|ogv|wmv|flv|mpeg|mpg)$/i.test(String(file.name || ""))) {
+    if (/^video\//.test(String(file.type || "")) || /\.(avi|mkv|3gp|ogv|wmv|flv|mpeg|mpg)$/i.test(String(file.name || ""))) {
       $("bsa-c-err").textContent = "That video format is not supported. Please choose an MP4, WebM or MOV video.";
       return;
     }
@@ -1732,12 +1734,23 @@
 
   $("bsa-ad-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var brand = clean($("bsa-c-brand").value, 40), headline = clean($("bsa-c-headline").value, 55), url = safeUrl($("bsa-c-url").value);
+    var brand = clean($("bsa-c-brand").value, 40), headline = clean($("bsa-c-headline").value, 55);
+    var rawUrl = String($("bsa-c-url").value || "").trim();
+    if (rawUrl && !/^[a-z][a-z0-9+.-]*:/i.test(rawUrl)) rawUrl = "https://" + rawUrl;
+    var url = safeUrl(rawUrl);
+    // With an uploaded video or image, the text fields are optional: blanks get sensible fallbacks.
+    var hasMedia = !!pendingVideo || !!pendingImg;
+    if (hasMedia) {
+      if (!brand && pendingVideo) brand = clean(String(pendingVideo.name || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "), 40);
+      if (!brand) brand = "My Ad";
+      if (!url && !rawUrl) url = SITE + "/";
+      if (!ACCENTS[accentKey]) accentKey = "purple";
+    }
     var err = "";
     if (S.banked <= 0) err = "No win or banked ad available. Spin to win a slot.";
     else if (!brand) err = "Enter your brand or project name.";
-    else if (!headline) err = "Enter a short ad headline.";
-    else if (!url) err = "Enter a full destination URL starting with https://";
+    else if (!headline && !hasMedia) err = "Enter a short ad headline.";
+    else if (!url) err = rawUrl ? "Enter a valid destination URL, for example https://yourbrand.com" : "Enter a full destination URL starting with https://";
     else if (!ACCENTS[accentKey]) err = "Choose an accent colour.";
     if (!err && fileBusy) err = "Your upload is still being prepared. Please wait a moment and try again.";
     $("bsa-c-err").textContent = err;
