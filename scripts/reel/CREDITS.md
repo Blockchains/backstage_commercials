@@ -65,3 +65,22 @@ All ten are native vertical 9:16 (or taller, scaled without bars), checked frame
 | 10 | aulos-carnuntum | Aulos 001 (aulos performance at the Carnuntum gladiator festival, 2015) | https://commons.wikimedia.org/wiki/File:Aulos_001.ogv | MatthiasKabel | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
 
 Rejected for this batch: "Cooking Boodog - 1" (shows an animal carcass being butchered), "The woman is converting Cotton to tread in the northern Ghana" (bar at the top), clips with no audio or near-silent audio (Cat yawning in slow motion, Nutcracker Opens a Hazelnut, Traditional Tea Making, Baby bird, oystercatcher hatching clips, Cooking Squilla mantis), and "Aankomst Hondekop" (1080x2336, much taller than 9:16).
+
+## Homepage rotation: 10 more portrait videos added 2026-12-28 (third batch, repo-internal)
+
+All ten are native vertical 9:16, checked frame by frame for letterbox, pillarbox, blurred bars, split-screen and landscape sections, and carry an audible audio track with no silent stretches of 1.5 s or more. Each was scaled to 720x1280 H.264 with AAC audio. No badge or credit is burned in. Brands named in the rotation entries are demo placements and are not affiliated with Billboard Slots or with the video authors. All 28 earlier rotation videos, including earthset-nikon, stay in place.
+
+| # | Rotation id | Video | Source | Author | Licence |
+|---|-------------|-------|--------|--------|---------|
+| 1 | giant-panda-bamboo | Giant panda eating bamboo | https://commons.wikimedia.org/wiki/File:Giant_panda_eating_bamboo.ogv | Pauloleong2002 | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 2 | moon-jellyfish | Moon jellyfish at National Aquarium (Baltimore) | https://commons.wikimedia.org/wiki/File:Moon_jellyfish_at_National_Aquarium.webm | Sdkb | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 3 | lavash-tonir | Kuirado de lavaŝo en kartvela tandiro 01 (lavash baked in a tonir, Armenia) | https://commons.wikimedia.org/wiki/File:Kuirado_de_lava%C5%9Do_en_kartvela_tandiro_01.webm | RG72 | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 4 | fufu-pounding | Pounding of fufu in Northern Ghana | https://commons.wikimedia.org/wiki/File:Pounding_of_fufu_in_Northern_Ghana.webm | Sir Amugi | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 5 | holika-bonfire | Holika Dahan 2023 Holi bonfire on Holi eve in Delhi | https://commons.wikimedia.org/wiki/File:Holika_Dahan_2023_Holi_bonfire_on_Holi_eve_in_Delhi.webm | Sumita Roy Dutta | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 6 | handicraft-horse | Handicraft horse making for god by old man | https://commons.wikimedia.org/wiki/File:Handicraft_horse_making_for_god_by_old_man.webm | Manishontop02 | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 7 | liliputbahn-steam | Dampflok Liliputbahn, Wien, Prater Hauptbahnhof, 18.09.2015 | https://commons.wikimedia.org/wiki/File:Dampflok_Liliputbahn,_Wien,_Prater_Hauptbahnhof,_18.09.2015-4ReWH0lhyWc.webm | Schwebebalken | CC BY 3.0, https://creativecommons.org/licenses/by/3.0 |
+| 8 | capitol-corridor-river | Capitol Corridor over Sacramento River - Sarah Stierch - July 2025 | https://commons.wikimedia.org/wiki/File:Capitol_Corridor_over_Sacramento_River_-_Sarah_Stierch_-_July_2025.webm | Sarah Stierch (Missvain) | CC0, https://creativecommons.org/publicdomain/zero/1.0/ |
+| 9 | eurostar-brussels | Eurostar arriving to Bruxelles Midi 171748 1 | https://commons.wikimedia.org/wiki/File:Eurostar_arriving_to_Bruxelles_Midi_171748_1.webm | Quahadi | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 10 | indianapolis-flamingos | Phoenicopterus ruber in the Indianapolis Zoo - June 2022 - Sarah Stierch 04 | https://commons.wikimedia.org/wiki/File:Phoenicopterus_ruber_in_the_Indianapolis_Zoo_-_June_2022_-_Sarah_Stierch_04.webm | Sarah Stierch (Missvain) | CC BY 4.0, https://creativecommons.org/licenses/by/4.0 |
+
+Rejected for this batch: "Making of Akara Bean cake" (dark strips at the left edge in several sections), "A Indian WDG-4 spotted heading south at Dum Dum Junction" (dark band at the bottom in places), clips with no audio or near-silent audio (Iguazú falls, koala, Mechanical Ground Fireworks, Midsommarstång, Nile perch net making, brown sugar, oil palm pounding), and near-silent animal clips (lace monitor, night heron, woodpecker).
