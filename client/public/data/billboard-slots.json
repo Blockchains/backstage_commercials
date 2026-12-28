@@ -1006,6 +1006,176 @@
  ],
  "videoRotation": [
   {
+   "id": "tightrope-walking",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "Traditional tightrope walking · GoPro HERO Action Cameras",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/tightrope-walking.mp4",
+   "poster": "/assets/ads/tightrope-walking.jpg",
+   "hasAudio": true,
+   "durationMs": 58733,
+   "accent": "#00A3E0",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "banderilla-horses",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "Horse riders at the end of the 16 September parade in Banderilla · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/banderilla-horses.mp4",
+   "poster": "/assets/ads/banderilla-horses.jpg",
+   "hasAudio": true,
+   "durationMs": 47188,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "karakol-ski-flag",
+   "kind": "video",
+   "brand": "adidas",
+   "productName": "adidas Originals",
+   "tagline": "Skiing in a national Kyrgyz costume with the Kyrgyz flag, Karakol · adidas Originals",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "productUrl": "https://www.adidas.com/",
+   "video": "/assets/ads/karakol-ski-flag.mp4",
+   "poster": "/assets/ads/karakol-ski-flag.jpg",
+   "hasAudio": true,
+   "durationMs": 27269,
+   "accent": "#000000",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "carnival-alto-tio-diego",
+   "kind": "video",
+   "brand": "Nikon",
+   "productName": "Nikon Z Series Mirrorless",
+   "tagline": "Carnival opening in Alto Tío Diego · Nikon Z Series Mirrorless",
+   "category": "Cameras",
+   "url": "https://www.nikon.com/",
+   "productUrl": "https://www.nikon.com/",
+   "video": "/assets/ads/carnival-alto-tio-diego.mp4",
+   "poster": "/assets/ads/carnival-alto-tio-diego.jpg",
+   "hasAudio": true,
+   "durationMs": 25093,
+   "accent": "#FFD600",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "fandango-bamba",
+   "kind": "video",
+   "brand": "OMEGA",
+   "productName": "OMEGA Speedmaster Moonwatch",
+   "tagline": "Fandango in Xalapa, dancing La Bamba · OMEGA Speedmaster Moonwatch",
+   "category": "Watches",
+   "url": "https://www.omegawatches.com/",
+   "productUrl": "https://www.omegawatches.com/",
+   "video": "/assets/ads/fandango-bamba.mp4",
+   "poster": "/assets/ads/fandango-bamba.jpg",
+   "hasAudio": true,
+   "durationMs": 42219,
+   "accent": "#D4AF69",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "maracatu-pirenopolis",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "Maracatu carnival parade in Pirenópolis · GoPro HERO Action Cameras",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/maracatu-pirenopolis.mp4",
+   "poster": "/assets/ads/maracatu-pirenopolis.jpg",
+   "hasAudio": true,
+   "durationMs": 41607,
+   "accent": "#00A3E0",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "myrtle-falls",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "Myrtle Falls, Mount Rainier National Park · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/myrtle-falls.mp4",
+   "poster": "/assets/ads/myrtle-falls.jpg",
+   "hasAudio": true,
+   "durationMs": 20416,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "austria-waterfall",
+   "kind": "video",
+   "brand": "adidas",
+   "productName": "adidas Originals",
+   "tagline": "Waterfall in Austria · adidas Originals",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "productUrl": "https://www.adidas.com/",
+   "video": "/assets/ads/austria-waterfall.mp4",
+   "poster": "/assets/ads/austria-waterfall.jpg",
+   "hasAudio": true,
+   "durationMs": 12933,
+   "accent": "#000000",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "trio-huastecos",
+   "kind": "video",
+   "brand": "Nikon",
+   "productName": "Nikon Z Series Mirrorless",
+   "tagline": "Huasteco trio singing verses · Nikon Z Series Mirrorless",
+   "category": "Cameras",
+   "url": "https://www.nikon.com/",
+   "productUrl": "https://www.nikon.com/",
+   "video": "/assets/ads/trio-huastecos.mp4",
+   "poster": "/assets/ads/trio-huastecos.jpg",
+   "hasAudio": true,
+   "durationMs": 37403,
+   "accent": "#FFD600",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "obi-ine-aho",
+   "kind": "video",
+   "brand": "OMEGA",
+   "productName": "OMEGA Speedmaster Moonwatch",
+   "tagline": "The Obi held back at the Ine Aho festival · OMEGA Speedmaster Moonwatch",
+   "category": "Watches",
+   "url": "https://www.omegawatches.com/",
+   "productUrl": "https://www.omegawatches.com/",
+   "video": "/assets/ads/obi-ine-aho.mp4",
+   "poster": "/assets/ads/obi-ine-aho.jpg",
+   "hasAudio": true,
+   "durationMs": 8871,
+   "accent": "#D4AF69",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
    "id": "giant-panda-bamboo",
    "kind": "video",
    "brand": "GoPro",
@@ -1019,8 +1189,7 @@
    "hasAudio": true,
    "durationMs": 43370,
    "accent": "#00A3E0",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "moon-jellyfish",
@@ -1036,8 +1205,7 @@
    "hasAudio": true,
    "durationMs": 18067,
    "accent": "#F5F5F7",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "lavash-tonir",
@@ -1053,8 +1221,7 @@
    "hasAudio": true,
    "durationMs": 60099,
    "accent": "#000000",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "fufu-pounding",
@@ -1070,8 +1237,7 @@
    "hasAudio": true,
    "durationMs": 11040,
    "accent": "#FFD600",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "holika-bonfire",
@@ -1087,8 +1253,7 @@
    "hasAudio": true,
    "durationMs": 11484,
    "accent": "#D4AF69",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "handicraft-horse",
@@ -1104,8 +1269,7 @@
    "hasAudio": true,
    "durationMs": 42000,
    "accent": "#000000",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "liliputbahn-steam",
@@ -1121,8 +1285,7 @@
    "hasAudio": true,
    "durationMs": 60982,
    "accent": "#00A3E0",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "capitol-corridor-river",
@@ -1138,8 +1301,7 @@
    "hasAudio": true,
    "durationMs": 26720,
    "accent": "#F5F5F7",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "eurostar-brussels",
@@ -1155,8 +1317,7 @@
    "hasAudio": true,
    "durationMs": 50800,
    "accent": "#FFD600",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "indianapolis-flamingos",
@@ -1172,8 +1333,7 @@
    "hasAudio": true,
    "durationMs": 9883,
    "accent": "#D4AF69",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "earthset-nikon",
