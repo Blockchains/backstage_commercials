@@ -255,6 +255,7 @@
   var ROTATE_MS = 6000;
   var spotStart = 0;
   var timer = null, hoverPause = false, touchPause = false, holdUntil = 0;
+  var slotShownAt = 0, rotateDeadline = 0;
   var stage = $("bsa-stage");
   function clicks() { return lsGet("bs-wall-clicks", {}) || {}; }
   function isPumpStreamsAd(m) {
@@ -341,7 +342,46 @@
       (keys || []).forEach(function (k) { if (!keep[k]) { idbDeleteVideo(k); if (uploadUrls[k]) { try { URL.revokeObjectURL(uploadUrls[k]); } catch { /* ignore */ } delete uploadUrls[k]; } } });
     }).catch(function () {});
   }
+  /* Uploaded winner videos play in full: remember each upload's real length (durationMs) so the
+   * rotation keeps it on screen until it finishes instead of falling back to the 6 second default. */
+  function readVideoDurationMs(blob) {
+    return new Promise(function (resolve) {
+      var url, v, done = false, to;
+      function finish(ms) { if (done) return; done = true; clearTimeout(to); try { v.removeAttribute("src"); v.load(); } catch { /* ignore */ } try { URL.revokeObjectURL(url); } catch { /* ignore */ } resolve(ms > 0 && isFinite(ms) ? Math.round(ms) : 0); }
+      try { url = URL.createObjectURL(blob); v = document.createElement("video"); } catch { resolve(0); return; }
+      to = setTimeout(function () { finish(isFinite(v.duration) ? v.duration * 1000 : 0); }, 15000);
+      v.preload = "metadata"; v.muted = true; v.playsInline = true;
+      v.onloadedmetadata = function () {
+        if (v.duration === Infinity) {
+          // Some recorded WebM files report no duration until the end is reached.
+          v.ondurationchange = function () { if (isFinite(v.duration)) finish(v.duration * 1000); };
+          try { v.currentTime = 1e7; } catch { finish(0); }
+          return;
+        }
+        finish(v.duration * 1000);
+      };
+      v.onerror = function () { finish(0); };
+      v.src = url;
+    });
+  }
+  function rememberUploadDuration(key, seconds) {
+    if (!isFinite(seconds) || seconds <= 0) return;
+    var ms = Math.round(seconds * 1000);
+    var ads = myAds(), changed = false;
+    ads.forEach(function (m) { if (m && m.videoKey === key && !(Number(m.durationMs) >= ms - 250)) { m.durationMs = ms; changed = true; } });
+    if (changed) lsSet("bs-billboard-my-ads", ads);
+    pool.forEach(function (sl) { if (sl && sl.videoKey === key && !(Number(sl.durationMs) >= ms - 250)) sl.durationMs = ms; });
+    var cur = pool[idx];
+    if (cur && cur.videoKey === key) extendCurrentRotation();
+  }
+  function watchUploadDuration(v, key) {
+    var check = function () { if (isFinite(v.duration) && v.duration > 0) rememberUploadDuration(key, v.duration); };
+    v.addEventListener("loadedmetadata", check);
+    v.addEventListener("durationchange", check);
+    if (v.readyState >= 1) check();
+  }
   function attachUploadVideo(v, key) {
+    watchUploadDuration(v, key);
     function applyUrl(url) {
       if (!url || !v.isConnected && !v.parentNode) return;
       v.src = url;
@@ -633,8 +673,30 @@
     var d = s && Number(s.durationMs);
     return d && d >= 3000 ? d : ROTATE_MS;
   }
+  /* Keep an uploaded winner video on screen for its whole length, measured from when it was shown. */
+  function extendCurrentRotation() {
+    var cur = pool[idx];
+    if (!cur || !cur.videoKey || !slotShownAt) return;
+    var total = currentRotateMs();
+    var wantEnd = slotShownAt + total;
+    if (wantEnd > rotateDeadline + 50) {
+      clearTimeout(timer);
+      rotateDeadline = wantEnd;
+      timer = setTimeout(tick, Math.max(0, wantEnd - Date.now()));
+    }
+    syncProgress(total, Date.now() - slotShownAt);
+  }
+  function syncProgress(total, elapsed) {
+    var bar = $("bsa-progress-bar");
+    bar.style.animation = "none";
+    void bar.offsetWidth;
+    bar.style.animation = "";
+    bar.style.animationDuration = (total / 1000) + "s";
+    bar.style.animationDelay = (-Math.max(0, Math.min(elapsed, total)) / 1000) + "s";
+  }
   function restartProgress() {
     var bar = $("bsa-progress-bar");
+    bar.style.animationDelay = "";
     bar.style.animation = "none";
     void bar.offsetWidth;
     bar.style.animation = "";
@@ -684,6 +746,7 @@
     setMotionScene(slot);
     stage.classList.toggle("has-video", slot.kind === "video");
     spotStart = performance.now();
+    slotShownAt = Date.now();
     var old = stage.querySelectorAll(".bsa-ad");
     card.classList.add(dir < 0 ? "in-prev" : "in-next");
     stage.insertBefore(card, stage.querySelector(".bsa-count-badge"));
@@ -731,7 +794,7 @@
     if (paused()) { restartProgress(); startRotation(); return; }
     show(idx + 1, 1);
   }
-  function startRotation() { clearTimeout(timer); timer = setTimeout(tick, currentRotateMs()); }
+  function startRotation() { clearTimeout(timer); var ms = currentRotateMs(); rotateDeadline = Date.now() + ms; timer = setTimeout(tick, ms); }
   $("bsa-next").addEventListener("click", function (e) { e.stopPropagation(); show(idx + 1, 1); });
   $("bsa-prev").addEventListener("click", function (e) { e.stopPropagation(); show(idx - 1, -1); });
 
@@ -1735,7 +1798,8 @@
       if (seq !== fileSeq) return;
       fileBusy = false;
       clearVideoPreview();
-      pendingVideo = { blob: blob, type: type, name: String(file.name || "") };
+      pendingVideo = { blob: blob, type: type, name: String(file.name || ""), durationMs: 0 };
+      (function (pv) { readVideoDurationMs(blob).then(function (ms) { if (ms > 0) pv.durationMs = ms; }); })(pendingVideo);
       pendingImg = "";
       $("bsa-thumb").hidden = true; $("bsa-thumb").removeAttribute("src");
       pendingVideoUrl = URL.createObjectURL(blob);
@@ -1841,7 +1905,10 @@
       var vid = pendingVideo;
       var submitBtn = $("bsa-ad-form").querySelector("button[type=submit]");
       if (submitBtn) submitBtn.disabled = true;
-      idbPutVideo(ad.id, vid.blob).then(function () {
+      (vid.durationMs > 0 ? Promise.resolve(vid.durationMs) : readVideoDurationMs(vid.blob)).then(function (ms) {
+        if (ms > 0) { vid.durationMs = ms; ad.durationMs = ms; }
+        return idbPutVideo(ad.id, vid.blob);
+      }).then(function () {
         return idbGetVideo(ad.id);
       }).then(function (saved) {
         if (!saved || !saved.size) throw new Error("not saved");
@@ -1870,7 +1937,12 @@
     save(); renderHud();
     lastAd = ad;
     renderBoard(ad.id);
-    var board = $("bsa-board"); holdUntil = Date.now() + 9000; board.classList.add("is-paused"); setTimeout(function () { board.classList.remove("is-paused"); ad.isNew = false; restartProgress(); }, 9000);
+    var board = $("bsa-board"); holdUntil = Date.now() + 9000; board.classList.add("is-paused"); setTimeout(function () {
+      board.classList.remove("is-paused"); ad.isNew = false;
+      var cur = pool[idx];
+      if (cur && cur.id === ad.id && cur.videoKey && Number(cur.durationMs) >= 3000 && slotShownAt) syncProgress(currentRotateMs(), Date.now() - slotShownAt);
+      else restartProgress();
+    }, 9000);
     board.scrollIntoView({ behavior: "smooth", block: "nearest" });
     $("bsa-launch-form").hidden = true; $("bsa-launch-done").hidden = false;
     $("bsa-postx").href = "https://x.com/intent/post?text=" + encodeURIComponent("I won a free slot on BillboardSlots.com! " + brand + ": " + headline) + "&url=" + encodeURIComponent(ad.previewUrl);
