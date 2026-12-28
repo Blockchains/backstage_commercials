@@ -46,3 +46,22 @@ All ten are native vertical (source 1080x1920 or 720x1280, 9:16), checked frame 
 | 10 | leinewelle-surf | Hannover-Leinewelle-1-Asio (river surfing on the Leinewelle, Hanover) | https://commons.wikimedia.org/wiki/File:Hannover-Leinewelle-1-Asio.webm | Asio otus | CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0 |
 
 Candidates rejected for this batch: NASA SVS vertical clips whose SVS page credits commercial music (for example SVS14984 JWST, which credits Universal Production Music, SVS14800, SVS15115, SVS14792, SVS14312, SVS14923); clips with letterbox, pillarbox or blurred-bar sections or landscape inserts (several NASA SVS verticals, USCG Shorts "Making a splash!", "Rescue of 4 Canadians from capsized catamaran", "A rescue on New Year's Day!", "An unexpected stowaway!", VOA "Behind-the-Scenes ... She Has a Spike!"); clips with no or near-silent audio (for example several USCG shorts, NASA Crew-13 launch, snowfall and waterfall clips).
+
+## Homepage rotation: 10 more portrait videos added 2026-12-28 (second batch, repo-internal)
+
+All ten are native vertical 9:16 (or taller, scaled without bars), checked frame by frame for letterbox, pillarbox, blurred bars, split-screen and landscape sections, and carry an audible audio track. Each was scaled to 720x1280 H.264 with AAC audio. No badge or credit is burned in. Brands named in the rotation entries are demo placements and are not affiliated with Billboard Slots or with the video authors. earthset-nikon stays in the rotation.
+
+| # | Rotation id | Video | Source | Author | Licence |
+|---|-------------|-------|--------|--------|---------|
+| 1 | pool-backflips | Backflips into pool from 3 metres (vertical video) | https://commons.wikimedia.org/wiki/File:Backflips_into_pool_from_3_metres_(vertical_video).webm | PoseidonSports | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 2 | aabhon-roast | Aabhon - traditional Sindhi cuisine | https://commons.wikimedia.org/wiki/File:Aabhon_-_traditional_Sindhi_cuisine.webm | JogiAsad | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 3 | ghana-bicycle | A young girl riding a bicycle while carrying a load | https://commons.wikimedia.org/wiki/File:A_young_girl_riding_a_bicycle_while_carrying_a_load.webm | Musahfm | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 4 | javan-rusa-deer | Cervo-de-timor - Rusa timorensis - Caiuá 2023 | https://commons.wikimedia.org/wiki/File:Cervo-de-timor_-_Rusa_timorensis_-_Caiu%C3%A1_2023.webm | Bruno Arcangelo | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 5 | fallas-parade | Bellezas del foc en la mascletà del día 18 de marzo del 23 | https://commons.wikimedia.org/wiki/File:Bellezas_del_foc_en_la_masclet%C3%A0_del_d%C3%ADa_18_de_marzo_del_23.webm | 19Tarrestnom65 | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 6 | sturgeon-mill-blacksmith | Sturgeon's Mill - August 2025 - Sarah Stierch 42 | https://commons.wikimedia.org/wiki/File:Sturgeon%27s_Mill_-_August_2025_-_Sarah_Stierch_42.webm | Sarah Stierch (Missvain) | CC0, https://creativecommons.org/publicdomain/zero/1.0/ |
+| 7 | tunisian-sandwich | Tunisian fastfood | https://commons.wikimedia.org/wiki/File:Tunisian_fastfood.ogv | Fizwizviz | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 8 | vta-light-rail | VTA light rail arriving at Hamilton station | https://commons.wikimedia.org/wiki/File:VTA_light_rail_arriving_at_Hamilton_station.webm | Grendelkhan | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 9 | eurasia-tunnel | Avrasya Tüneli, Kumkapı'dan giriş IMG 4205 | https://commons.wikimedia.org/wiki/File:Avrasya_T%C3%BCneli,_Kumkap%C4%B1%27dan_giri%C5%9F_IMG_4205.ogv | VikiPicture | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+| 10 | aulos-carnuntum | Aulos 001 (aulos performance at the Carnuntum gladiator festival, 2015) | https://commons.wikimedia.org/wiki/File:Aulos_001.ogv | MatthiasKabel | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 |
+
+Rejected for this batch: "Cooking Boodog - 1" (shows an animal carcass being butchered), "The woman is converting Cotton to tread in the northern Ghana" (bar at the top), clips with no audio or near-silent audio (Cat yawning in slow motion, Nutcracker Opens a Hazelnut, Traditional Tea Making, Baby bird, oystercatcher hatching clips, Cooking Squilla mantis), and "Aankomst Hondekop" (1080x2336, much taller than 9:16).

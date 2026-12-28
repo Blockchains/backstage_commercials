@@ -181,7 +181,20 @@
   var timer = null, hoverPause = false, touchPause = false, holdUntil = 0;
   var stage = $("bsa-stage");
   function clicks() { return lsGet("bs-wall-clicks", {}) || {}; }
-  function myAds() { return lsGet("bs-billboard-my-ads", []) || []; }
+  function isPumpStreamsAd(m) {
+    if (!m || typeof m !== "object") return false;
+    var brand = String(m.brand || "").toLowerCase().replace(/\s+/g, "");
+    var url = String(m.url || "").toLowerCase();
+    return brand.indexOf("pumpstreams") !== -1 || /(^|\/\/|\.)pumpstreams\.com([\/:?#]|$)/.test(url);
+  }
+  function myAds() {
+    var ads = lsGet("bs-billboard-my-ads", []) || [];
+    if (!Array.isArray(ads)) return [];
+    var kept = ads.filter(function (m) { return !isPumpStreamsAd(m); });
+    // Drop only saved PumpStreams winner ads; other saved ads and all counters stay as they are.
+    if (kept.length !== ads.length) lsSet("bs-billboard-my-ads", kept);
+    return kept;
+  }
 
   function b64decode(q) {
     var s = q.replace(/-/g, "+").replace(/_/g, "/");
@@ -452,7 +465,7 @@
   function buildPool() {
     var winners = [];
     var pv = previewFromUrl();
-    if (pv) winners.push(pv);
+    if (pv && !isPumpStreamsAd(pv)) winners.push(pv);
     myAds().forEach(function (m) { if (!pv || m.id !== pv.id) winners.push(m); });
     // v8: user-won ads first (slot #1), then the 3 real video ads.
     pool = winners.concat(videoAds()).filter(function (s) { return safeUrl(s.url); });
