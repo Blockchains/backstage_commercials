@@ -938,3 +938,23 @@ html.bs-home-locked, html.bs-home-locked body { overflow: hidden; overscroll-beh
 .bsa-stage-v4 .bsa-ad.has-upload-video .bsa-ad-visual.has-img { background: #07040d; }
 .bsa-stage-v4 .bsa-ad.has-upload-video .bsa-upload-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #07040d; pointer-events: none; z-index: 0; }
 .bsa-stage-v4 .bsa-ad.has-upload-video .bsa-upload-video::-webkit-media-controls { display: none !important; }
+
+/* ---------- v17: fully transparent overlays (top bar, menu button, arrows, stats + controls row) so the video shows through ---------- */
+.app:has(.bs-arcade-home) .header.ux-header,
+.app:has(.bs-arcade-home) .header.ux-header .header-inner,
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu > summary {
+  background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-color: transparent !important; box-shadow: none !important;
+}
+.app:has(.bs-arcade-home) .header.ux-header .ux-menu > summary { color: #fff !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(0,0,0,.4)); }
+.bs-arcade-home .bsa-stage-v4 .bsa-nav, .bs-arcade-home .bsa-nav,
+.bs-arcade-home .bsa-pill, .bs-arcade-home .bsa-controls .bsa-chip, .bs-arcade-home .bsa-controls .bsa-chip.bsa-claim,
+.bs-arcade-home .bsa-controls .bsa-chip.has-banked, .bs-arcade-home .bsa-controls .bsa-chip[aria-pressed="true"] {
+  background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-color: transparent !important; box-shadow: none !important; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.55);
+}
+.bs-arcade-home .bsa-stage-v4 .bsa-nav, .bs-arcade-home .bsa-nav { opacity: .9; }
+.bs-arcade-home .bsa-controls .bsa-chip[aria-pressed="true"] { color: var(--o, #FFA62B) !important; }
+.bs-arcade-home .bsa-controls .bsa-chip.has-banked { color: #ff7ac8 !important; }
+.bs-arcade-home .bsa-stage-v4 .bsa-nav:focus-visible, .bs-arcade-home .bsa-pill:focus-visible, .bs-arcade-home .bsa-controls .bsa-chip:focus-visible { outline: 2px solid var(--l, #C9F23A) !important; outline-offset: 1px; }

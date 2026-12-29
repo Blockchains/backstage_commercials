@@ -434,7 +434,7 @@ function useArcadeAssets() {
   useEffect(() => {
     if (!document.querySelector("link[data-bs-arcade]")) {
       const l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = BASE + "assets/billboard-arcade.css?v=fulldur1"; l.setAttribute("data-bs-arcade", "1");
+      l.rel = "stylesheet"; l.href = BASE + "assets/billboard-arcade.css?v=clear1"; l.setAttribute("data-bs-arcade", "1");
       document.head.appendChild(l);
     }
     if (!document.querySelector("script[data-bs-arcade]")) {
