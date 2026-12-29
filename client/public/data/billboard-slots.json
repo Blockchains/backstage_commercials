@@ -1006,6 +1006,125 @@
  ],
  "videoRotation": [
   {
+   "id": "humanoid-engineai-dance",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "EngineAI humanoid robots dancing in perfect sync · GoPro HERO Action Cameras",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/humanoid-engineai-dance.mp4",
+   "poster": "/assets/ads/humanoid-engineai-dance.jpg",
+   "hasAudio": true,
+   "durationMs": 40000,
+   "accent": "#00A3E0",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "humanoid-t800-launch",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "EngineAI T800 full-size humanoid robot launch · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/humanoid-t800-launch.mp4",
+   "poster": "/assets/ads/humanoid-t800-launch.jpg",
+   "hasAudio": true,
+   "durationMs": 30000,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "humanoid-robot-football",
+   "kind": "video",
+   "brand": "adidas",
+   "productName": "adidas Originals",
+   "tagline": "Humanoid robots battling for the ball at football training · adidas Originals",
+   "category": "Apparel",
+   "url": "https://www.adidas.com/",
+   "productUrl": "https://www.adidas.com/",
+   "video": "/assets/ads/humanoid-robot-football.mp4",
+   "poster": "/assets/ads/humanoid-robot-football.jpg",
+   "hasAudio": true,
+   "durationMs": 19000,
+   "accent": "#000000",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "humanoid-robocup",
+   "kind": "video",
+   "brand": "Nikon",
+   "productName": "Nikon Z Series Mirrorless",
+   "tagline": "Humanoid robot football team training for RoboCup · Nikon Z Series Mirrorless",
+   "category": "Cameras",
+   "url": "https://www.nikon.com/",
+   "productUrl": "https://www.nikon.com/",
+   "video": "/assets/ads/humanoid-robocup.mp4",
+   "poster": "/assets/ads/humanoid-robocup.jpg",
+   "hasAudio": true,
+   "durationMs": 28000,
+   "accent": "#FFD600",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "humanoid-7s-store",
+   "kind": "video",
+   "brand": "OMEGA",
+   "productName": "OMEGA Speedmaster Moonwatch",
+   "tagline": "Humanoid robots perform at China’s first humanoid robot store · OMEGA Speedmaster Moonwatch",
+   "category": "Watches",
+   "url": "https://www.omegawatches.com/",
+   "productUrl": "https://www.omegawatches.com/",
+   "video": "/assets/ads/humanoid-7s-store.mp4",
+   "poster": "/assets/ads/humanoid-7s-store.jpg",
+   "hasAudio": true,
+   "durationMs": 30000,
+   "accent": "#D4AF69",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "humanoid-4s-store",
+   "kind": "video",
+   "brand": "GoPro",
+   "productName": "GoPro HERO Action Cameras",
+   "tagline": "Humanoid robots serving at the world’s first embodied AI robot store · GoPro HERO Action Cameras",
+   "category": "Cameras",
+   "url": "https://gopro.com/",
+   "productUrl": "https://gopro.com/",
+   "video": "/assets/ads/humanoid-4s-store.mp4",
+   "poster": "/assets/ads/humanoid-4s-store.jpg",
+   "hasAudio": true,
+   "durationMs": 30000,
+   "accent": "#00A3E0",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
+   "id": "humanoid-traffic-985",
+   "kind": "video",
+   "brand": "Apple",
+   "productName": "Apple iPhone",
+   "tagline": "AI traffic police robot directing cars in Hangzhou · Apple iPhone",
+   "category": "Phones",
+   "url": "https://www.apple.com/iphone/",
+   "productUrl": "https://www.apple.com/iphone/",
+   "video": "/assets/ads/humanoid-traffic-985.mp4",
+   "poster": "/assets/ads/humanoid-traffic-985.jpg",
+   "hasAudio": true,
+   "durationMs": 30000,
+   "accent": "#F5F5F7",
+   "portrait": true,
+   "newestSet": true
+  },
+  {
    "id": "bolivia-humanoid",
    "kind": "video",
    "brand": "GoPro",
@@ -1019,8 +1138,7 @@
    "hasAudio": true,
    "durationMs": 61489,
    "accent": "#00A3E0",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "ipex-line",
@@ -1036,8 +1154,7 @@
    "hasAudio": true,
    "durationMs": 10943,
    "accent": "#F5F5F7",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "hannah-fry-ai",
@@ -1053,8 +1170,7 @@
    "hasAudio": true,
    "durationMs": 87209,
    "accent": "#000000",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "bolivia-terminator",
@@ -1070,8 +1186,7 @@
    "hasAudio": true,
    "durationMs": 8607,
    "accent": "#FFD600",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "smet",
@@ -1087,8 +1202,7 @@
    "hasAudio": true,
    "durationMs": 44067,
    "accent": "#D4AF69",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "chatgpt-deepseek",
@@ -1104,8 +1218,7 @@
    "hasAudio": true,
    "durationMs": 71667,
    "accent": "#00A3E0",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "usv-philippines",
@@ -1121,8 +1234,7 @@
    "hasAudio": true,
    "durationMs": 17800,
    "accent": "#F5F5F7",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "wiki-ai",
@@ -1138,8 +1250,7 @@
    "hasAudio": true,
    "durationMs": 61673,
    "accent": "#000000",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "new-tech-10mtn",
@@ -1155,8 +1266,7 @@
    "hasAudio": true,
    "durationMs": 60033,
    "accent": "#FFD600",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "ai-pintar",
@@ -1172,8 +1282,7 @@
    "hasAudio": true,
    "durationMs": 85625,
    "accent": "#D4AF69",
-   "portrait": true,
-   "newestSet": true
+   "portrait": true
   },
   {
    "id": "lion-parade",

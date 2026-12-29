@@ -145,3 +145,17 @@ Topic split: humanoids 2 (bolivia-humanoid, bolivia-terminator); autonomous or u
 | 8 | wiki-ai | What is the role of Wikipedia in the age of AI – A WIKI MINUTE 9-16 | https://commons.wikimedia.org/wiki/File:What_is_the_role_of_Wikipedia_in_the_age_of_AI_%E2%80%93_A_WIKI_MINUTE_9-16.webm | Wikimedia Foundation | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 | 2160x3840 |
 | 9 | new-tech-10mtn | 10th Mountain Division employs new technology during Combined Resolve 25-1 (Ghost X drone) | https://commons.wikimedia.org/wiki/File:10th_Mountain_Division_employs_new_technology_during_Combined_Resolve_25-1_(950098).webm | U.S. Army video by Spc. Jennifer Posy | Public domain (US Army) | 1080x1920 |
 | 10 | ai-pintar | AI Bikin Manusia Makin Pintar atau Bodoh | https://commons.wikimedia.org/wiki/File:AI_Bikin_Manusia_Makin_Pintar_atau_Bodoh.webm | Hallodunia | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0 | 1080x1920 |
+
+## Homepage rotation: 7 humanoid robot videos added 2026-12-29 (seventh batch, repo-internal)
+
+Landscape Wikimedia Commons sources cropped to a centred full-frame 9:16 and scaled to 1080x1920 H.264 with the original AAC audio (no added music). Each was checked for an audible track (mean volume between -15 and -22 dB) and checked frame by frame for robots in shot. A silent Bolivia museum clip and interview-heavy expo and Jinan clips were not used.
+
+| # | Slug | Source | Author | Licence | Trim |
+|---|------|--------|--------|---------|------|
+| 1 | humanoid-engineai-dance | https://commons.wikimedia.org/wiki/File:2025-3-17_Engine_AI_plays_Axe_Gang_Dance.webm | Chine News Service | CC BY 4.0 | 8s to 48s |
+| 2 | humanoid-t800-launch | https://commons.wikimedia.org/wiki/File:%E4%BC%97%E6%93%8ET800%E5%85%A8%E5%B0%BA%E5%AF%B8%E6%9E%81%E8%87%B4%E9%AB%98%E6%95%88%E8%83%BD%E9%80%9A%E7%94%A8%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83.webm | 中国新闻社 | CC BY 3.0 | 14s to 44s |
+| 3 | humanoid-robot-football | https://commons.wikimedia.org/wiki/File:%E7%9B%B4%E5%87%BB%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%B6%B3%E7%90%83%E8%B5%9B_%E4%B8%AD%E5%9B%BD%E6%88%98%E9%98%9F%E5%8D%B3%E5%B0%86%E5%BE%81%E6%88%98%E5%B7%B4%E8%A5%BFRoboCup.webm | 中国新闻社 | CC BY 3.0 | 145s to 164s |
+| 4 | humanoid-robocup | https://commons.wikimedia.org/wiki/File:%E7%9B%B4%E5%87%BB%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%B6%B3%E7%90%83%E8%B5%9B_%E4%B8%AD%E5%9B%BD%E6%88%98%E9%98%9F%E5%8D%B3%E5%B0%86%E5%BE%81%E6%88%98%E5%B7%B4%E8%A5%BFRoboCup.webm | 中国新闻社 | CC BY 3.0 | 110s to 138s |
+| 5 | humanoid-7s-store | https://commons.wikimedia.org/wiki/File:%E7%A7%91%E5%B9%BB%E7%85%A7%E8%BF%9B%E7%8E%B0%E5%AE%9E%EF%BC%81%E4%B8%AD%E5%9B%BD%E9%A6%96%E5%AE%B6%E4%BA%BA%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA7S%E5%BA%97%E5%9C%A8%E6%AD%A6%E6%B1%89%E5%BC%80%E4%B8%9A.webm | 中国新闻社 | CC BY 3.0 | 100s to 130s |
+| 6 | humanoid-4s-store | https://commons.wikimedia.org/wiki/File:%E6%8E%A2%E8%AE%BF%E5%85%A8%E7%90%83%E9%A6%96%E5%AE%B6%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E6%9C%BA%E5%99%A8%E4%BA%BA4S%E5%BA%97%E4%B8%8E%E4%B8%BB%E9%A2%98%E9%A4%90%E5%8E%85.webm | 中国新闻社 | CC BY 3.0 | 112s to 142s |
+| 7 | humanoid-traffic-985 | https://commons.wikimedia.org/wiki/File:%E6%B5%99%E6%B1%9F%E6%9D%AD%E5%B7%9E%E2%80%9C985%E2%80%9D%E5%8F%B7AI%E4%BA%A4%E7%AE%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%8A%E8%A1%97%E2%80%9C%E6%8A%A4%E8%80%83%E2%80%9D.webm | 中国新闻社 | CC BY 4.0 | 0s to 30s |

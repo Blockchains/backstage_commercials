@@ -441,7 +441,7 @@ function useArcadeAssets() {
       const a = document.createElement("script");
       a.src = BASE + "assets/monetization-config.js";
       const b = document.createElement("script");
-      b.src = BASE + "assets/billboard-arcade.js?v=fulldur1"; b.setAttribute("data-bs-arcade", "1");
+      b.src = BASE + "assets/billboard-arcade.js?v=humanoid1"; b.setAttribute("data-bs-arcade", "1");
       a.onload = () => document.body.appendChild(b); a.onerror = () => document.body.appendChild(b);
       document.body.appendChild(a);
     }
