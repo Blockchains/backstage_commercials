@@ -958,3 +958,49 @@ html.bs-home-locked, html.bs-home-locked body { overflow: hidden; overscroll-beh
 .bs-arcade-home .bsa-controls .bsa-chip[aria-pressed="true"] { color: var(--o, #FFA62B) !important; }
 .bs-arcade-home .bsa-controls .bsa-chip.has-banked { color: #ff7ac8 !important; }
 .bs-arcade-home .bsa-stage-v4 .bsa-nav:focus-visible, .bs-arcade-home .bsa-pill:focus-visible, .bs-arcade-home .bsa-controls .bsa-chip:focus-visible { outline: 2px solid var(--l, #C9F23A) !important; outline-offset: 1px; }
+
+/* ---------- v19: seven evenly spaced homepage controls; Wins and Banked remain in the streak bar ---------- */
+.bs-arcade-home .bsa-console-right {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch; gap: 4px; width: auto;
+}
+.bs-arcade-home .bsa-console-right > .bsa-hud,
+.bs-arcade-home .bsa-console-right > .bsa-controls { display: contents; }
+.bs-arcade-home .bsa-console-right .bsa-pill,
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-chip {
+  box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0 !important;
+  height: 46px; min-height: 46px; padding: 3px 1px; margin: 0;
+  font-size: 13px; line-height: 1.15; gap: 2px; white-space: nowrap;
+}
+.bs-arcade-home .bsa-console-right .bsa-pill b { font-size: 17px; line-height: 1.1; }
+.bs-arcade-home .bsa-console-right .bsa-pill.bsa-scroll-down b { font-size: 18px; }
+.bs-arcade-home .bsa-console-right .bsa-pill span { font-size: 12px; line-height: 1.15; letter-spacing: 0; }
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-chip > span[aria-hidden] { font-size: 17px; line-height: 1.1; }
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim-n { max-width: 100%; overflow: hidden; line-height: 1.05; }
+@media (max-width: 899px) {
+  .bs-arcade-home .bsa-console-right .bsa-pill,
+  .bs-arcade-home .bsa-console-right .bsa-controls .bsa-chip { font-size: 12px; }
+  .bs-arcade-home .bsa-console-right .bsa-pill span { font-size: 11px; }
+  .bs-arcade-home .bsa-console-right .bsa-pill b { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .bs-arcade-home .bsa-console-right { left: 2px; right: 2px; gap: 1px; }
+  .bs-arcade-home .bsa-console-right .bsa-pill,
+  .bs-arcade-home .bsa-console-right .bsa-controls .bsa-chip { padding-left: 0; padding-right: 0; font-size: 10.5px; }
+  .bs-arcade-home .bsa-console-right .bsa-pill span { font-size: 10.5px; letter-spacing: -.02em; }
+  .bs-arcade-home .bsa-console-right .bsa-pill b { font-size: 14px; }
+}
+/* Keep the Claim count visible beside its icon, above the Claim label. */
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-chip.bsa-claim {
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+  justify-content: center; align-content: center; align-items: center; justify-items: center;
+  column-gap: 2px; row-gap: 2px; padding-top: 2px; padding-bottom: 2px;
+}
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim > span[aria-hidden] { grid-column: 1; grid-row: 1; font-size: 15px; }
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim-n { grid-column: 2; grid-row: 1; overflow: visible; flex: none; font-size: 11px; line-height: 1.1; }
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim-label { grid-column: 1 / -1; grid-row: 2; }
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim-n:empty { display: none; }
+.bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim:has(.bsa-claim-n:empty) > span[aria-hidden] { grid-column: 1 / -1; }
+@media (max-width: 380px) {
+  .bs-arcade-home .bsa-console-right .bsa-controls .bsa-claim-n { grid-column: 1 / -1; }
+}

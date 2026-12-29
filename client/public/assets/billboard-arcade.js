@@ -188,6 +188,24 @@
     var dash = wrap.querySelector(".bsa-console-right");
     var stageEl = wrap.querySelector(".bsa-stage");
     if (dash && stageEl) stageEl.appendChild(dash);
+    /* Wins and Banked already appear in the streak bar below the video. */
+    ["bsa-wins", "bsa-banked"].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      var pill = node.closest(".bsa-pill");
+      if (pill) pill.remove();
+    });
+    var claimButton = document.getElementById("bsa-claim-open");
+    if (claimButton) {
+      Array.prototype.slice.call(claimButton.childNodes).forEach(function (node) {
+        if (node.nodeType === 3 && node.textContent.trim()) {
+          var label = document.createElement("span");
+          label.className = "bsa-claim-label";
+          label.textContent = node.textContent.trim();
+          claimButton.replaceChild(label, node);
+        }
+      });
+    }
   }
 
   var modal = el("div", "bsa-modal");
@@ -403,6 +421,21 @@
     }).catch(function () {});
   }
 
+  /* Raw camera and screen-recording names are not product titles. */
+  function isFileNameTitle(value) {
+    var t = String(value == null ? "" : value).trim();
+    if (!t) return false;
+    return /^(screen[\s_-]*(recording|record|shot|capture)|rp[\s_-]*replay)/i.test(t) ||
+      /^(img|vid|video|dsc|dscn|mov|pxl|mvi|gopr|gx)[\s_-]*\d/i.test(t) ||
+      /\.(mp4|mov|m4v|webm|avi|mkv|3gp|ogv|wmv|flv|mpeg|mpg|png|jpe?g|webp|gif|heic|heif)(\s*\(\d+\))?\s*$/i.test(t);
+  }
+  function adDisplayTitle(slot, url) {
+    var label = String(slot.productName || slot.brand || "");
+    var derived = !slot.productName && slot.titleFromFile === true;
+    if (derived || isFileNameTitle(label)) return domainOf(url);
+    return label;
+  }
+
   function adCard(slot) {
     var url = slotProductUrl(slot);
     if (!url) return null;
@@ -421,7 +454,8 @@
     if (winner && stock) a.classList.add("is-stock");
     if (winner && img) a.classList.add("has-upload");
     if (vkey) { a.classList.add("has-upload", "has-upload-video"); a.setAttribute("data-has-audio", "false"); }
-    a.setAttribute("aria-label", (winner ? "Winner ad: " : "") + slot.brand + " — visit " + domainOf(url));
+    var cardTitle = adDisplayTitle(slot, url);
+    a.setAttribute("aria-label", (winner ? "Winner ad: " : "") + (cardTitle ? cardTitle + " — " : "") + "visit " + domainOf(url));
 
     var visual = el("span", "bsa-ad-visual" + (img || vkey ? " has-img" : " is-stock"));
     if (vkey) {
@@ -436,11 +470,6 @@
       visual.appendChild(uv);
       attachUploadVideo(uv, vkey);
       a.appendChild(visual);
-      a.appendChild(el("span", "bsa-ad-shade"));
-      var vbody = el("span", "bsa-ad-body");
-      vbody.appendChild(el("span", "bsa-ad-brand", slot.brand));
-      vbody.appendChild(el("span", "bsa-ad-head", slot.tagline || ""));
-      a.appendChild(vbody);
       a.appendChild(el("span", "bsa-winner-badge", "WINNER"));
       a.addEventListener("click", function () {
         var cc = clicks(); cc[slot.id] = (cc[slot.id] || 0) + 1; lsSet("bs-wall-clicks", cc); renderClicks();
@@ -450,18 +479,21 @@
     }
     var art = document.createElement("img");
     art.src = img || stockSvg(slot);
-    art.alt = img ? slot.brand + " ad image" : "";
+    art.alt = img ? (cardTitle ? cardTitle + " ad image" : "Ad image") : "";
     if (!img) art.setAttribute("aria-hidden", "true");
     art.decoding = "async";
     visual.appendChild(art);
-    if (!img) visual.appendChild(el("span", "bsa-ad-letter", (slot.brand || "?").trim().charAt(0).toUpperCase()));
+    if (!img) visual.appendChild(el("span", "bsa-ad-letter", (cardTitle || "?").trim().charAt(0).toUpperCase()));
     a.appendChild(visual);
 
-    a.appendChild(el("span", "bsa-ad-shade"));
-    var body = el("span", "bsa-ad-body");
-    body.appendChild(el("span", "bsa-ad-brand", slot.brand));
-    body.appendChild(el("span", "bsa-ad-head", slot.tagline || slot.pitch || ""));
-    a.appendChild(body);
+    if (MODE !== "home") {
+      a.appendChild(el("span", "bsa-ad-shade"));
+      var body = el("span", "bsa-ad-body");
+      var imageHeadline = slot.tagline || slot.pitch || "";
+      body.appendChild(el("span", "bsa-ad-brand", cardTitle));
+      body.appendChild(el("span", "bsa-ad-head", isFileNameTitle(imageHeadline) && winner ? "" : imageHeadline));
+      a.appendChild(body);
+    }
     if (winner) a.appendChild(el("span", "bsa-winner-badge", "WINNER"));
     a.addEventListener("click", function () {
       var cc = clicks(); cc[slot.id] = (cc[slot.id] || 0) + 1; lsSet("bs-wall-clicks", cc); renderClicks();
@@ -470,7 +502,7 @@
     return a;
   }
   function videoCard(slot, url, vid) {
-    var productLabel = slot.productName || slot.brand;
+    var productLabel = adDisplayTitle(slot, url);
     var a = el("a", "bsa-ad is-video");
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     a.setAttribute("data-slot-id", slot.id);
@@ -715,15 +747,20 @@
     if (!a || !slot) return;
     var url = slotProductUrl(slot) || safeUrl(slot.url || "");
     if (!url) { a.hidden = true; return; }
-    var label = slot.productName || slot.brand || "";
+    var label = adDisplayTitle(slot, url);
     var dom = domainOf(url);
     try { var path = new URL(url).pathname.replace(/\/+$/, ""); if (path && path !== "/") dom += path; } catch { /* keep host */ }
     a.href = url;
     a.hidden = false;
-    a.setAttribute("aria-label", "Visit " + label + " - featured product placement (" + dom + ")");
+    a.setAttribute("aria-label", "Visit " + (label || dom) + (label === dom ? " - featured product placement" : " - featured product placement (" + dom + ")"));
     a.setAttribute("data-slot-id", slot.id || "");
     var name = a.querySelector(".bs-top-ad-name"); if (name) name.textContent = label;
-    var d = a.querySelector(".bs-top-ad-domain"); if (d) d.textContent = dom;
+    var d = a.querySelector(".bs-top-ad-domain");
+    if (d) {
+      var duplicate = label !== String(slot.productName || slot.brand || "") && label === dom;
+      d.textContent = duplicate ? "" : dom;
+      d.style.display = duplicate ? "none" : "";
+    }
     fitTopAdName(name);
   }
   /* Shrink the product name just enough to stay on one line inside the top bar. */
@@ -1249,9 +1286,9 @@
   /* ---------------- HUD ---------------- */
   function renderHud() {
     $("bsa-spins").textContent = String(S.spins);
-    $("bsa-wins").textContent = String(S.wins);
+    if ($("bsa-wins")) $("bsa-wins").textContent = String(S.wins);
     if ($("bsa-streak")) $("bsa-streak").textContent = String(S.streak);
-    $("bsa-banked-n").textContent = String(S.banked);
+    if ($("bsa-banked-n")) $("bsa-banked-n").textContent = String(S.banked);
     var ptsEl = $("bsa-points");
     if (ptsEl) ptsEl.textContent = String(points);
     $("bsa-bank-total").textContent = String(S.banked);
@@ -1296,6 +1333,7 @@
   }
   function flashBanked() {
     var pill = $("bsa-banked"); var plus = $("bsa-plus");
+    if (!pill || !plus) return;
     pill.classList.remove("is-flash"); plus.classList.remove("is-on"); void pill.offsetWidth;
     pill.classList.add("is-flash"); plus.classList.add("is-on");
     clearTimeout(flashBanked.t); flashBanked.t = setTimeout(function () { pill.classList.remove("is-flash"); plus.classList.remove("is-on"); }, 1800);
@@ -1666,7 +1704,7 @@
     if (S.banked > 0) openModal("launch", true);
     else result("No banked ads yet. Hit a jackpot to bank one.", "hot");
   });
-  $("bsa-banked").addEventListener("click", function () {
+  if ($("bsa-banked")) $("bsa-banked").addEventListener("click", function () {
     if (S.banked > 0) openModal("launch", true);
     else if (S.unclaimed > 0) openModal("bank", false);
     else result("No banked ads yet. Hit a jackpot to win a billboard slot.", "hot");
@@ -1891,6 +1929,7 @@
     var url = safeUrl(rawUrl);
     // With an uploaded video or image, the text fields are optional: blanks get sensible fallbacks.
     var hasMedia = !!pendingVideo || !!pendingImg;
+    var titleFromFile = !brand && !!pendingVideo;
     if (hasMedia) {
       if (!brand && pendingVideo) brand = clean(String(pendingVideo.name || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "), 40);
       if (!brand) brand = "My Ad";
@@ -1907,6 +1946,7 @@
     $("bsa-c-err").textContent = err;
     if (err) return;
     var ad = { id: "winner-" + Date.now(), kind: "winner", brand: brand, tagline: headline, url: url, accentKey: accentKey, accent: ACCENTS[accentKey], img: pendingImg, isNew: true };
+    if (titleFromFile) ad.titleFromFile = true;
     ad.previewUrl = SITE + "/win-a-slot/?preview=" + encodePreview(ad);
     if (pendingVideo) {
       var vid = pendingVideo;
